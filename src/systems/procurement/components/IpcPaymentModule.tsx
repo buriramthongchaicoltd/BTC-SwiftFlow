@@ -414,14 +414,8 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
   const dedCount = includeDed ? linkedDedDetails.length : 0;
   const scanPageCount = includeScans ? scanPages.length : 0;
   const contractScanPageCount = includeContractScan && hasContractScan ? 1 : 0;
-  const totalPages = 1 + qcCount + dedCount + scanPageCount + contractScanPageCount;
-
-  const qcStartPage = 2;
-  const qcEndPage = qcStartPage + qcCount - 1;
-  const dedStartPage = 2 + qcCount;
-  const dedEndPage = dedStartPage + dedCount - 1;
-  const scanStartPage = 2 + qcCount + dedCount;
-  const contractScanPageNo = 2 + qcCount + dedCount + scanPageCount;
+  const hasAttachments =
+    qcCount > 0 || dedCount > 0 || scanPageCount > 0 || contractScanPageCount > 0;
 
   const isDraftPrint = doc.status === 'DRAFT' || doc.status === 'REVISION_REQUIRED';
 
@@ -452,8 +446,10 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                 <p className="text-xs text-slate-500">
                   {isDraftPrint
                     ? 'พิมพ์ฉบับร่างเพื่อตรวจสอบก่อนยืนยันเข้าคิวจ่าย — '
-                    : 'ใบปะหน้าหลัก IPC พร้อมเอกสารแนบที่เชื่อมโยงครบชุด — '}
-                  รวม <strong className="text-slate-800">{totalPages} หน้า A4</strong> ({theme.label})
+                    : hasAttachments
+                      ? 'พิมพ์ IPC พร้อมเอกสารแนบ — '
+                      : 'พิมพ์ IPC โดยไม่มีเอกสารแนบ — '}
+                  {theme.label}
                 </p>
               </div>
             </div>
@@ -484,8 +480,8 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                 <Printer className="w-3.5 h-3.5" />
                 <span>
                   {isDraftPrint
-                    ? `พิมพ์ฉบับร่าง (${totalPages} หน้า) / PDF`
-                    : `พิมพ์ทั้งชุด (${totalPages} หน้า) / PDF`}
+                    ? 'พิมพ์ฉบับร่าง / PDF'
+                    : 'พิมพ์ทั้งชุด / PDF'}
                 </span>
               </button>
             </div>
@@ -631,28 +627,19 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                 materialIssues
               )}
               packetSummary={{
-                totalPages,
                 qcLabel:
                   qcCount > 0
-                    ? `${linkedInspections.map((i) => i.inspectionNo).join(', ')} (หน้า ${qcStartPage}${
-                        qcEndPage > qcStartPage ? `–${qcEndPage}` : ''
-                      })`
+                    ? linkedInspections.map((i) => i.inspectionNo).join(', ')
                     : '- ไม่มีใบตรวจรับ QC แนบ -',
                 dedLabel:
                   dedCount > 0
-                    ? `${linkedDedDetails.map((d) => d.item.docNo).join(', ')} (หน้า ${dedStartPage}${
-                        dedEndPage > dedStartPage ? `–${dedEndPage}` : ''
-                      })`
+                    ? linkedDedDetails.map((d) => d.item.docNo).join(', ')
                     : '- ไม่มีใบหัก DED แนบ -',
                 scanLabel:
                   scanPageCount > 0 || contractScanPageCount > 0
                     ? `${operationalScans.length} รูป${
                         contractScanPageCount > 0 ? ' + สแกนสัญญา' : ''
-                      } (หน้า ${scanPageCount > 0 ? scanStartPage : contractScanPageNo}${
-                        totalPages > (scanPageCount > 0 ? scanStartPage : contractScanPageNo)
-                          ? `–${totalPages}`
-                          : ''
-                      })`
+                      }`
                     : '- ไม่มีภาพสแกนแนบท้าย -',
               }}
             />
@@ -660,8 +647,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
 
           {/* ==================== PACKET GROUP 1: LINKED SITE INSPECTIONS (QC) ==================== */}
           {includeQc &&
-            linkedInspections.map((insp, inspIdx) => {
-              const pageNo = qcStartPage + inspIdx;
+            linkedInspections.map((insp) => {
               const inspTotal = round2(
                 insp.lines.reduce((s, il) => {
                   const cl = subcontract?.lines.find((x) => x.id === il.subcontractLineId);
@@ -677,9 +663,6 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                     <div className={`px-2.5 py-1 rounded-sm text-[9.5px] font-bold flex items-center justify-between ${theme.printHeaderBg}`}>
                       <span>
                         เอกสารแนบชุดที่ 1: ใบตรวจรับผลงานหน้างาน (QC) · อ้างอิงใบเบิกงวด {doc.docNo} ({doc.ipcPeriod})
-                      </span>
-                      <span className="font-mono">
-                        หน้า {pageNo} / {totalPages}
                       </span>
                     </div>
 
@@ -833,7 +816,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                       ))}
                     </div>
                     <div className="text-right font-mono text-[8.5px] text-slate-500 mt-2">
-                      ชุดเอกสาร {doc.docNo} · เอกสารแนบ QC: {insp.inspectionNo} · หน้า {pageNo} / {totalPages}
+                      ชุดเอกสาร {doc.docNo} · เอกสารแนบ QC: {insp.inspectionNo}
                     </div>
                   </div>
                 </div>
@@ -842,8 +825,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
 
           {/* ==================== PACKET GROUP 2: LINKED DED VOUCHERS ==================== */}
           {includeDed &&
-            linkedDedDetails.map(({ item, fullDed, linkedDos, linkedIssues }, dedIdx) => {
-              const pageNo = dedStartPage + dedIdx;
+            linkedDedDetails.map(({ item, fullDed, linkedDos, linkedIssues }) => {
               const periodDisplay = fullDed?.deductPeriod || item.deductPeriod;
               const dateDisplay = fullDed?.deductDate || item.deductDate;
               const agreedAmt = fullDed?.agreedTotal ?? item.amountInclVat;
@@ -859,9 +841,6 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                     <div className={`px-2.5 py-1 rounded-sm text-[9.5px] font-bold flex items-center justify-between ${theme.printHeaderBg}`}>
                       <span>
                         เอกสารแนบชุดที่ 2: ใบสำคัญตัดหักค่าวัสดุผู้รับเหมา (DED) · อ้างอิง {doc.docNo} ({doc.ipcPeriod})
-                      </span>
-                      <span className="font-mono">
-                        หน้า {pageNo} / {totalPages}
                       </span>
                     </div>
 
@@ -1053,7 +1032,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                       ))}
                     </div>
                     <div className="text-right font-mono text-[8.5px] text-slate-500 mt-2">
-                      ชุดเอกสาร {doc.docNo} · เอกสารแนบ DED: {item.docNo} · หน้า {pageNo} / {totalPages}
+                      ชุดเอกสาร {doc.docNo} · เอกสารแนบ DED: {item.docNo}
                     </div>
                   </div>
                 </div>
@@ -1063,7 +1042,6 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
           {/* ==================== PACKET GROUP 3: SCANNED EVIDENCE IMAGES ==================== */}
           {includeScans &&
             scanPages.map((pair, pairIdx) => {
-              const pageNo = scanStartPage + pairIdx;
               return (
                 <div
                   key={`scan-page-${pairIdx}`}
@@ -1073,9 +1051,6 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                     <div className={`px-2.5 py-1 rounded-sm text-[9.5px] font-bold flex items-center justify-between ${theme.printHeaderBg}`}>
                       <span>
                         เอกสารแนบชุดที่ 3: หลักฐานภาพสแกนเอกสารประกอบ · อ้างอิง {doc.docNo} ({doc.ipcPeriod})
-                      </span>
-                      <span className="font-mono">
-                        หน้า {pageNo} / {totalPages}
                       </span>
                     </div>
 
@@ -1109,7 +1084,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                   </div>
 
                   <div className="text-right font-mono text-[8.5px] text-slate-500 mt-2">
-                    ชุดเอกสาร {doc.docNo} · หลักฐานภาพสแกนประกอบ · หน้า {pageNo} / {totalPages}
+                    ชุดเอกสาร {doc.docNo} · หลักฐานภาพสแกนประกอบ
                   </div>
                 </div>
               );
@@ -1123,9 +1098,6 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                   <span>
                     เอกสารแนบชุดที่ 4: สำเนาสแกนสัญญาผู้รับเหมาช่วง ({subcontract.contractNo}) · อ้างอิง {doc.docNo}
                   </span>
-                  <span className="font-mono">
-                    หน้า {contractScanPageNo} / {totalPages}
-                  </span>
                 </div>
                 <div className={`flex-1 border ${theme.printBorder} rounded-sm p-2 flex items-center justify-center bg-white`}>
                   <ResolvedAttachmentImage
@@ -1136,7 +1108,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                 </div>
               </div>
               <div className="text-right font-mono text-[8.5px] text-slate-500 mt-2">
-                ชุดเอกสาร {doc.docNo} · สแกนสัญญา {subcontract.contractNo} · หน้า {contractScanPageNo} / {totalPages}
+                ชุดเอกสาร {doc.docNo} · สแกนสัญญา {subcontract.contractNo}
               </div>
             </div>
           )}

@@ -47,9 +47,23 @@
 }
 
 .doc-print-sheet {
-  --form-section-size: 16px;
-  --form-label-size: 14px;
+  --form-title-size: 18px;
+  --form-section-size: 14px;
+  --form-label-size: 12px;
   --form-support-size: 12px;
+  font-size: var(--form-label-size);
+}
+
+.doc-print-sheet [class~="text-xl"] {
+  font-size: var(--form-title-size);
+}
+
+.doc-print-sheet [class~="text-base"] {
+  font-size: var(--form-section-size);
+}
+
+.doc-print-sheet [class~="text-sm"] {
+  font-size: var(--form-label-size);
 }
 
 .doc-print-sheet h3,
@@ -183,5 +197,39 @@
   .print-both .transfer-section {
     display: block !important;
     visibility: visible !important;
+  }
+}
+
+@media print {
+  .ipc-multipage-document {
+    display: block !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .ipc-multipage-document .ipc-document-header,
+  .ipc-multipage-document .ipc-project-terms,
+  .ipc-multipage-document .ipc-signature-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ipc-multipage-document .ipc-section-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .ipc-multipage-document table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .ipc-multipage-document thead {
+    display: table-header-group;
+  }
+
+  .ipc-multipage-document tbody tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

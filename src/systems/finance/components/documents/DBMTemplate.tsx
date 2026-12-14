@@ -395,7 +395,7 @@ export function DBMTemplate({
             ? 'w-full max-w-[210mm] min-h-[297mm] bg-white p-[8mm] sm:p-[10mm] print:p-[6mm] flex flex-col justify-between'
             : 'w-full max-w-[210mm] min-h-[297mm] bg-white p-[10mm] shadow-lg print:shadow-none print:p-[6mm] flex flex-col justify-between'
         }
-        style={{ fontSize: '14px', lineHeight: 1.5 }}
+        style={{ fontSize: '12px', lineHeight: 1.5 }}
       >
         {/* Phase 2: Top Spacer (160mm) - Preserves top section space for second pass */}
         {activeMode === 'phase2' && (

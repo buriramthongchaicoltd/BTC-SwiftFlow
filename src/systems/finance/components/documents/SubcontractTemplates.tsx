@@ -1105,7 +1105,6 @@ export interface SubcontractorBillingTemplateProps {
   retentionClaims?: IpcRetentionClaimItem[];
   pulledDeductions?: IpcPulledDeductionItem[];
   packetSummary?: {
-    totalPages: number;
     qcLabel: string;
     dedLabel: string;
     scanLabel: string;
@@ -1233,11 +1232,10 @@ export function SubcontractorBillingTemplate({
 
   const effectivePayeeName = payeeName || contractorName;
   const periodDisplay = installmentDesc || `งวดที่ ${installmentNo}`;
-  const totalPages = packetSummary?.totalPages || 1;
 
   return (
-    <div className="doc-print-sheet space-y-2.5 text-slate-900 text-sm leading-relaxed bg-white p-5 sm:p-[11mm] border border-slate-200 print:border-none print:p-0 flex flex-col justify-between min-h-[270mm]">
-      <div className="space-y-2.5">
+    <div className="doc-print-sheet ipc-multipage-document space-y-2.5 text-slate-900 text-sm leading-relaxed bg-white p-5 sm:p-[11mm] border border-slate-200 print:border-none print:p-0 flex flex-col justify-between min-h-[270mm]">
+      <div className="ipc-document-content space-y-2.5">
         {isDraft && (
           <div className="border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-1.5 rounded-sm flex items-center justify-between gap-2 text-amber-950">
             <span className="font-bold text-sm tracking-wide">
@@ -1249,22 +1247,24 @@ export function SubcontractorBillingTemplate({
           </div>
         )}
 
-        <UnifiedDocumentHeader
-          compact
-          company={company}
-          borderAccentClass={theme.printBorder}
-          bottomBorderClass={theme.printBorder}
-          tagText={`ประเภท: ${theme.label} · WHT ${effectiveWhtPct}%`}
-          tagClass={`${theme.printHeaderBg} ${theme.printBorder}`}
-          titleTh="ใบแจ้งชำระเงินและหักผู้รับเหมา (IPC)"
-          titleEn="INTERIM PAYMENT CERTIFICATE (COVER)"
-          subDepartment="ใบปะหน้าหลัก · ฝ่ายบริหารสัญญาและจัดจ้าง"
-          docNo={ipcNo || '-'}
-          statusText={statusText || '-'}
-        />
+        <div className="ipc-document-header">
+          <UnifiedDocumentHeader
+            compact
+            company={company}
+            borderAccentClass={theme.printBorder}
+            bottomBorderClass={theme.printBorder}
+            tagText={`ประเภท: ${theme.label} · WHT ${effectiveWhtPct}%`}
+            tagClass={`${theme.printHeaderBg} ${theme.printBorder}`}
+            titleTh="ใบแจ้งชำระเงินและหักผู้รับเหมา (IPC)"
+            titleEn="INTERIM PAYMENT CERTIFICATE (COVER)"
+            subDepartment="ใบปะหน้าหลัก · ฝ่ายบริหารสัญญาและจัดจ้าง"
+            docNo={ipcNo || '-'}
+            statusText={statusText || '-'}
+          />
+        </div>
 
         {/* Project & Contract Terms Block */}
-        <div className={`border ${theme.printBorder} rounded-sm overflow-hidden`}>
+        <div className={`ipc-project-terms border ${theme.printBorder} rounded-sm overflow-hidden`}>
           <div className={`px-2.5 py-1 font-bold text-base flex items-center justify-between ${theme.printHeaderBg}`}>
             <span>ข้อมูลโครงการและเงื่อนไขสัญญา</span>
             <span className="font-normal text-xs">{theme.ruleHint}</span>
@@ -1402,7 +1402,7 @@ export function SubcontractorBillingTemplate({
 
         {/* Section 1: Work Value */}
         <div>
-          <div className="flex items-center justify-between text-base font-bold text-slate-900 mb-1">
+          <div className="ipc-section-heading flex items-center justify-between text-base font-bold text-slate-900 mb-1">
             <span>1. มูลค่างานงวดปัจจุบัน (ตามผลงานที่ตรวจรับผ่าน QC)</span>
             <span className="font-mono font-normal text-xs text-slate-700">
               {printBox(isFinalPeriod)} งวดสุดท้าย &nbsp;{' '}
@@ -1536,7 +1536,7 @@ export function SubcontractorBillingTemplate({
 
         {/* Section 2: Deductions */}
         <div>
-          <div className="flex items-center justify-between text-base font-bold text-slate-900 mb-0.5">
+          <div className="ipc-section-heading flex items-center justify-between text-base font-bold text-slate-900 mb-0.5">
             <span>2. รายการหัก (ไม่นำบิล DED ลดฐานภาษี 50 ทวิ)</span>
             <span className="font-mono font-normal text-xs text-slate-700">
               {printBox(totalAllDeduct > 0)} มีรายการหัก &nbsp;{' '}
@@ -1661,7 +1661,7 @@ export function SubcontractorBillingTemplate({
 
         {/* Section 3: Tax & Net Summary */}
         <div>
-          <div className="text-base font-bold text-slate-900 mb-0.5">
+          <div className="ipc-section-heading text-base font-bold text-slate-900 mb-0.5">
             3. สรุปยอดเงินจ่ายสุทธิ (ตามมาตรฐานกรมสรรพากร · ไม่นำ DED ลดฐานภาษี 50 ทวิ)
           </div>
           <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-xs`}>
@@ -1773,12 +1773,11 @@ export function SubcontractorBillingTemplate({
         {packetSummary && (
           <div className={`border ${theme.printBorder} rounded-sm p-2 bg-slate-50/70 text-xs`}>
             <div className="font-bold text-slate-900 mb-0.5 flex items-center justify-between">
-              <span>สารบัญชุดเอกสารแนบในแฟ้มนี้ (IPC Document Packet Index)</span>
-              <span className="font-mono">รวมทั้งชุด {packetSummary.totalPages} หน้า A4</span>
+              <span>รายการเอกสารแนบในชุดเบิก (IPC Document Packet Index)</span>
             </div>
             <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-slate-700">
               <div>
-                <strong>หน้า 1 (ใบปะหน้าหลัก):</strong> {ipcNo || '-'} ({periodDisplay})
+                <strong>ใบปะหน้าหลัก:</strong> {ipcNo || '-'} ({periodDisplay})
               </div>
               <div>
                 <strong>แนบชุดที่ 1 (ใบตรวจรับ QC):</strong> {packetSummary.qcLabel}
@@ -1795,11 +1794,11 @@ export function SubcontractorBillingTemplate({
       </div>
 
       {/* Section 4: Approval & Signatures (5 Boxes) */}
-      <div className="pt-2 mt-2">
+      <div className="ipc-signature-section pt-2 mt-2">
         <div className="flex items-center justify-between text-base font-bold text-slate-900 mb-1">
           <span>4. การอนุมัติ การรับเงิน</span>
           <span className="font-mono font-normal text-xs text-slate-500">
-            ชุดเอกสาร {ipcNo || '-'} · ใบปะหน้าหลัก · หน้า 1 / {totalPages}
+            ชุดเอกสาร {ipcNo || '-'} · ใบปะหน้าหลัก
           </span>
         </div>
         <UnifiedSignatureGrid
