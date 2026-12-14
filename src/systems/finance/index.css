@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @layer base {
@@ -47,14 +48,35 @@
 }
 
 .doc-print-sheet {
+  --form-ink: #1e293b;
+  --form-forest: #0f3d2e;
+  --form-border: #d1d5db;
+  --form-table-head: #eef3f0;
+  --form-row-heading: #f3f7f4;
+  --form-row-subtotal: #f8fafc;
+  --form-row-total: #e4ede8;
+  --form-font-body: "Sarabun", "Noto Sans Thai", Tahoma, var(--font-body), sans-serif;
+  --form-font-heading: "Prompt", "Sarabun", "Noto Sans Thai", var(--font-heading), sans-serif;
   --form-title-size: 18px;
-  --form-section-size: 14px;
-  --form-label-size: 12px;
-  --form-support-size: 12px;
-  font-size: var(--form-label-size);
+  --form-company-size: 15px;
+  --form-section-size: 12px;
+  --form-body-size: 11px;
+  --form-table-size: 11.5px;
+  --form-label-size: 11px;
+  --form-support-size: 10.5px;
+  color: var(--form-ink);
+  font-family: var(--form-font-body);
+  font-size: var(--form-body-size);
+}
+
+.doc-print-sheet :is(h1, h2, h3, h4) {
+  color: var(--form-forest);
+  font-family: var(--form-font-heading);
 }
 
 .doc-print-sheet [class~="text-xl"] {
+  color: var(--form-forest);
+  font-family: var(--form-font-heading);
   font-size: var(--form-title-size);
 }
 
@@ -62,13 +84,146 @@
   font-size: var(--form-section-size);
 }
 
+.doc-print-sheet [class~="text-lg"] {
+  font-size: 14px;
+}
+
 .doc-print-sheet [class~="text-sm"] {
   font-size: var(--form-label-size);
 }
 
+.doc-print-sheet h2,
 .doc-print-sheet h3,
 .doc-print-sheet h4 {
   font-size: var(--form-section-size);
+}
+
+.doc-print-sheet [class~="text-base"].font-bold,
+.doc-print-sheet [class~="text-base"].font-extrabold,
+.doc-print-sheet [class~="text-base"].font-black {
+  color: var(--form-forest);
+  font-family: var(--form-font-heading);
+}
+
+.doc-print-sheet .doc-unified-header {
+  background-color: #fff;
+  border-bottom-color: var(--form-forest);
+  border-top-color: var(--form-forest);
+}
+
+.doc-print-sheet [class*="border-t-4"] {
+  border-top-color: var(--form-forest) !important;
+}
+
+.doc-print-sheet .ipc-document-header .doc-unified-header {
+  border-top-width: 0;
+  padding-top: 0;
+}
+
+.doc-print-sheet .ipc-project-terms {
+  border-color: var(--form-border);
+}
+
+.doc-print-sheet .ipc-project-terms-heading {
+  background-color: transparent;
+  color: var(--form-forest);
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.doc-print-sheet .ipc-project-terms-heading > span:first-child {
+  font-family: var(--form-font-heading);
+  font-size: var(--form-section-size);
+  font-weight: 600;
+}
+
+.doc-print-sheet .ipc-project-rule-hint {
+  background-color: #eef5f1;
+  border: 1px solid #b7d4c4;
+  border-radius: 9999px;
+  color: var(--form-forest);
+  font-size: var(--form-support-size);
+  font-weight: 600;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.doc-print-sheet .doc-unified-header h1 {
+  color: var(--form-forest);
+  font-family: var(--form-font-heading);
+  font-size: var(--form-company-size);
+}
+
+.doc-print-sheet .doc-number {
+  font-size: 12px;
+}
+
+.doc-print-sheet .doc-header-tag,
+.doc-print-sheet .doc-signature-heading {
+  background-color: var(--form-table-head);
+  border-color: #b7d4c4;
+  color: var(--form-forest);
+}
+
+.doc-print-sheet .doc-signature-grid {
+  border-color: var(--form-border);
+}
+
+.doc-print-sheet .doc-signature-grid .divide-x > :not(:last-child) {
+  border-color: var(--form-border);
+}
+
+.doc-print-sheet .ipc-signature-section .doc-signature-grid {
+  background-color: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.doc-print-sheet .ipc-signature-section .doc-signature-grid > .grid {
+  column-gap: 10px;
+}
+
+.doc-print-sheet .ipc-signature-section .doc-signature-grid > .grid > :not(:last-child) {
+  border-right-width: 0;
+}
+
+.doc-print-sheet .ipc-signature-section .doc-signature-grid > .grid > div {
+  border: 1px solid var(--form-border);
+  border-radius: 6px;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+.doc-print-sheet .ipc-signature-section .doc-signature-heading {
+  border-bottom-color: var(--form-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+}
+
+.doc-print-sheet table {
+  border-collapse: collapse;
+  color: var(--form-ink);
+  font-size: var(--form-table-size);
+  width: 100%;
+}
+
+.doc-print-sheet table th,
+.doc-print-sheet table td {
+  border: 1px solid var(--form-border) !important;
+  font-size: var(--form-table-size);
+  line-height: normal;
+  padding: 5px 8px !important;
+  vertical-align: middle;
+}
+
+.doc-print-sheet table th {
+  background-color: var(--form-table-head) !important;
+  border-top: 1.5px solid #9ca3af !important;
+  border-bottom: 1.5px solid #9ca3af !important;
+  color: var(--form-ink) !important;
+  font-weight: 600;
 }
 
 .doc-print-sheet [class~="text-[7px]"],
@@ -76,15 +231,18 @@
 .doc-print-sheet [class~="text-[8px]"],
 .doc-print-sheet [class~="text-[8.5px]"],
 .doc-print-sheet [class~="text-[9px]"],
-.doc-print-sheet [class~="text-[9.5px]"] {
+.doc-print-sheet [class~="text-[9.5px]"],
+.doc-print-sheet [class~="text-[10px]"],
+.doc-print-sheet [class~="text-[10.5px]"] {
   font-size: var(--form-support-size);
 }
 
-.doc-print-sheet [class~="text-[10px]"],
-.doc-print-sheet [class~="text-[10.5px]"],
-.doc-print-sheet [class~="text-[11px]"],
-.doc-print-sheet [class~="text-[13px]"] {
+.doc-print-sheet [class~="text-[11px]"] {
   font-size: var(--form-label-size);
+}
+
+.doc-print-sheet [class~="text-[13px]"] {
+  font-size: var(--form-section-size);
 }
 
 .doc-print-sheet [class~="text-[10px]"].font-bold,
@@ -93,20 +251,58 @@
   font-size: var(--form-section-size);
 }
 
-.doc-print-sheet table[class~="text-[10px]"],
-.doc-print-sheet table[class~="text-[10.5px]"],
-.doc-print-sheet table[class~="text-[11px]"],
-.doc-print-sheet table [class~="text-[10px]"],
-.doc-print-sheet table [class~="text-[10.5px]"],
-.doc-print-sheet table [class~="text-[11px]"],
 .doc-print-sheet table [class~="text-[10px]"].font-bold,
 .doc-print-sheet table [class~="text-[10px]"].font-extrabold,
 .doc-print-sheet table [class~="text-[10px]"].font-black {
   font-size: var(--form-support-size);
 }
 
+.doc-print-sheet table tr[class*="bg-slate-200"] [class~="text-sm"],
+.doc-print-sheet .row-grand-total [class~="text-sm"] {
+  font-size: 14px;
+}
+
+.doc-print-sheet table tr[class*="bg-slate-100"],
+.doc-print-sheet table td[class*="bg-slate-100"] {
+  background-color: var(--form-row-heading);
+}
+
+.doc-print-sheet table tr[class*="bg-slate-50"],
+.doc-print-sheet table td[class*="bg-slate-50"] {
+  background-color: var(--form-row-subtotal);
+}
+
+.doc-print-sheet table tr[class*="bg-slate-200"],
+.doc-print-sheet table td[class*="bg-slate-200"] {
+  background-color: var(--form-row-total);
+  color: var(--form-forest);
+}
+
+.doc-print-sheet .ipc-net-payable-amount {
+  font-size: 14px;
+}
+
 .doc-print-sheet small {
   font-size: var(--form-support-size);
+}
+
+.form-preview-stage {
+  background-color: #eef2f1;
+  border-color: var(--form-border);
+}
+
+.form-paper-frame {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 20px auto;
+  padding: 0;
+  box-shadow:
+    0 10px 30px -5px rgba(15, 61, 46, 0.08),
+    0 4px 12px -2px rgba(0, 0, 0, 0.05);
+}
+
+.form-paper-frame > * {
+  padding: 12mm 14mm;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -137,9 +333,43 @@
 }
 
 @media print {
+  .form-preview-stage {
+    background-color: #fff !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .form-paper-frame {
+    width: 100%;
+    max-width: none;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none !important;
+  }
+
+  .form-paper-frame > * {
+    padding: 0 !important;
+  }
+
+  .doc-print-sheet table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .doc-print-sheet thead {
+    display: table-header-group;
+  }
+
+  .doc-print-sheet tbody tr,
+  .doc-print-sheet .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   @page {
     size: A4 portrait;
-    margin: 6mm 10mm 6mm 10mm;
+    margin: 10mm 12mm 12mm 12mm;
   }
 
   .no-print {
@@ -217,19 +447,5 @@
   .ipc-multipage-document .ipc-section-heading {
     break-after: avoid;
     page-break-after: avoid;
-  }
-
-  .ipc-multipage-document table {
-    break-inside: auto;
-    page-break-inside: auto;
-  }
-
-  .ipc-multipage-document thead {
-    display: table-header-group;
-  }
-
-  .ipc-multipage-document tbody tr {
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 }

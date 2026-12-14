@@ -51,7 +51,7 @@ export function UnifiedDocumentHeader({
 
   return (
     <div
-      className={`border-t-4 ${topAccent} border-b-2 ${bottomBorderClass} ${
+      className={`doc-unified-header border-t-4 ${topAccent} border-b-2 ${bottomBorderClass} ${
         compact ? 'pt-2.5 pb-2.5' : 'pt-3 pb-3'
       } flex justify-between items-start gap-4 bg-white`}
     >
@@ -128,7 +128,7 @@ export function UnifiedDocumentHeader({
         {tagText && (
           <div>
             <span
-              className={`inline-block px-2 py-0.5 text-[8.5px] font-black border rounded-xs uppercase tracking-wider ${tagClass}`}
+              className={`doc-header-tag inline-block px-2 py-0.5 text-[8.5px] font-black border rounded-xs uppercase tracking-wider ${tagClass}`}
             >
               {tagText}
             </span>
@@ -141,7 +141,7 @@ export function UnifiedDocumentHeader({
           <div className="text-xs font-mono font-bold text-slate-600 tracking-wide">{titleEn}</div>
         )}
         {docNo !== undefined && (
-          <div className="text-sm font-mono tabular-nums font-bold text-slate-900 pt-0.5">
+          <div className="doc-number text-sm font-mono tabular-nums font-bold text-slate-900 pt-0.5">
             {docNoLabel}: {docNo || '-'}
           </div>
         )}
@@ -203,7 +203,7 @@ export function UnifiedSignatureGrid({
   const gridColsClass = GRID_COL_CLASSES[colCount] || 'grid-cols-3';
 
   return (
-    <div className={`border ${borderColorClass} bg-white overflow-hidden`}>
+    <div className={`doc-signature-grid border ${borderColorClass} bg-white overflow-hidden`}>
       <div className={`grid ${gridColsClass} divide-x divide-slate-900 text-center`}>
         {slots.map((slot, idx) => {
           const showDate = slot.showDateLine !== false;
@@ -223,7 +223,7 @@ export function UnifiedSignatureGrid({
                   slot.headerBgClass
                     ? `${slot.headerBgClass} px-1.5 py-1 text-sm font-bold border-b border-slate-900`
                     : `${compact ? 'px-2 pt-2' : 'px-2.5 pt-2.5'} text-sm font-bold text-slate-800`
-                }`}
+                } doc-signature-heading`}
               >
                 {slot.roleLabel}
               </div>

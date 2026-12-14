@@ -1240,8 +1240,8 @@ export function DocumentTemplatesView({
           </div>
 
           {/* Document Sheet Display (Simulated A4 Paper) */}
-          <div className="bg-slate-200/70 p-2 sm:p-5 rounded-xl border border-slate-300 overflow-x-auto shadow-inner print:p-0 print:bg-white print:border-none print:shadow-none">
-            <div className="doc-print-sheet max-w-[850px] mx-auto bg-white shadow-xl rounded-sm overflow-x-auto print:overflow-visible print:shadow-none print:max-w-none print:rounded-none">
+          <div className="form-preview-stage p-2 sm:p-5 rounded-xl border overflow-x-auto print:p-0 print:border-none print:shadow-none">
+            <div className="doc-print-sheet form-paper-frame mx-auto bg-white rounded-sm overflow-x-auto print:overflow-visible print:shadow-none print:max-w-none print:rounded-none">
               {/* 1. DBM */}
               {activeDocId === 'disbursement_voucher' && (
                 <DBMTemplate
