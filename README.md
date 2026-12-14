@@ -51,7 +51,7 @@ npm run build
 
 เมื่อ GitHub Pages เปิดใช้และ workflow deploy ผ่าน สามารถเข้าทดสอบได้ที่:
 
-https://buriramthongchaicoltd.github.io/BTC-SwiftFlow-/
+https://buriramthongchaicoltd.github.io/BTC-SwiftFlow/
 
 เปิดครั้งแรกให้ตั้งค่า repository ที่ **Settings → Pages → Build and deployment → Source: GitHub Actions** แล้วรอ workflow ทำงานจนสำเร็จ ข้อมูลตัวอย่างและข้อมูลที่กรอกจะอยู่ใน browser storage ของแต่ละเครื่อง ไม่ได้แชร์เป็นฐานข้อมูลกลาง
 

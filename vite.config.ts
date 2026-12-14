@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS === 'true' ? '/BTC-SwiftFlow-/' : '/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/BTC-SwiftFlow/' : '/',
   plugins: [tailwindcss(), react()],
   server: {
     host: '0.0.0.0',
