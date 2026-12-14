@@ -344,7 +344,7 @@ export function SubcontractorContractTemplate({
               {projectName || '-'}
             </div>
           )}
-          <div className="text-[11px] font-bold text-slate-900 mt-1">{docTitle}</div>
+          <div className="text-xl font-bold text-slate-900 mt-1">{docTitle}</div>
         </div>
       </div>
       <div className="text-right shrink-0">{rightContent}</div>
