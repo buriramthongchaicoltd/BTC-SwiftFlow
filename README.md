@@ -49,11 +49,11 @@ npm run build
 
 ## เว็บทดสอบ
 
-เมื่อ GitHub Pages เปิดใช้และ workflow deploy ผ่าน สามารถเข้าทดสอบได้ที่:
+ทุกครั้งที่ push เข้า `main` workflow จะ build และ deploy เว็บโดยอัตโนมัติ สามารถเข้าใช้งานได้ที่:
 
 https://buriramthongchaicoltd.github.io/BTC-SwiftFlow/
 
-workflow จะเปิด GitHub Pages ให้เมื่อ deploy ครั้งแรก หากเปิดอัตโนมัติไม่สำเร็จ ให้ตั้งค่า repository ที่ **Settings → Pages → Build and deployment → Source: GitHub Actions** แล้วรอ workflow ทำงานจนสำเร็จ ข้อมูลตัวอย่างและข้อมูลที่กรอกจะอยู่ใน browser storage ของแต่ละเครื่อง ไม่ได้แชร์เป็นฐานข้อมูลกลาง
+ข้อมูลตัวอย่างและข้อมูลที่กรอกจะอยู่ใน browser storage ของแต่ละเครื่อง ไม่ได้แชร์เป็นฐานข้อมูลกลาง
 
 ## โครงสร้าง
 
