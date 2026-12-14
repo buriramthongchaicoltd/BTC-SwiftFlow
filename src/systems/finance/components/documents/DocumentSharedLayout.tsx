@@ -88,7 +88,7 @@ export function UnifiedDocumentHeader({
                 {company.logoText}
               </span>
             )}
-            <h1 className={`${compact ? 'text-sm' : 'text-base'} font-extrabold text-slate-950 leading-tight`}>
+            <h1 className="text-sm font-extrabold text-slate-950 leading-tight">
               {company.name}
             </h1>
             {branchText && (
@@ -134,7 +134,7 @@ export function UnifiedDocumentHeader({
             </span>
           </div>
         )}
-        <h2 className={`${compact ? 'text-lg' : 'text-xl'} font-black text-slate-950 tracking-tight leading-tight pt-0.5`}>
+        <h2 className="text-xl font-black text-slate-950 tracking-tight leading-tight pt-0.5">
           {titleTh}
         </h2>
         {titleEn && (

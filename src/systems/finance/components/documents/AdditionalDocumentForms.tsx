@@ -542,7 +542,7 @@ export function WithholdingTax50TwiTemplate({
       <div className={`border-t-4 ${companyTheme.borderAccentClass} pt-2.5 flex justify-between items-start border-b-2 border-slate-900 pb-2`}>
         <div>
           <span className="inline-block px-1.5 py-0.5 bg-slate-100 text-slate-900 border border-slate-400 text-[9px] font-black uppercase rounded-xs">แบบ 50 ทวิ</span>
-          <h2 className="text-sm font-black mt-1">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h2>
+          <h2 className="text-xl font-black mt-1">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h2>
           <p className="text-[10px] text-slate-600">ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</p>
         </div>
         <div className="text-right text-[10px]">

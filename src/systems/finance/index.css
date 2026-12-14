@@ -79,6 +79,9 @@
   font-size: var(--form-section-size);
 }
 
+.doc-print-sheet table[class~="text-[10px]"],
+.doc-print-sheet table[class~="text-[10.5px]"],
+.doc-print-sheet table[class~="text-[11px]"],
 .doc-print-sheet table [class~="text-[10px]"],
 .doc-print-sheet table [class~="text-[10.5px]"],
 .doc-print-sheet table [class~="text-[11px]"],

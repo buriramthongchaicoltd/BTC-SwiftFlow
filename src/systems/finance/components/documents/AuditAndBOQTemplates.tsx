@@ -357,7 +357,7 @@ export function DigitalCertificateTemplate({
                 E-SIGNATURE AUDIT TRAIL CERTIFICATE
               </span>
             </div>
-            <h1 className="text-base font-black text-slate-900 tracking-tight">
+            <h1 className="text-xl font-black text-slate-900 tracking-tight">
               ใบรับรองการลงนามดิจิทัล &amp; ลำดับการอนุมัติการจ่ายเงิน
             </h1>
             <p className="text-[10px] text-slate-600">

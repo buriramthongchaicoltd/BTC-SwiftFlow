@@ -487,7 +487,7 @@ export function DBMTemplate({
 
               <div className="flex items-center gap-3 shrink-0">
                 <div className="text-right shrink-0">
-                  <h1 className="text-lg sm:text-xl font-black tracking-normal leading-tight whitespace-nowrap text-slate-950">
+                  <h1 className="text-xl font-black tracking-normal leading-tight whitespace-nowrap text-slate-950">
                     ใบตั้งเบิก / ขออนุมัติจ่าย
                   </h1>
                   <span className="text-[10px] font-mono text-slate-700 whitespace-nowrap block">
