@@ -352,6 +352,11 @@
     padding: 0 !important;
   }
 
+  .print-both .dbm-paper-sheet {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
   .doc-print-sheet table {
     break-inside: auto;
     page-break-inside: auto;
