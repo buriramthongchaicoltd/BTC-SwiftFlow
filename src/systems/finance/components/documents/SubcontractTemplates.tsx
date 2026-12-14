@@ -1236,14 +1236,14 @@ export function SubcontractorBillingTemplate({
   const totalPages = packetSummary?.totalPages || 1;
 
   return (
-    <div className="doc-print-sheet space-y-2.5 text-slate-900 text-[10px] leading-snug bg-white p-5 sm:p-[11mm] border border-slate-200 print:border-none print:p-0 flex flex-col justify-between min-h-[270mm]">
+    <div className="doc-print-sheet space-y-2.5 text-slate-900 text-xs leading-relaxed bg-white p-5 sm:p-[11mm] border border-slate-200 print:border-none print:p-0 flex flex-col justify-between min-h-[270mm]">
       <div className="space-y-2.5">
         {isDraft && (
           <div className="border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-1.5 rounded-sm flex items-center justify-between gap-2 text-amber-950">
-            <span className="font-bold text-[10.5px] tracking-wide">
+            <span className="font-bold text-sm tracking-wide">
               [ ฉบับร่าง / เพื่อตรวจสอบ — DRAFT FOR REVIEW ]
             </span>
-            <span className="text-[9px] font-medium">
+            <span className="text-xs font-medium">
               ยังไม่ยืนยันเข้าคิวจ่ายเงิน · ยังไม่ล็อกบิล DED / QC / เงินประกัน
             </span>
           </div>
@@ -1265,11 +1265,11 @@ export function SubcontractorBillingTemplate({
 
         {/* Project & Contract Terms Block */}
         <div className={`border ${theme.printBorder} rounded-sm overflow-hidden`}>
-          <div className={`px-2.5 py-1 font-bold text-[10px] flex items-center justify-between ${theme.printHeaderBg}`}>
+          <div className={`px-2.5 py-1 font-bold text-base flex items-center justify-between ${theme.printHeaderBg}`}>
             <span>ข้อมูลโครงการและเงื่อนไขสัญญา</span>
-            <span className="font-normal text-[9.5px]">{theme.ruleHint}</span>
+            <span className="font-normal text-xs">{theme.ruleHint}</span>
           </div>
-          <div className="p-2 grid grid-cols-12 gap-x-3 gap-y-1 text-[9.5px]">
+          <div className="p-2 grid grid-cols-12 gap-x-3 gap-y-1 text-sm">
             <div className="col-span-12 border-b border-slate-200 pb-1">
               <span className="font-semibold text-slate-600">โครงการ:</span>{' '}
               <span className="font-semibold text-slate-900">
@@ -1294,11 +1294,11 @@ export function SubcontractorBillingTemplate({
                   </span>
                 )}
                 {hasPayeeSnapshot && (
-                  <span className="ml-1 text-[8.5px] text-emerald-700 font-medium">[Snapshot ณ วันจ่าย]</span>
+                  <span className="ml-1 text-xs text-emerald-700 font-medium">[Snapshot ณ วันจ่าย]</span>
                 )}
               </div>
               {payeeAddress && (
-                <div className="text-[9px] text-slate-600">
+                <div className="text-xs text-slate-600">
                   <span className="font-semibold">ที่อยู่ 50 ทวิ:</span> {payeeAddress}
                 </div>
               )}
@@ -1344,7 +1344,7 @@ export function SubcontractorBillingTemplate({
                   {printBox(paymentMethod === 'CHEQUE')} Cheque
                 </span>
                 {(paidDate || rrNo) && (
-                  <div className="text-[9px] text-slate-600 font-mono">
+                  <div className="text-xs text-slate-600 font-mono">
                     {rrNo ? `RR: ${rrNo}` : ''}{' '}
                     {paidDate ? `· จ่ายเมื่อ ${formatThaiDateDisplay(paidDate, paidDate)}` : ''}
                   </div>
@@ -1352,7 +1352,7 @@ export function SubcontractorBillingTemplate({
               </div>
             </div>
 
-            <div className="col-span-12 border-t border-slate-200 bg-slate-50/80 px-2 py-1 mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 text-[9.5px]">
+            <div className="col-span-12 border-t border-slate-200 bg-slate-50/80 px-2 py-1 mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 text-xs">
               {payeeBankName && payeeBankAccountNo ? (
                 <>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-slate-900">
@@ -1373,7 +1373,7 @@ export function SubcontractorBillingTemplate({
                     </span>
                   </div>
                   {(payeeBankMatchesLegalName === false || payeeBankAuthNote) && (
-                    <span className="font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-sm text-[8.5px]">
+                    <span className="font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-sm text-xs">
                       ⚠ ชื่อบัญชีไม่ตรง 50 ทวิ{payeeBankAuthNote ? `: ${payeeBankAuthNote}` : ' · ตรวจสอบหนังสือมอบอำนาจก่อนโอน'}
                     </span>
                   )}
@@ -1402,15 +1402,15 @@ export function SubcontractorBillingTemplate({
 
         {/* Section 1: Work Value */}
         <div>
-          <div className="flex items-center justify-between text-[10px] font-bold text-slate-900 mb-1">
+          <div className="flex items-center justify-between text-base font-bold text-slate-900 mb-1">
             <span>1. มูลค่างานงวดปัจจุบัน (ตามผลงานที่ตรวจรับผ่าน QC)</span>
-            <span className="font-mono font-normal text-[9.5px] text-slate-700">
+            <span className="font-mono font-normal text-xs text-slate-700">
               {printBox(isFinalPeriod)} งวดสุดท้าย &nbsp;{' '}
               {printBox(vatMode === 'INCL_VAT')} ราคารวม VAT 7% &nbsp;{' '}
               {printBox(vatMode === 'NO_VAT')} ราคาไม่มี VAT 7%
             </span>
           </div>
-          <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-[9.5px]`}>
+          <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-xs`}>
             <thead>
               <tr className={theme.printHeaderBg}>
                 <th className={`border ${theme.printBorder} px-1 py-1 text-center w-[38px]`}>ลำดับ</th>
@@ -1436,7 +1436,7 @@ export function SubcontractorBillingTemplate({
                     <td className={`border ${theme.printBorder} px-1.5 py-0.5 break-words`}>
                       {line.itemCode ? `[${line.itemCode}] ` : ''}{line.description}
                     </td>
-                    <td className={`border ${theme.printBorder} px-1 py-0.5 font-mono text-[8.5px] whitespace-nowrap`}>
+                    <td className={`border ${theme.printBorder} px-1 py-0.5 font-mono text-xs whitespace-nowrap`}>
                       {line.inspectionNo || '-'}
                     </td>
                     <td className={`border ${theme.printBorder} px-1 py-0.5 text-right font-mono tabular-nums whitespace-nowrap`}>
@@ -1455,7 +1455,7 @@ export function SubcontractorBillingTemplate({
                 <tr>
                   <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>1.1.1</td>
                   <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>ค่างานตามสัญญา ({periodDisplay})</td>
-                  <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[9px]`}>-</td>
+                  <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-xs`}>-</td>
                   <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono`}>1.00</td>
                   <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>งวด</td>
                   <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono`}>{fmtNum(effectiveWorkTotal)}</td>
@@ -1536,14 +1536,14 @@ export function SubcontractorBillingTemplate({
 
         {/* Section 2: Deductions */}
         <div>
-          <div className="flex items-center justify-between text-[10px] font-bold text-slate-900 mb-0.5">
+          <div className="flex items-center justify-between text-base font-bold text-slate-900 mb-0.5">
             <span>2. รายการหัก (ไม่นำบิล DED ลดฐานภาษี 50 ทวิ)</span>
-            <span className="font-mono font-normal text-[9.5px] text-slate-700">
+            <span className="font-mono font-normal text-xs text-slate-700">
               {printBox(totalAllDeduct > 0)} มีรายการหัก &nbsp;{' '}
               {printBox(totalAllDeduct === 0)} ไม่มีรายการหัก
             </span>
           </div>
-          <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-[9.5px]`}>
+          <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-xs`}>
             <thead>
               <tr className={theme.printHeaderBg}>
                 <th className={`border ${theme.printBorder} px-1 py-0.5 text-center w-[38px]`}>ลำดับ</th>
@@ -1563,7 +1563,7 @@ export function SubcontractorBillingTemplate({
               <tr>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>2.1.1</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>หักคืนเงินเบิกสำรอง / ประกันเพิ่มเติมตามสัญญา</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[9px]`}>{contractRef || '-'}</td>
+                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-xs`}>{contractRef || '-'}</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>
                   {fmtNum(deductContractReserve)}
@@ -1572,7 +1572,7 @@ export function SubcontractorBillingTemplate({
               <tr>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>2.1.2</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>หักคืนเงินเบิกล่วงหน้า (Advance)</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[9px]`}>
+                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-xs`}>
                   {advancePct ? `${advancePct}%` : '-'}
                 </td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
@@ -1583,7 +1583,7 @@ export function SubcontractorBillingTemplate({
               <tr>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>2.1.3</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>หักอื่นๆ (ค่าไฟ / ค่าเช่าแบบ / ค่าปรับ / ความเสียหาย)</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[9px]`}>-</td>
+                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-xs`}>-</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>
                   {fmtNum(deductOther)}
@@ -1622,10 +1622,10 @@ export function SubcontractorBillingTemplate({
                       </span>
                       {d.notes ? <span className="text-slate-600"> · {d.notes}</span> : null}
                     </td>
-                    <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-[9px]`}>
+                    <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-xs`}>
                       <div className="font-mono font-semibold text-slate-900">{d.docNo}</div>
                       {(d.deductPeriod || d.refSummary) && (
-                        <div className="text-[8.5px] text-slate-600">
+                        <div className="text-xs text-slate-600">
                           {[d.deductPeriod, d.refSummary].filter(Boolean).join(' · ')}
                         </div>
                       )}
@@ -1661,10 +1661,10 @@ export function SubcontractorBillingTemplate({
 
         {/* Section 3: Tax & Net Summary */}
         <div>
-          <div className="text-[10px] font-bold text-slate-900 mb-0.5">
+          <div className="text-base font-bold text-slate-900 mb-0.5">
             3. สรุปยอดเงินจ่ายสุทธิ (ตามมาตรฐานกรมสรรพากร · ไม่นำ DED ลดฐานภาษี 50 ทวิ)
           </div>
-          <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-[9.5px]`}>
+          <table className={`w-full table-fixed border-collapse border ${theme.printBorder} text-xs`}>
             <thead>
               <tr className={theme.printHeaderBg}>
                 <th className={`border ${theme.printBorder} px-1.5 py-0.5 text-left w-[215px]`}>รายการคำนวณ</th>
@@ -1735,21 +1735,21 @@ export function SubcontractorBillingTemplate({
                   -{fmtNum(totalAllDeduct)}
                 </td>
               </tr>
-              <tr className={`${theme.printTotalBg} font-bold text-[10.5px]`}>
+              <tr className={`${theme.printTotalBg} font-bold text-sm`}>
                 <td className={`border ${theme.printBorder} px-2 py-1`}>
                   ยอดเงินคงเหลือจ่ายสุทธิ (Net Payable)
                 </td>
                 <td className={`border ${theme.printBorder} px-2 py-1 text-right`}>
                   ({effectiveNetPayable > 0 ? numberToThaiBaht(effectiveNetPayable) : 'ศูนย์บาทถ้วน'})
                 </td>
-                <td className={`border ${theme.printBorder} px-1.5 py-1 text-right font-mono tabular-nums text-[10.5px] whitespace-nowrap`}>
+                <td className={`border ${theme.printBorder} px-1.5 py-1 text-right font-mono tabular-nums text-sm whitespace-nowrap`}>
                   {fmtNum(effectiveNetPayable)} บาท
                 </td>
               </tr>
             </tbody>
           </table>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-600 mt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mt-1">
             <div>
               {notes ? (
                 <span>
@@ -1771,7 +1771,7 @@ export function SubcontractorBillingTemplate({
 
         {/* Optional Packet Index Box */}
         {packetSummary && (
-          <div className={`border ${theme.printBorder} rounded-sm p-2 bg-slate-50/70 text-[9px]`}>
+          <div className={`border ${theme.printBorder} rounded-sm p-2 bg-slate-50/70 text-xs`}>
             <div className="font-bold text-slate-900 mb-0.5 flex items-center justify-between">
               <span>สารบัญชุดเอกสารแนบในแฟ้มนี้ (IPC Document Packet Index)</span>
               <span className="font-mono">รวมทั้งชุด {packetSummary.totalPages} หน้า A4</span>
@@ -1796,9 +1796,9 @@ export function SubcontractorBillingTemplate({
 
       {/* Section 4: Approval & Signatures (5 Boxes) */}
       <div className="pt-2 mt-2">
-        <div className="flex items-center justify-between text-[10px] font-bold text-slate-900 mb-1">
+        <div className="flex items-center justify-between text-base font-bold text-slate-900 mb-1">
           <span>4. การอนุมัติ การรับเงิน</span>
-          <span className="font-mono font-normal text-[8.5px] text-slate-500">
+          <span className="font-mono font-normal text-xs text-slate-500">
             ชุดเอกสาร {ipcNo || '-'} · ใบปะหน้าหลัก · หน้า 1 / {totalPages}
           </span>
         </div>

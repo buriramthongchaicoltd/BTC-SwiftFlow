@@ -88,27 +88,27 @@ export function UnifiedDocumentHeader({
                 {company.logoText}
               </span>
             )}
-            <h1 className={`${compact ? 'text-[13px]' : 'text-sm'} font-extrabold text-slate-950 leading-tight`}>
+            <h1 className={`${compact ? 'text-sm' : 'text-base'} font-extrabold text-slate-950 leading-tight`}>
               {company.name}
             </h1>
             {branchText && (
-              <span className="text-[9.5px] font-medium text-slate-600">({branchText})</span>
+              <span className="text-xs font-medium text-slate-600">({branchText})</span>
             )}
           </div>
 
           {company.nameEn && (
-            <p className="text-[9.5px] font-semibold text-slate-600 leading-tight">{company.nameEn}</p>
+            <p className="text-xs font-semibold text-slate-600 leading-tight">{company.nameEn}</p>
           )}
 
           {subDepartment && (
-            <p className="text-[9.5px] font-semibold text-slate-700 leading-tight">{subDepartment}</p>
+            <p className="text-xs font-semibold text-slate-700 leading-tight">{subDepartment}</p>
           )}
 
-          <p className="text-[9.5px] text-slate-700 leading-snug">
+          <p className="text-xs text-slate-700 leading-snug">
             {company.address || '-'}
           </p>
 
-          <p className="text-[9.5px] text-slate-700 leading-snug">
+          <p className="text-xs text-slate-700 leading-snug">
             เลขประจำตัวผู้เสียภาษี:{' '}
             <span className="font-mono tabular-nums font-semibold text-slate-950">
               {company.taxId || '-'}
@@ -134,24 +134,24 @@ export function UnifiedDocumentHeader({
             </span>
           </div>
         )}
-        <h2 className={`${compact ? 'text-base' : 'text-lg'} font-black text-slate-950 tracking-tight leading-tight pt-0.5`}>
+        <h2 className={`${compact ? 'text-lg' : 'text-xl'} font-black text-slate-950 tracking-tight leading-tight pt-0.5`}>
           {titleTh}
         </h2>
         {titleEn && (
-          <div className="text-[9.5px] font-mono font-bold text-slate-600 tracking-wide">{titleEn}</div>
+          <div className="text-xs font-mono font-bold text-slate-600 tracking-wide">{titleEn}</div>
         )}
         {docNo !== undefined && (
-          <div className="text-[11px] font-mono tabular-nums font-bold text-slate-900 pt-0.5">
+          <div className="text-sm font-mono tabular-nums font-bold text-slate-900 pt-0.5">
             {docNoLabel}: {docNo || '-'}
           </div>
         )}
         {docDate !== undefined && (
-          <div className="text-[10px] text-slate-700">
+          <div className="text-xs text-slate-700">
             {docDateLabel}: <span className="font-semibold tabular-nums">{formatDocDate(docDate, '-')}</span>
           </div>
         )}
         {statusText !== undefined && (
-          <div className="text-[9.5px] text-slate-600">
+          <div className="text-xs text-slate-600">
             สถานะ: <strong className="text-slate-900">{statusText || '-'}</strong>
           </div>
         )}
@@ -215,14 +215,14 @@ export function UnifiedSignatureGrid({
             <div
               key={`${slot.roleLabel}-${idx}`}
               className={`flex flex-col justify-between ${
-                compact ? 'min-h-[86px]' : 'min-h-[104px]'
+                compact ? 'min-h-[96px]' : 'min-h-[112px]'
               } ${slot.cellBgClass || 'bg-white'}`}
             >
               <div
                 className={`${
                   slot.headerBgClass
-                    ? `${slot.headerBgClass} px-1.5 py-1 text-[9.5px] font-bold border-b border-slate-900`
-                    : `${compact ? 'px-2 pt-2' : 'px-2.5 pt-2.5'} text-[9.5px] font-bold text-slate-800`
+                    ? `${slot.headerBgClass} px-1.5 py-1 text-sm font-bold border-b border-slate-900`
+                    : `${compact ? 'px-2 pt-2' : 'px-2.5 pt-2.5'} text-sm font-bold text-slate-800`
                 }`}
               >
                 {slot.roleLabel}
@@ -244,14 +244,14 @@ export function UnifiedSignatureGrid({
               </div>
 
               <div className={`${compact ? 'px-1.5 pb-2' : 'px-2.5 pb-2.5'} space-y-0.5`}>
-                <p className="font-bold text-slate-900 text-[9.5px] truncate">
+                <p className="font-bold text-slate-900 text-sm truncate">
                   ( {slot.signerName || '........................................'} )
                 </p>
                 {slot.subtitle && (
-                  <p className="text-slate-600 text-[8.5px] truncate">{slot.subtitle}</p>
+                  <p className="text-slate-600 text-xs truncate">{slot.subtitle}</p>
                 )}
                 {showDate && (
-                  <p className="text-slate-500 text-[8.5px] tabular-nums">
+                  <p className="text-slate-500 text-xs tabular-nums">
                     {slot.dateLabel || 'วันที่'} {dateText}
                   </p>
                 )}
