@@ -29,6 +29,11 @@
     overflow-wrap: anywhere;
   }
 
+  .doc-print-sheet table td.text-center.font-mono {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
   input[type='number'] {
     -moz-appearance: textfield;
     appearance: textfield;
