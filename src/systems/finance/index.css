@@ -46,6 +46,52 @@
   }
 }
 
+.doc-print-sheet {
+  --form-section-size: 16px;
+  --form-label-size: 14px;
+  --form-support-size: 12px;
+}
+
+.doc-print-sheet h3,
+.doc-print-sheet h4 {
+  font-size: var(--form-section-size);
+}
+
+.doc-print-sheet [class~="text-[7px]"],
+.doc-print-sheet [class~="text-[7.5px]"],
+.doc-print-sheet [class~="text-[8px]"],
+.doc-print-sheet [class~="text-[8.5px]"],
+.doc-print-sheet [class~="text-[9px]"],
+.doc-print-sheet [class~="text-[9.5px]"] {
+  font-size: var(--form-support-size);
+}
+
+.doc-print-sheet [class~="text-[10px]"],
+.doc-print-sheet [class~="text-[10.5px]"],
+.doc-print-sheet [class~="text-[11px]"],
+.doc-print-sheet [class~="text-[13px]"] {
+  font-size: var(--form-label-size);
+}
+
+.doc-print-sheet [class~="text-[10px]"].font-bold,
+.doc-print-sheet [class~="text-[10px]"].font-extrabold,
+.doc-print-sheet [class~="text-[10px]"].font-black {
+  font-size: var(--form-section-size);
+}
+
+.doc-print-sheet table [class~="text-[10px]"],
+.doc-print-sheet table [class~="text-[10.5px]"],
+.doc-print-sheet table [class~="text-[11px]"],
+.doc-print-sheet table [class~="text-[10px]"].font-bold,
+.doc-print-sheet table [class~="text-[10px]"].font-extrabold,
+.doc-print-sheet table [class~="text-[10px]"].font-black {
+  font-size: var(--form-support-size);
+}
+
+.doc-print-sheet small {
+  font-size: var(--form-support-size);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

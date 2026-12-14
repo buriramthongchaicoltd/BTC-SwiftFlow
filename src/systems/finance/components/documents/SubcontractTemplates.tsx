@@ -1236,7 +1236,7 @@ export function SubcontractorBillingTemplate({
   const totalPages = packetSummary?.totalPages || 1;
 
   return (
-    <div className="doc-print-sheet space-y-2.5 text-slate-900 text-xs leading-relaxed bg-white p-5 sm:p-[11mm] border border-slate-200 print:border-none print:p-0 flex flex-col justify-between min-h-[270mm]">
+    <div className="doc-print-sheet space-y-2.5 text-slate-900 text-sm leading-relaxed bg-white p-5 sm:p-[11mm] border border-slate-200 print:border-none print:p-0 flex flex-col justify-between min-h-[270mm]">
       <div className="space-y-2.5">
         {isDraft && (
           <div className="border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-1.5 rounded-sm flex items-center justify-between gap-2 text-amber-950">
