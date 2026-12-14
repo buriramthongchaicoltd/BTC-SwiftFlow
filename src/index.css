@@ -1,0 +1,226 @@
+.unified-shell {
+  display: flex;
+  height: 100vh;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.unified-header {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 20px;
+  padding: 0 18px;
+  color: var(--color-foreground);
+  background: var(--color-card);
+  border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-body);
+}
+
+.unified-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-foreground);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.unified-brand-mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  color: #fff;
+  background: var(--color-primary);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.unified-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.unified-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.unified-nav-icon {
+  display: none;
+}
+
+.unified-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  color: var(--color-muted-foreground);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.unified-nav button:hover {
+  color: var(--color-foreground);
+}
+
+.unified-nav button[aria-current="page"] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.unified-nav-label-mobile {
+  display: none;
+}
+
+.unified-workspace {
+  min-height: 0;
+  flex: 1;
+}
+
+.unified-workspace > div {
+  height: 100% !important;
+  min-height: 0;
+}
+
+.app-sidebar {
+  background: var(--color-card) !important;
+  border-color: var(--color-border) !important;
+  font-family: var(--font-body);
+}
+
+.app-sidebar button:focus-visible,
+.app-sidebar a:focus-visible {
+  outline: 2px solid var(--color-ring) !important;
+  outline-offset: 2px;
+}
+
+.app-sidebar .app-nav-active {
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
+  border-color: transparent !important;
+}
+
+.app-sidebar .app-nav-active:hover {
+  background: var(--color-primary) !important;
+  color: var(--color-on-primary) !important;
+}
+
+@media (max-width: 700px) {
+  .unified-header {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .unified-brand {
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .unified-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 120;
+    height: 64px;
+    align-items: stretch;
+    gap: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: #fff;
+    border-top: 1px solid #e4e8ec;
+    box-shadow: 0 -2px 12px rgb(22 34 48 / 8%);
+  }
+
+  .unified-nav button {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 4px;
+    border-bottom: 0;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .unified-nav button[aria-current="page"] {
+    color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 8%, white);
+    border-bottom: 0;
+  }
+
+  .unified-nav-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .unified-nav-label-desktop {
+    display: none;
+  }
+
+  .unified-nav-label-mobile {
+    display: inline;
+  }
+
+  .unified-workspace {
+    padding-bottom: 64px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+
+  html,
+  body,
+  #root,
+  .unified-shell,
+  .unified-workspace,
+  .unified-workspace > div {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  .unified-shell,
+  .unified-workspace {
+    display: block !important;
+  }
+
+  .unified-header,
+  .unified-nav {
+    display: none !important;
+  }
+
+  .unified-workspace > div.hidden,
+  .unified-workspace > div[hidden],
+  .hidden,
+  [hidden] {
+    display: none !important;
+  }
+}

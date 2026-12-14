@@ -1,0 +1,12 @@
+node_modules/
+dist/
+ต้นฉบับ/
+coverage/
+*.tsbuildinfo
+*.log
+.aistudio/
+.env
+.env.*
+!.env.example
+/public/assets/aistudio/*
+!/public/assets/aistudio/Screenshot_2025-03-08_083415_6a54c26a.png

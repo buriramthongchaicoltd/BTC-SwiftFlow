@@ -1,0 +1,42 @@
+.fuel-system {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: #f8fafc;
+  color: #334155;
+  font-family: var(--font-body), "Noto Sans Thai", Tahoma, ui-sans-serif, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fuel-system .liquid-wave {
+  animation: fuel-wave 4s ease-in-out infinite;
+}
+
+.fuel-system ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.fuel-system ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.fuel-system ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+
+.fuel-system ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@keyframes fuel-wave {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-4px) scaleY(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fuel-system .liquid-wave {
+    animation: none;
+  }
+}
