@@ -26,6 +26,7 @@
   .doc-print-sheet table th,
   .doc-print-sheet table td {
     white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   input[type='number'] {
