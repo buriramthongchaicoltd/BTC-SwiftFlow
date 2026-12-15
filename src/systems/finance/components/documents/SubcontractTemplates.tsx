@@ -1,7 +1,7 @@
 import React from 'react';
 import { CompanyInfo, DEFAULT_COMPANY_INFO, fmtNum, formatDocDate } from './types';
 import { UnifiedDocumentHeader, UnifiedSignatureGrid } from './DocumentSharedLayout';
-import { getCompanyDocumentTheme, numberToThaiBaht } from '../../utils/thaiBahtText';
+import { numberToThaiBaht } from '../../utils/thaiBahtText';
 import { formatThaiDateDisplay } from '../../services/btcFlowWorkspaceService';
 import { Printer, FileText, ShieldCheck } from 'lucide-react';
 
@@ -35,8 +35,8 @@ export function SAApprovalTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบอนุมัติสั่งจ้างเหมา"
-        titleEn="(SUBCONTRACT APPROVAL : SA)"
+        titleTh="ใบอนุมัติจ้าง"
+        titleEn="SUBCONTRACT APPROVAL"
         subDepartment="ฝ่ายบริหารสัญญาและจ้างเหมาช่วงงานก่อสร้าง"
         docNoLabel="เลขที่ SA"
         docNo={saNo || '-'}
@@ -252,6 +252,15 @@ export function SubcontractorContractTemplate({
   const effectiveEmployerSignatory = employerRep || company?.signatory || '';
   const effectiveTitle = title || workScope || '';
   const effectiveCreditDays = creditDays || paymentDueDay || 0;
+  const letterheadCompany: CompanyInfo = {
+    ...company,
+    name: effectiveEmployerName,
+    branch: effectiveBranch || undefined,
+    taxId: effectiveTaxId || '-',
+    phone: effectivePhone || '-',
+    address: effectiveEmployerAddress || '-',
+    signatory: effectiveEmployerSignatory,
+  };
 
   const boqTotal = boqLines.reduce((sum, l) => sum + Number(l.contractQty || 0) * Number(l.unitPrice || 0), 0);
   const totalAmount = boqLines.length > 0 ? boqTotal : Number(contractAmount || 0);
@@ -289,59 +298,30 @@ export function SubcontractorContractTemplate({
     : 'ตามกำหนดเวลาและแผนงานก่อสร้างของโครงการ';
 
   const subAuthorizedPayees = authorizedPayees.filter((p) => !p.isPrimary);
-  const companyTheme = getCompanyDocumentTheme(company?.logoText || effectiveEmployerName);
-
-  const renderLetterhead = (docTitle: string, rightContent: React.ReactNode) => (
-    <div className={`flex items-start justify-between gap-3 border-t-4 ${companyTheme.borderAccentClass} pt-2 border-b-2 pb-2 border-b-slate-900`}>
-      <div className="flex items-start gap-3 min-w-0">
-        {company?.logo && (
-          <img
-            src={company.logo}
-            alt={effectiveEmployerName}
-            referrerPolicy="no-referrer"
-            className="max-h-[11.5mm] max-w-[34mm] w-auto object-contain shrink-0"
-            onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
-          />
-        )}
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[12.5px] font-bold text-slate-900 leading-tight">
-              {effectiveEmployerName}
-            </span>
-            {effectiveBranch && (
-              <span className="text-[9.5px] font-medium text-slate-600">
-                ({effectiveBranch})
-              </span>
-            )}
-          </div>
-          {effectiveEmployerAddress && (
-            <div className="text-[9px] text-slate-700 mt-0.5 leading-snug">
-              ที่อยู่: {effectiveEmployerAddress}
-            </div>
-          )}
-          {(effectiveTaxId || effectivePhone || company?.email) && (
-            <div className="text-[9px] text-slate-700 mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 leading-snug">
-              {effectiveTaxId && (
-                <span>
-                  เลขประจำตัวผู้เสียภาษี <strong className="font-mono tabular-nums text-slate-900">{effectiveTaxId}</strong>
-                </span>
-              )}
-              {effectivePhone && <span>โทร. {effectivePhone}</span>}
-              {company?.email && <span>E-Mail: {company.email}</span>}
-            </div>
-          )}
-          {(projectCode || projectName) && (
-            <div className="text-[9.5px] text-slate-600 mt-0.5">
-              โครงการ:{' '}
-              {projectCode ? <span className="font-mono font-semibold text-slate-800">[{projectCode}] </span> : null}
-              {projectName || '-'}
-            </div>
-          )}
-          <div className="text-xl font-bold text-slate-900 mt-1">{docTitle}</div>
-        </div>
-      </div>
-      <div className="text-right shrink-0">{rightContent}</div>
-    </div>
+  const renderLetterhead = (
+    docTitle: string,
+    titleEn: string,
+    rightContent?: React.ReactNode
+  ) => (
+    <UnifiedDocumentHeader
+      company={letterheadCompany}
+      titleTh={docTitle}
+      titleEn={titleEn}
+      docNoLabel="เลขที่สัญญา"
+      docNo={contractNo}
+      docDateLabel="วันที่ทำสัญญา"
+      docDate={contractDate}
+      projectLine={
+        projectCode || projectName ? (
+          <>
+            โครงการ:{' '}
+            {projectCode ? <span className="font-mono font-semibold">[{projectCode}] </span> : null}
+            {projectName || '-'}
+          </>
+        ) : undefined
+      }
+      rightExtra={rightContent}
+    />
   );
 
   const pageClass = embedded
@@ -410,17 +390,8 @@ export function SubcontractorContractTemplate({
       <div className={pageClass}>
         <div className="mb-4 space-y-2">
           {renderLetterhead(
-            isConstruction
-              ? 'สัญญาจ้างเหมาช่วงงานก่อสร้าง (SUBCONTRACT AGREEMENT)'
-              : 'สัญญาจ้างเหมาขนส่ง (TRANSPORTATION AGREEMENT)',
-            <div className="text-[10px] text-slate-700 space-y-0.5">
-              <div>
-                เลขที่สัญญา: <strong className="font-mono text-slate-900">{contractNo || '....................'}</strong>
-              </div>
-              <div>
-                วันที่ทำสัญญา: <strong>{formattedContractDate}</strong>
-              </div>
-            </div>
+            'สัญญาจ้างเหมา',
+            'SUBCONTRACT AGREEMENT'
           )}
         </div>
 
@@ -722,13 +693,9 @@ export function SubcontractorContractTemplate({
         <div>
           <div className="mb-4">
             {renderLetterhead(
-              'เอกสารแนบท้ายสัญญาหมายเลข 1 · บัญชีแสดงปริมาณงานและราคาต่อหน่วยตามสัญญา (BOQ Schedule)',
+              'เอกสารแนบท้ายสัญญา: บัญชีปริมาณงาน (BOQ)',
+              'BILL OF QUANTITIES',
               <div className="text-[10px] text-slate-700 space-y-0.5">
-                <div>
-                  อ้างอิงสัญญาเลขที่:{' '}
-                  <strong className="font-mono text-slate-900">{contractNo || '....................'}</strong>
-                </div>
-                <div>ลงวันที่: {formattedContractDate}</div>
                 <div>คู่สัญญา: {contractorName || '-'}</div>
               </div>
             )}
@@ -905,8 +872,8 @@ export function DeliveryNoteTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบส่งของ / ตรวจรับพัสดุ"
-        titleEn="(GOODS RECEIVING NOTE : GRN)"
+        titleTh="ใบตรวจรับพัสดุ"
+        titleEn="GOODS RECEIVED NOTE"
         subDepartment="ฝ่ายคลังพัสดุและตรวจสอบคุณภาพหน้างาน (QC / Site Receiving)"
         docNoLabel="เลขที่ใบรับพัสดุ"
         docNo={grnNo || '-'}
@@ -1231,14 +1198,13 @@ export function SubcontractorBillingTemplate({
 
         <div className="ipc-document-header">
           <UnifiedDocumentHeader
-            compact
             company={company}
-            borderAccentClass={theme.printBorder}
-            bottomBorderClass={theme.printBorder}
-            titleTh="ใบรับรองค่างวดผู้รับเหมา (IPC)"
-            titleEn="INTERIM PAYMENT CERTIFICATE (COVER)"
+            titleTh="ใบเบิกค่าผลงานผู้รับเหมา"
+            titleEn="SUBCONTRACTOR PAYMENT CERTIFICATE"
             subDepartment="ใบปะหน้าหลัก · ฝ่ายบริหารสัญญาและจัดจ้าง"
             docNo={ipcNo || '-'}
+            docDateLabel="วันที่จัดทำ"
+            docDate={docDate}
             statusText={statusText || '-'}
           />
         </div>

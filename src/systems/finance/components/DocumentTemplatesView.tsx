@@ -116,7 +116,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'disbursement_voucher',
     code: 'DBM',
-    title: '1. ใบขออนุมัติเบิกจ่าย / ใบตั้งเบิก (Disbursement Requisition)',
+    title: 'ใบเบิกจ่าย',
     category: 'finance',
     categoryName: 'ฝ่ายการเงิน',
     icon: FileSpreadsheet,
@@ -128,7 +128,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'payment_voucher',
     code: 'PV',
-    title: '2. ใบสำคัญจ่าย (Payment Voucher)',
+    title: 'ใบสำคัญจ่าย',
     category: 'finance',
     categoryName: 'ฝ่ายการเงิน',
     icon: CreditCard,
@@ -140,7 +140,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'receipt_voucher',
     code: 'RV',
-    title: '3. ใบสำคัญรับ (Receipt Voucher)',
+    title: 'ใบสำคัญรับ',
     category: 'finance',
     categoryName: 'ฝ่ายการเงิน',
     icon: Receipt,
@@ -152,7 +152,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'individual_cash_receipt',
     code: 'REC-IND',
-    title: '4. ใบรับรองการรับเงินแทนบิล (ไม่มีบิล)',
+    title: 'ใบรับรองแทนบิล',
     category: 'finance',
     categoryName: 'ฝ่ายการเงิน',
     icon: UserCheck,
@@ -166,7 +166,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'wht_50_twi',
     code: '50 ทวิ',
-    title: '5. หนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ)',
+    title: 'หนังสือรับรองหัก ณ ที่จ่าย',
     category: 'accounting_legal',
     categoryName: 'ฝ่ายบัญชี & ภาษี',
     icon: FileCheck2,
@@ -178,7 +178,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'digital_certificate',
     code: 'CERT',
-    title: '6. ใบรับรองการลงนามดิจิทัล (Digital Audit Certificate)',
+    title: 'ใบรับรองการอนุมัติ',
     category: 'accounting_legal',
     categoryName: 'ฝ่ายบัญชี & ระบบ',
     icon: ShieldCheck,
@@ -190,7 +190,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'material_backcharge',
     code: 'BACKCHARGE',
-    title: '7. ใบแจ้งหักเงินค่าวัสดุและเครื่องจักร',
+    title: 'ใบแจ้งหักเงิน',
     category: 'subcontract',
     categoryName: 'ฝ่ายจ้างเหมา',
     icon: Receipt,
@@ -202,7 +202,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'supplier_billing_slip',
     code: 'BILLING-SLIP',
-    title: '8. ใบรับวางบิลร้านค้า / คู่ค้า',
+    title: 'ใบรับวางบิล',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: FileCheck2,
@@ -214,7 +214,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'rfq_form',
     code: 'RFQ',
-    title: '9. ใบขอสอบราคา',
+    title: 'ใบขอราคา',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: FileCheck2,
@@ -226,7 +226,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'comparison_matrix',
     code: 'COMPARE',
-    title: '10. ตารางเปรียบเทียบราคา',
+    title: 'ใบเทียบราคา',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: FileSpreadsheet,
@@ -238,7 +238,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'pa_approval',
     code: 'PA',
-    title: '11. ใบอนุมัติสั่งซื้อวัสดุ',
+    title: 'ใบอนุมัติซื้อ',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: UserCheck,
@@ -250,7 +250,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'sa_approval',
     code: 'SA',
-    title: '12. ใบอนุมัติสั่งจ้างเหมา',
+    title: 'ใบอนุมัติจ้าง',
     category: 'subcontract',
     categoryName: 'ฝ่ายจ้างเหมา',
     icon: UserCheck,
@@ -262,7 +262,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'subcontractor_contract',
     code: 'SA-CONTRACT',
-    title: '13. สัญญาจ้างเหมาช่วง',
+    title: 'สัญญาจ้างเหมา',
     category: 'subcontract',
     categoryName: 'ฝ่ายจ้างเหมา',
     icon: FileCheck2,
@@ -274,7 +274,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'delivery_note',
     code: 'GRN',
-    title: '14. ใบส่งของ / ตรวจรับพัสดุ',
+    title: 'ใบตรวจรับพัสดุ',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: Building,
@@ -286,7 +286,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'subcontractor_billing',
     code: 'IPC',
-    title: '15. ใบเบิกค่างวดงาน',
+    title: 'ใบเบิกค่าผลงานผู้รับเหมา',
     category: 'subcontract',
     categoryName: 'ฝ่ายจ้างเหมา',
     icon: Receipt,
@@ -298,7 +298,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'project_boq',
     code: 'BOQ',
-    title: '16. ใบแสดงปริมาณงาน',
+    title: 'ใบปริมาณงาน',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: FileSpreadsheet,
@@ -310,7 +310,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'purchase_requisition',
     code: 'PR',
-    title: '17. ใบขอสั่งซื้อวัสดุ / อะไหล่ (Purchase Requisition)',
+    title: 'ใบขอซื้อ',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: ClipboardList,
@@ -322,7 +322,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'purchase_order',
     code: 'PO',
-    title: '18. ใบสั่งซื้อสินค้า / วัสดุ (Purchase Order)',
+    title: 'ใบสั่งซื้อ',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: ShoppingCart,
@@ -334,7 +334,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'fuel_disbursement_slip',
     code: 'FUEL-OUT',
-    title: '19. ใบเบิกจ่ายน้ำมันเชื้อเพลิง (Fuel Disbursement Slip)',
+    title: 'ใบเบิกน้ำมัน',
     category: 'fuel_fleet',
     categoryName: 'น้ำมัน & เครื่องจักร',
     icon: Fuel,
@@ -346,7 +346,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'work_order_slip',
     code: 'WO',
-    title: '20. ใบสั่งซ่อมเครื่องจักร',
+    title: 'ใบสั่งซ่อม',
     category: 'fuel_fleet',
     categoryName: 'น้ำมัน & เครื่องจักร',
     icon: Wrench,
@@ -358,7 +358,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'asset_relocation_slip',
     code: 'REL',
-    title: '21. ใบแจ้งย้ายเครื่องจักร',
+    title: 'ใบย้ายเครื่องจักร',
     category: 'fuel_fleet',
     categoryName: 'น้ำมัน & เครื่องจักร',
     icon: Truck,
@@ -1595,7 +1595,6 @@ export function DocumentTemplatesView({
                 return (
                   <SupplierBillingSlipTemplate
                     company={currentCompany}
-                    titleOverride={isFreight ? 'ใบสำคัญวางบิลค่าบรรทุก / ค่าน้ำมันขนส่งรายงวด' : undefined}
                     billingNo={selectedBilling?.docNo || ''}
                     invoiceNo={selectedBilling?.invoiceNo || ''}
                     billingPeriod={selectedBilling?.billingPeriod || ''}

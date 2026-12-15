@@ -2,7 +2,7 @@ import React from 'react';
 import { Award, ShieldCheck, AlertTriangle, Lock } from 'lucide-react';
 import { CompanyInfo, DEFAULT_COMPANY_INFO, fmtNum, formatDocDate } from './types';
 import { UnifiedDocumentHeader, UnifiedSignatureGrid } from './DocumentSharedLayout';
-import { getCompanyDocumentTheme, numberToThaiBaht } from '../../utils/thaiBahtText';
+import { numberToThaiBaht } from '../../utils/thaiBahtText';
 
 export interface BOQBomItem {
   description: string;
@@ -99,12 +99,9 @@ export function ProjectBOQTemplate({
   return (
     <div className="space-y-3 text-slate-900 text-[9.5px] leading-tight bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
-        compact
         company={company}
-        tagText="เอกสารต้นฉบับ / Original BOQ"
-        tagClass="border-slate-900 bg-slate-100 text-slate-900"
-        titleTh="ใบแสดงปริมาณงาน"
-        titleEn="(BOQ & BOM)"
+        titleTh="ใบปริมาณงาน"
+        titleEn="BILL OF QUANTITIES"
         subDepartment="ฝ่ายวิศวกรรมประเมินราคาและควบคุมต้นทุนโครงการ"
         docNoLabel="เลขที่ BOQ"
         docNo={boqNo || '-'}
@@ -325,71 +322,37 @@ export function DigitalCertificateTemplate({
   qrCodeUrl?: string;
   signers?: DigitalAuditSigner[];
 }) {
-  const companyTheme = getCompanyDocumentTheme(company.logoText || company.name);
   return (
     <div className="space-y-4 text-slate-900 text-[10.5px] leading-tight bg-white p-6 border border-slate-300 print:border-none print:p-4">
-      {/* Header Box with Company Accent & Seal */}
-      <div className={`border-t-4 ${companyTheme.borderAccentClass} pt-2.5 border-b border-blue-200 pb-3 flex items-start justify-between gap-4`}>
-        <div className="flex items-center gap-3">
-          {company.logo ? (
-            <img
-              src={company.logo}
-              alt={company.name}
-              referrerPolicy="no-referrer"
-              className="w-12 h-12 object-contain bg-white border border-slate-200 rounded-lg p-0.5 shrink-0"
-              onError={(e) => {
-                (e.target as HTMLElement).style.display = 'none';
-              }}
-            />
-          ) : (
-            <div className="w-12 h-12 rounded-xl bg-linear-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black shadow-md shadow-blue-500/20 shrink-0">
-              <Award className="w-6 h-6" />
+      <UnifiedDocumentHeader
+        company={company}
+        titleTh="ใบรับรองการอนุมัติ"
+        titleEn="APPROVAL CERTIFICATE"
+        docNoLabel="เลขที่ชุดลงนาม"
+        docNo={envelopeId}
+        docDateLabel="วันที่รับรอง"
+        docDate={completedTime || createdTime}
+        statusText={statusLabel || undefined}
+        rightExtra={
+          <>
+            <div className="text-[9px] text-slate-600">
+              ออกให้ตามมาตรฐานธุรกรรมทางอิเล็กทรอนิกส์
             </div>
-          )}
-          <div>
-            <div className="flex items-center gap-1.5 flex-wrap mb-1">
-              <span className="inline-block px-2 py-0.5 bg-blue-100 text-blue-900 font-black text-[9px] rounded-xs uppercase tracking-wider">
-                E-SIGNATURE AUDIT TRAIL CERTIFICATE
-              </span>
-            </div>
-            <h1 className="doc-header-title text-[17px] font-black text-slate-900 tracking-tight leading-snug">
-              ใบรับรองการอนุมัติและลงนามดิจิทัล
-            </h1>
-            <p className="text-[10px] text-slate-600">
-              ออกให้ตามมาตรฐานธุรกรรมทางอิเล็กทรอนิกส์ · {company.name || '-'}
-              {company.taxId ? <span className="font-mono tabular-nums"> (Tax ID: {company.taxId})</span> : null}
-            </p>
-          </div>
-        </div>
-
-        <div className="text-right max-w-xs shrink-0 space-y-1">
-          <div className="font-mono tabular-nums font-black text-xs text-blue-900">
-            {envelopeId || '-'}
-          </div>
-          {statusLabel && (
-            <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-300 text-[8.5px] font-extrabold uppercase">
-              {statusLabel}
-            </span>
-          )}
-          {sha256 && (
-            <div className="text-[9px] text-slate-500 break-all">
-              SHA-256 Digest: <span className="font-mono font-semibold text-slate-700">{sha256}</span>
-            </div>
-          )}
-          {integrityMatched === true && (
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[9px] font-bold">
-              <ShieldCheck className="w-3 h-3" />
-              ยืนยันข้อมูลตรงตามต้นฉบับ SHA-256 ✓
-            </div>
-          )}
-          {integrityMatched === false && (
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[9px] font-bold">
-              <AlertTriangle className="w-3 h-3" />
-              คำเตือน: ข้อมูลมีการเปลี่ยนแปลงหลังรับรอง
-            </div>
-          )}
-        </div>
-      </div>
+            {integrityMatched === true && (
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[9px] font-bold">
+                <ShieldCheck className="w-3 h-3" />
+                ยืนยันข้อมูลตรงตามต้นฉบับ SHA-256
+              </div>
+            )}
+            {integrityMatched === false && (
+              <div className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-100 text-rose-800 rounded text-[9px] font-bold">
+                <AlertTriangle className="w-3 h-3" />
+                คำเตือน: ข้อมูลมีการเปลี่ยนแปลงหลังรับรอง
+              </div>
+            )}
+          </>
+        }
+      />
 
       {/* Document Info Quick Bar */}
       <div className="grid grid-cols-12 gap-3 bg-blue-50/50 p-3 rounded-xl border border-blue-100 text-[11px] items-center">

@@ -29,9 +29,8 @@ export function RFQFormTemplate({
       <UnifiedDocumentHeader
         company={company}
         tagText="เอกสารส่งภายนอก"
-        tagClass="border-slate-900 bg-slate-100 text-slate-900"
-        titleTh="ใบขอสอบราคา"
-        titleEn="(REQUEST FOR QUOTATION : RFQ)"
+        titleTh="ใบขอราคา"
+        titleEn="QUOTATION REQUEST"
         subDepartment="ฝ่ายจัดซื้อและบริหารสัญญา"
         docNo={docNo || '-'}
         docDateLabel="วันที่ออกเอกสาร"
@@ -184,9 +183,8 @@ export function ComparisonMatrixTemplate({
       <UnifiedDocumentHeader
         company={company}
         tagText="เอกสารควบคุมภายใน / Internal Matrix"
-        tagClass="border-purple-900 bg-purple-100 text-purple-950"
-        titleTh="ตารางเปรียบเทียบราคา"
-        titleEn="(QUOTATION COMPARISON MATRIX)"
+        titleTh="ใบเทียบราคา"
+        titleEn="PRICE COMPARISON"
         subDepartment="ฝ่ายจัดซื้อและบริหารสัญญา · รายงานวิเคราะห์คัดเลือกผู้ขาย"
         docNoLabel="เลขที่เปรียบเทียบ"
         docNo={docNo || '-'}
@@ -353,8 +351,8 @@ export function PAApprovalTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบอนุมัติสั่งซื้อวัสดุ"
-        titleEn="(PROCUREMENT APPROVAL : PA)"
+        titleTh="ใบอนุมัติซื้อ"
+        titleEn="PURCHASE APPROVAL"
         subDepartment="ฝ่ายบริหารงานจัดซื้อและพัสดุโครงการ"
         docNoLabel="เลขที่ PA"
         docNo={paNo || '-'}

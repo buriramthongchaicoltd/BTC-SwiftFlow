@@ -244,13 +244,6 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
             {mode === 'billing' && billingDoc ? (
               <SupplierBillingSlipTemplate
                 company={docCompany}
-                titleOverride={
-                  billingDoc.billingLeg === 'freight'
-                    ? 'ใบสรุปตรวจรับวางบิลค่าบรรทุกหิน-ทราย'
-                    : billingDoc.materialTrack === 'fuel'
-                    ? 'ใบสรุปตรวจรับวางบิลค่าน้ำมัน'
-                    : 'ใบสรุปตรวจรับวางบิลสินค้า'
-                }
                 billingNo={billingDoc.docNo}
                 invoiceNo={billingDoc.invoiceNo}
                 billingPeriod={billingDoc.billingPeriod}

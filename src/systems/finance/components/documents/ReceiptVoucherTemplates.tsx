@@ -95,7 +95,7 @@ export function ReceiptVoucherTemplate({
 
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบสำคัญรับ (RV)"
+        titleTh="ใบสำคัญรับ"
         titleEn="RECEIPT VOUCHER"
         docNoLabel="เลขที่ RV"
         docNo={rvNo || '-'}
@@ -308,9 +308,8 @@ export function IndividualCashReceiptTemplate({
       <UnifiedDocumentHeader
         company={company}
         tagText="ใช้เฉพาะจ่ายบุคคลธรรมดาไม่มีบิล"
-        tagClass="border-amber-800 bg-amber-50 text-amber-950"
-        titleTh="ใบรับรองการรับเงินแทนบิล"
-        titleEn="INDIVIDUAL CASH RECEIPT (SEC. 65 TER)"
+        titleTh="ใบรับรองแทนบิล"
+        titleEn="PAYMENT RECEIPT"
         docNoLabel="เลขที่เอกสาร"
         docNo={docNo || refPvNo || '-'}
         docDateLabel="วันที่รับเงิน"

@@ -669,9 +669,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                     <CompanyLetterhead
                       company={activeCompany}
                       project={project}
-                      documentTitle="ใบตรวจรับผลงานผู้รับเหมาช่วงหน้างาน (Site Inspection / QC)"
-                      borderClass={theme.printBorder}
-                      compact
+                      documentTitle="ใบตรวจรับงานผู้รับเหมา"
                       rightContent={
                         <div>
                           <div className="font-mono font-bold text-xs text-slate-900">
@@ -840,16 +838,14 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                   <div className="space-y-3">
                     <div className={`px-2.5 py-1 rounded-sm text-[9.5px] font-bold flex items-center justify-between ${theme.printHeaderBg}`}>
                       <span>
-                        เอกสารแนบชุดที่ 2: ใบหักค่าวัสดุผู้รับเหมา (DED) · อ้างอิง {doc.docNo} ({doc.ipcPeriod})
+                        เอกสารแนบชุดที่ 2: ใบแจ้งหักเงิน (DED) · อ้างอิง {doc.docNo} ({doc.ipcPeriod})
                       </span>
                     </div>
 
                     <CompanyLetterhead
                       company={activeCompany}
                       project={project}
-                      documentTitle="ใบหักค่าวัสดุผู้รับเหมา"
-                      borderClass={theme.printBorder}
-                      compact
+                      documentTitle="ใบแจ้งหักเงิน"
                       rightContent={
                         <div>
                           <div className="font-mono font-bold text-xs text-slate-900">

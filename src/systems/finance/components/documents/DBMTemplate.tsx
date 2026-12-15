@@ -10,8 +10,9 @@
 
 import { useEffect, useState } from 'react';
 import { CompanyInfo, DEFAULT_COMPANY_INFO } from './types';
+import { UnifiedDocumentHeader } from './DocumentSharedLayout';
 import { Disbursement } from '../../types';
-import { getCompanyDocumentTheme, numberToThaiBaht } from '../../utils/thaiBahtText';
+import { numberToThaiBaht } from '../../utils/thaiBahtText';
 import { formatSignerDisplay } from '../../utils/paymentUtils';
 import {
   Printer,
@@ -169,8 +170,6 @@ export function DBMTemplate({
   approverSignature,
   financeSignature
 }: DBMTemplateProps) {
-  const companyTheme = getCompanyDocumentTheme(disbursement?.company || company.logoText || company.name);
-
   // Auto-map from Disbursement model when provided
   const finalDocNo = disbursement?.dbmNo || docNo;
   const finalPvNo = disbursement?.pvNo || pvNo;
@@ -436,78 +435,35 @@ export function DBMTemplate({
               </div>
             )}
 
-            {/* Header */}
-            <div className={`border-t-4 ${companyTheme.borderAccentClass} border-b-2 border-b-black pt-2.5 pb-2.5 flex justify-between items-center gap-4`}>
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                {company.logo && (
-                  <img
-                    src={company.logo}
-                    alt={company.name}
-                    referrerPolicy="no-referrer"
-                    className="w-12 h-12 object-contain bg-white border border-slate-300 rounded-lg p-1 shrink-0"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                )}
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div className="text-sm font-bold text-slate-900 leading-tight truncate">
-                      {company.name}
-                    </div>
-                  </div>
-                  {company.nameEn && (
-                    <div className="text-[10px] font-semibold text-slate-600 truncate">{company.nameEn}</div>
-                  )}
-                  <div className="text-[10px] text-slate-700 mt-0.5 leading-snug">
-                    {company.address}
-                  </div>
-                  <div className="text-[9.5px] text-slate-600 font-mono mt-0.5 flex flex-wrap gap-2">
-                    <span className="whitespace-nowrap">
-                      เลขผู้เสียภาษี: <strong className="text-slate-800">{company.taxId}</strong> ({company.branch || 'สำนักงานใหญ่'})
-                    </span>
-                    {company.phone && <span className="whitespace-nowrap">โทร. {company.phone}</span>}
-                    {company.email && (
-                      <span className="whitespace-nowrap">
-                        E-Mail: <strong className="text-slate-700">{company.email}</strong>
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 w-[42%] max-w-[360px] min-w-0 shrink-0">
-                <div className="text-right min-w-0 flex-1">
-                  <h1 className="doc-header-title text-[17px] font-black tracking-normal leading-snug text-slate-950">
-                    ใบตั้งเบิก / ขออนุมัติจ่าย
-                  </h1>
-                  <span className="doc-header-title-en text-[10px] font-mono text-slate-700 block">
-                    DISBURSEMENT REQUEST
-                  </span>
+            <UnifiedDocumentHeader
+              company={company}
+              titleTh="ใบเบิกจ่าย"
+              titleEn="DISBURSEMENT SLIP"
+              docNo={finalDocNo}
+              docDate={disbursement?.entryDate || docDate}
+              rightPaddingClass={finalIsPaid ? 'pr-28 sm:pr-32' : ''}
+              rightExtra={
+                <div className="flex items-start justify-end gap-2 pt-1">
                   {finalPvNo && (
-                    <div className="text-xs font-mono font-black text-blue-800 mt-0.5 whitespace-nowrap">
+                    <div className="text-xs font-mono font-black text-blue-800">
                       PV: {finalPvNo}
                     </div>
                   )}
+                  {effectiveVerifyQr && (
+                    <div className="pl-2 border-l border-slate-200 flex flex-col items-center text-center shrink-0">
+                      <img
+                        src={effectiveVerifyQr}
+                        alt="QR Verify"
+                        className="w-13 h-13 object-contain border border-slate-300 p-0.5 bg-white rounded"
+                      />
+                      <div className="text-[7.5px] font-bold text-slate-800 mt-0.5 whitespace-nowrap">
+                        สแกนตรวจเอกสาร
+                      </div>
+                    </div>
+                  )}
                 </div>
-
-                {effectiveVerifyQr && (
-                  <div className="pl-3 border-l-2 border-slate-200 flex flex-col items-center text-center shrink-0">
-                    <img
-                      src={effectiveVerifyQr}
-                      alt="QR Verify"
-                      className="w-13 h-13 object-contain border border-slate-300 p-0.5 bg-white rounded"
-                    />
-                    <div className="text-[7.5px] font-bold text-slate-800 mt-0.5 whitespace-nowrap">
-                      สแกนตรวจเอกสาร
-                    </div>
-                    <div className="text-[7px] font-mono text-slate-500 whitespace-nowrap">
-                      {finalDocNo}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+              }
+            />
 
             {/* Details Grid (7fr 5fr) */}
             <div className="grid grid-cols-12 gap-3 text-[11px] py-1 border-b border-slate-200">

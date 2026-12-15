@@ -11,7 +11,6 @@ import {
 import { thaiBahtText, fmtNum, formatDocDate, CompanyInfo, DEFAULT_COMPANY_INFO } from './types';
 import { DBMTemplate } from './DBMTemplate';
 import { UnifiedDocumentHeader, UnifiedSignatureGrid } from './DocumentSharedLayout';
-import { getCompanyDocumentTheme } from '../../utils/thaiBahtText';
 import { formatSignerDisplay } from '../../utils/paymentUtils';
 import { normalizeGoogleDriveImageUrl } from '../../utils/imageUtils';
 import { formatThaiDateDisplay } from '../../services/btcFlowWorkspaceService';
@@ -173,6 +172,10 @@ export function PaymentVoucherTemplate({
         company={company}
         titleTh="ใบสำคัญจ่าย"
         titleEn="PAYMENT VOUCHER"
+        docNoLabel="เลขที่ PV"
+        docNo={pvNo || '-'}
+        docDateLabel="วันที่จ่าย"
+        docDate={pvDate}
         rightPaddingClass={resolvedPaid ? 'pr-28 sm:pr-32' : ''}
       />
 
@@ -534,21 +537,22 @@ export function WithholdingTax50TwiTemplate({
   taxFormType?: 'ภ.ง.ด.1ก' | 'ภ.ง.ด.2' | 'ภ.ง.ด.3' | 'ภ.ง.ด.53' | '';
   taxCondition?: '1' | '2' | '3' | '4';
 }) {
-  const companyTheme = getCompanyDocumentTheme(company.logoText || company.name);
   return (
     <div className="space-y-3 text-slate-900 font-sans text-xs bg-white p-6 border border-slate-300 print:border-none print:p-0">
-      <div className={`border-t-4 ${companyTheme.borderAccentClass} pt-2.5 flex justify-between items-start border-b-2 border-slate-900 pb-2`}>
-        <div>
-          <span className="inline-block px-1.5 py-0.5 bg-slate-100 text-slate-900 border border-slate-400 text-[9px] font-black uppercase rounded-xs">แบบ 50 ทวิ</span>
-          <h2 className="doc-header-title text-[17px] font-black mt-1 leading-snug">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h2>
-          <p className="text-[10px] text-slate-600">ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</p>
-        </div>
-        <div className="text-right text-[10px]">
-          <p><strong>เล่มที่:</strong> <span className="font-mono tabular-nums">{bookNo || '-'}</span></p>
-          <p><strong>เลขที่:</strong> <span className="font-mono tabular-nums font-bold text-slate-950">{docNo || '-'}</span></p>
-          <p><strong>วันที่ออกหนังสือ:</strong> <span className="tabular-nums">{formatDocDate(docDate, '-')}</span></p>
-        </div>
-      </div>
+      <UnifiedDocumentHeader
+        company={company}
+        titleTh="หนังสือรับรองหัก ณ ที่จ่าย"
+        titleEn="WHT CERTIFICATE"
+        tagText="แบบ 50 ทวิ"
+        docNo={docNo}
+        docDate={docDate}
+        docDateLabel="วันที่ออกหนังสือ"
+        rightExtra={
+          <div className="text-xs text-slate-700">
+            เล่มที่: <span className="font-mono tabular-nums font-semibold">{bookNo || '-'}</span>
+          </div>
+        }
+      />
 
       {/* Payer */}
       <div className="border border-slate-900 p-2 space-y-0.5 text-[10px] bg-slate-50/40">
@@ -699,8 +703,8 @@ export function MaterialBackchargeTemplate({
       <div className="space-y-4">
         <UnifiedDocumentHeader
           company={company}
-          titleTh="ใบหักค่าวัสดุผู้รับเหมา"
-          titleEn="MATERIAL BACKCHARGE VOUCHER (DED)"
+          titleTh="ใบแจ้งหักเงิน"
+          titleEn="BACKCHARGE NOTICE"
           projectLine={projectName ? `โครงการ: ${projectName}` : undefined}
           docNo={backchargeNo || '-'}
           docDateLabel="วันที่ตัดหัก"
@@ -866,7 +870,6 @@ export interface SupplierBillingSlipItem {
 
 export function SupplierBillingSlipTemplate({
   company = DEFAULT_COMPANY_INFO,
-  titleOverride = '',
   billingNo = '',
   invoiceNo = '',
   billingPeriod = '',
@@ -902,7 +905,6 @@ export function SupplierBillingSlipTemplate({
   isFreight = false
 }: {
   company?: CompanyInfo;
-  titleOverride?: string;
   billingNo?: string;
   invoiceNo?: string;
   billingPeriod?: string;
@@ -938,15 +940,14 @@ export function SupplierBillingSlipTemplate({
   isFreight?: boolean;
 }) {
   const effectiveNetPayable = netPayable !== undefined ? netPayable : Math.max(0, grandTotal - whtAmount);
-  const effectiveTitle = titleOverride || 'ใบตรวจรับวางบิลสินค้า';
 
   return (
     <div className="space-y-4 text-slate-900 font-sans text-[11px] leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0 flex flex-col justify-between">
       <div className="space-y-4">
         <UnifiedDocumentHeader
           company={company}
-          titleTh={effectiveTitle}
-          titleEn={isFreight ? 'FREIGHT BILLING RECEIPT (FRT)' : 'SUPPLIER BILLING RECEIPT (VR)'}
+          titleTh="ใบรับวางบิล"
+          titleEn="BILLING SLIP"
           projectLine={projectName ? `โครงการ: ${projectName}` : undefined}
           docNo={billingNo || '-'}
           docDateLabel="วันที่รับวางบิล"

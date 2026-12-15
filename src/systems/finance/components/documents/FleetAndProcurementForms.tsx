@@ -46,8 +46,8 @@ export function PurchaseRequisitionTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบขอสั่งซื้อวัสดุ / อะไหล่"
-        titleEn="(PURCHASE REQUISITION : PR)"
+        titleTh="ใบขอซื้อ"
+        titleEn="PURCHASE REQUISITION"
         subDepartment="ฝ่ายหน้างาน / ฝ่ายซ่อมบำรุงและคลังพัสดุ"
         docNoLabel="เลขที่ PR"
         docNo={prNo || '-'}
@@ -230,8 +230,8 @@ export function PurchaseOrderTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบสั่งซื้อสินค้า / วัสดุ"
-        titleEn="(PURCHASE ORDER : PO)"
+        titleTh="ใบสั่งซื้อ"
+        titleEn="PURCHASE ORDER"
         subDepartment="ฝ่ายจัดซื้อและบริหารสัญญาโครงการ"
         docNoLabel="เลขที่ PO"
         docNo={orderNo || '-'}
@@ -442,8 +442,8 @@ export function FuelDisbursementSlipTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบเบิกจ่ายน้ำมันเชื้อเพลิง"
-        titleEn="(FUEL DISBURSEMENT SLIP : FUEL-OUT)"
+        titleTh="ใบเบิกน้ำมัน"
+        titleEn="FUEL SLIP"
         subDepartment="ฝ่ายบริหารคลังน้ำมันเชื้อเพลิงและเครื่องจักรกลหนัก"
         docNoLabel="เลขที่ใบเบิก"
         docNo={docNo || '-'}
@@ -651,8 +651,8 @@ export function WorkOrderSlipTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบสั่งซ่อมเครื่องจักร"
-        titleEn="(MAINTENANCE WORK ORDER : WO)"
+        titleTh="ใบสั่งซ่อม"
+        titleEn="WORK ORDER"
         subDepartment="ฝ่ายซ่อมบำรุงเครื่องจักรกลและยานพาหนะ"
         docNoLabel="เลขที่ WO"
         docNo={workOrderNo || ticketNo || '-'}
@@ -879,8 +879,8 @@ export function AssetRelocationSlipTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบแจ้งย้ายเครื่องจักร"
-        titleEn="(ASSET RELOCATION HANDOVER SLIP : REL)"
+        titleTh="ใบย้ายเครื่องจักร"
+        titleEn="EQUIPMENT TRANSFER"
         subDepartment="ฝ่ายบริหารทรัพย์สินเครื่องจักรกลและขนส่งระหว่างโครงการ"
         docNoLabel="เลขที่ REL"
         docNo={relocationNo || '-'}

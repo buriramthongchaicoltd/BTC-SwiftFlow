@@ -62,16 +62,16 @@ export function StandardDocumentsGallery() {
   const [activeDoc, setActiveDoc] = useState<string>('rfq_form');
 
   const docList = [
-    { id: 'rfq_form', title: '1. ใบขอสอบราคา (RFQ)', sub: 'Request for Quotation', icon: FileCheck },
-    { id: 'comparison_matrix', title: '2. ตารางเปรียบเทียบราคา', sub: 'Quotation Comparison Matrix', icon: BarChart2 },
-    { id: 'pa_approval', title: '3. ใบอนุมัติสั่งซื้อวัสดุ (PA)', sub: 'Procurement Approval', icon: CheckCircle2 },
-    { id: 'sa_approval', title: '4. ใบอนุมัติสั่งจ้างเหมา (SA)', sub: 'Subcontract Approval', icon: Award },
-    { id: 'subcontractor_contract', title: '5. สัญญาจ้างเหมาช่วง', sub: 'Subcontract Agreement', icon: FileText },
-    { id: 'delivery_note', title: '6. ใบส่งของ / ตรวจรับพัสดุ (GRN)', sub: 'Goods Receiving Note', icon: Building2 },
-    { id: 'subcontractor_billing', title: '7. ใบเบิกงวดงานผู้รับเหมา (IPC)', sub: 'Payment Certificate', icon: DollarSign },
-    { id: 'project_boq', title: '8. ใบแสดงปริมาณงาน', sub: 'BOQ & BOM Comprehensive', icon: Layers },
-    { id: 'digital_certificate', title: '9. ใบรับรองลงนามดิจิทัล & Audit', sub: 'Certificate of Completion', icon: ShieldCheck },
-    { id: 'dbm_voucher', title: '10. ใบขอตั้งเบิกค่าใช้จ่ายและบันทึกจ่าย (DBM)', sub: 'Disbursement & Payment Voucher', icon: DollarSign },
+    { id: 'rfq_form', title: 'ใบขอราคา', sub: 'QUOTATION REQUEST', icon: FileCheck },
+    { id: 'comparison_matrix', title: 'ใบเทียบราคา', sub: 'PRICE COMPARISON', icon: BarChart2 },
+    { id: 'pa_approval', title: 'ใบอนุมัติซื้อ', sub: 'PURCHASE APPROVAL', icon: CheckCircle2 },
+    { id: 'sa_approval', title: 'ใบอนุมัติจ้าง', sub: 'SUBCONTRACT APPROVAL', icon: Award },
+    { id: 'subcontractor_contract', title: 'สัญญาจ้างเหมา', sub: 'SUBCONTRACT AGREEMENT', icon: FileText },
+    { id: 'delivery_note', title: 'ใบตรวจรับพัสดุ', sub: 'GOODS RECEIVED NOTE', icon: Building2 },
+    { id: 'subcontractor_billing', title: 'ใบเบิกค่าผลงานผู้รับเหมา', sub: 'SUBCONTRACTOR PAYMENT CERTIFICATE', icon: DollarSign },
+    { id: 'project_boq', title: 'ใบปริมาณงาน', sub: 'BILL OF QUANTITIES', icon: Layers },
+    { id: 'digital_certificate', title: 'ใบรับรองการอนุมัติ', sub: 'APPROVAL CERTIFICATE', icon: ShieldCheck },
+    { id: 'dbm_voucher', title: 'ใบเบิกจ่าย', sub: 'DISBURSEMENT SLIP', icon: DollarSign },
   ];
 
   return (

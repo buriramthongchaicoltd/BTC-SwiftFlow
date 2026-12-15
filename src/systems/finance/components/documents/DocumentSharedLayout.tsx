@@ -1,13 +1,11 @@
 import React from 'react';
 import { CompanyInfo, DEFAULT_COMPANY_INFO, formatDocDate } from './types';
-import { getCompanyDocumentTheme } from '../../utils/thaiBahtText';
 
 export interface UnifiedDocumentHeaderProps {
   company?: CompanyInfo;
   titleTh: string;
   titleEn?: string;
   tagText?: string;
-  tagClass?: string;
   subDepartment?: string;
   projectLine?: React.ReactNode;
   docNoLabel?: string;
@@ -17,9 +15,6 @@ export interface UnifiedDocumentHeaderProps {
   statusText?: string;
   rightExtra?: React.ReactNode;
   rightPaddingClass?: string;
-  borderAccentClass?: string;
-  bottomBorderClass?: string;
-  compact?: boolean;
 }
 
 /**
@@ -31,49 +26,43 @@ export function UnifiedDocumentHeader({
   titleTh,
   titleEn,
   tagText,
-  tagClass = 'border-slate-800 bg-slate-100 text-slate-900',
   subDepartment,
   projectLine,
-  docNoLabel = 'เลขที่',
+  docNoLabel = 'เลขที่เอกสาร',
   docNo,
   docDateLabel = 'วันที่',
   docDate,
   statusText,
   rightExtra,
   rightPaddingClass = '',
-  borderAccentClass,
-  bottomBorderClass = 'border-b-slate-900',
-  compact = false,
 }: UnifiedDocumentHeaderProps) {
-  const companyTheme = getCompanyDocumentTheme(company.logoText || company.name);
-  const topAccent = borderAccentClass || companyTheme.borderAccentClass;
   const branchText = company.branch || (company.branchCode ? `สาขา ${company.branchCode}` : 'สำนักงานใหญ่');
 
   return (
     <div
-      className={`doc-unified-header border-t-4 ${topAccent} border-b-2 ${bottomBorderClass} ${
-        compact ? 'pt-2.5 pb-2.5' : 'pt-3 pb-3'
-      } flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-4 bg-white`}
+      className="doc-unified-header flex flex-col sm:flex-row justify-between items-start gap-4 bg-white border-b border-slate-400 pb-5"
     >
       {/* Left: Company Identity */}
       <div className="flex items-start gap-3 min-w-0 flex-1">
         {company.logo && (
-          <img
-            src={company.logo}
-            alt={company.name}
-            referrerPolicy="no-referrer"
-            className={`${
-              compact ? 'w-12 h-12' : 'w-14 h-14'
-            } object-contain bg-white border border-slate-200 rounded-md p-0.5 shrink-0`}
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = 'none';
-            }}
-          />
+          <div className="w-[24mm] h-[22.5mm] shrink-0">
+            <img
+              src={company.logo}
+              alt={company.name}
+              width={92}
+              height={86}
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-contain object-left-top"
+              onError={(e) => {
+                e.currentTarget.parentElement?.setAttribute('hidden', 'true');
+              }}
+            />
+          </div>
         )}
 
-        <div className="min-w-0 space-y-0.5">
+        <div className="doc-header-company-info min-w-0 space-y-0.5">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h1 className="text-sm font-extrabold text-slate-950 leading-tight">
+            <h1 className="doc-header-company-name text-base font-bold text-slate-950 leading-tight sm:whitespace-nowrap">
               {company.name}
             </h1>
             {branchText && (
@@ -85,22 +74,30 @@ export function UnifiedDocumentHeader({
             <p className="text-xs font-semibold text-slate-600 leading-tight">{company.nameEn}</p>
           )}
 
-          {subDepartment && (
-            <p className="text-xs font-semibold text-slate-700 leading-tight">{subDepartment}</p>
-          )}
-
-          <p className="text-xs text-slate-700 leading-snug">
+          <p className="doc-header-company-meta text-xs text-slate-700 leading-snug">
             {company.address || '-'}
           </p>
 
-          <p className="text-xs text-slate-700 leading-snug">
+          <p className="doc-header-company-meta text-xs text-slate-700 leading-snug">
             เลขประจำตัวผู้เสียภาษี:{' '}
             <span className="font-mono tabular-nums font-semibold text-slate-950">
               {company.taxId || '-'}
             </span>
-            {company.phone ? ` · โทร. ${company.phone}` : ''}
-            {company.email ? ` · E-Mail: ${company.email}` : ''}
           </p>
+
+          {(company.phone && company.phone !== '-') || company.email ? (
+            <div className="doc-header-company-meta flex flex-wrap text-xs text-slate-700 leading-snug">
+              {company.phone && company.phone !== '-' && <span>โทร. {company.phone}</span>}
+              {company.phone && company.phone !== '-' && company.email && (
+                <span className="mx-1 text-slate-300" aria-hidden="true">|</span>
+              )}
+              {company.email && <span>อีเมล {company.email}</span>}
+            </div>
+          ) : null}
+
+          {subDepartment && (
+            <p className="text-xs font-semibold text-slate-700 leading-tight">{subDepartment}</p>
+          )}
 
           {projectLine && (
             <div className="text-[10px] font-semibold text-slate-800 pt-0.5">{projectLine}</div>
@@ -109,38 +106,36 @@ export function UnifiedDocumentHeader({
       </div>
 
       {/* Right: Document Title & Reference */}
-      <div className={`text-right w-full sm:w-[36%] sm:max-w-[300px] min-w-0 sm:min-w-[195px] sm:shrink-0 border-t sm:border-t-0 sm:border-l border-slate-300 pt-2 sm:pt-0 pl-0 sm:pl-4 space-y-0.5 ${rightPaddingClass}`}>
-        {tagText && (
-          <div>
-            <span
-              className={`doc-header-tag inline-block px-2 py-0.5 text-[8.5px] font-black border rounded-xs uppercase tracking-wider ${tagClass}`}
-            >
-              {tagText}
-            </span>
-          </div>
-        )}
-        <h2 className="doc-header-title text-[17px] font-black text-slate-950 tracking-tight leading-snug pt-0.5">
+      <div className={`doc-header-doc-col w-full sm:w-[36%] sm:min-w-[54mm] sm:max-w-[74mm] sm:shrink-0 text-right ${rightPaddingClass}`}>
+        <h2 className="doc-header-title text-xl font-bold text-[#1e3a8a] tracking-normal leading-none">
           {titleTh}
         </h2>
         {titleEn && (
-          <div className="doc-header-title-en text-xs font-mono font-bold text-slate-600 tracking-wide">{titleEn}</div>
+          <div className="doc-header-title-en mt-1 text-[10px] font-semibold text-slate-600 tracking-wide">{titleEn}</div>
         )}
-        {docNo !== undefined && (
-          <div className="doc-number text-sm font-mono tabular-nums font-bold text-slate-900 pt-0.5">
-            {docNoLabel}: {docNo || '-'}
-          </div>
-        )}
-        {docDate !== undefined && (
-          <div className="text-xs text-slate-700">
-            {docDateLabel}: <span className="font-semibold tabular-nums">{formatDocDate(docDate, '-')}</span>
-          </div>
-        )}
-        {statusText !== undefined && (
-          <div className="text-xs text-slate-600">
-            สถานะ: <strong className="text-slate-900">{statusText || '-'}</strong>
-          </div>
-        )}
-        {rightExtra}
+        {tagText && <div className="text-[10px] text-slate-600 mt-1">{tagText}</div>}
+        <div className="doc-header-meta-divider h-px bg-slate-300 my-2" />
+        <div className="doc-header-meta-grid grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11.5px] leading-snug text-right">
+          {docNo !== undefined && (
+            <>
+              <span className="doc-header-meta-label text-slate-500 font-medium text-left">{docNoLabel}</span>
+              <span className="doc-header-meta-value text-slate-900 font-semibold tabular-nums doc-number">{docNo || '-'}</span>
+            </>
+          )}
+          {docDate !== undefined && (
+            <>
+              <span className="doc-header-meta-label text-slate-500 font-medium text-left">{docDateLabel}</span>
+              <span className="doc-header-meta-value text-slate-900 font-semibold tabular-nums">{formatDocDate(docDate, '-')}</span>
+            </>
+          )}
+          {statusText !== undefined && (
+            <>
+              <span className="doc-header-meta-label text-slate-500 font-medium text-left">สถานะ</span>
+              <span className="doc-header-meta-value text-slate-900 font-semibold">{statusText || '-'}</span>
+            </>
+          )}
+          {rightExtra && <div className="col-span-2 text-right pt-1">{rightExtra}</div>}
+        </div>
       </div>
     </div>
   );

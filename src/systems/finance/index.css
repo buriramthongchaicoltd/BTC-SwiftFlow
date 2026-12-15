@@ -58,7 +58,7 @@
   --form-font-body: "Sarabun", "Noto Sans Thai", Tahoma, var(--font-body), sans-serif;
   --form-font-heading: "Prompt", "Sarabun", "Noto Sans Thai", var(--font-heading), sans-serif;
   --form-title-size: 18px;
-  --form-company-size: 15px;
+  --form-company-size: 16px;
   --form-section-size: 12px;
   --form-body-size: 11px;
   --form-table-size: 11.5px;
@@ -81,10 +81,10 @@
 }
 
 .doc-print-sheet .doc-header-title {
-  color: var(--form-forest);
+  color: #1e3a8a;
   font-family: var(--form-font-heading);
-  font-size: 16px;
-  line-height: 1.25;
+  font-size: 20px;
+  line-height: 1;
   overflow-wrap: normal;
   text-wrap: balance;
   word-break: normal;
@@ -92,9 +92,40 @@
 
 .doc-print-sheet .doc-header-title-en {
   max-width: 100%;
+  color: #475569;
+  font-family: var(--form-font-body);
+  font-size: 11px;
   overflow-wrap: normal;
   text-wrap: balance;
   word-break: normal;
+}
+
+.doc-print-sheet .doc-header-meta-divider {
+  height: 1px;
+  background-color: #cbd5e1;
+  margin: 8px 0;
+}
+
+.doc-print-sheet .doc-header-meta-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  row-gap: 4px;
+  column-gap: 12px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.doc-print-sheet .doc-header-meta-label {
+  color: #64748b;
+  font-weight: 500;
+  text-align: left;
+}
+
+.doc-print-sheet .doc-header-meta-value {
+  color: #0f172a;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .doc-print-sheet [class~="text-base"] {
@@ -124,8 +155,7 @@
 
 .doc-print-sheet .doc-unified-header {
   background-color: #fff;
-  border-bottom-color: var(--form-forest);
-  border-top-color: var(--form-forest);
+  border-bottom-color: #94a3b8;
 }
 
 .doc-print-sheet [class*="border-t-4"] {
@@ -166,7 +196,7 @@
 }
 
 .doc-print-sheet .doc-unified-header h1 {
-  color: var(--form-forest);
+  color: #0f172a;
   font-family: var(--form-font-heading);
   font-size: var(--form-company-size);
 }
