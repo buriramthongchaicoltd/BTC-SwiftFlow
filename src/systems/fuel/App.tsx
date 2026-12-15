@@ -57,6 +57,7 @@ import {
   AuditCategoryType,
   SystemSettings
 } from "./types";
+import { parseNum } from "./components/machineryTypes";
 
 import Sidebar from "./components/Sidebar";
 import DashboardTab from "./components/DashboardTab";

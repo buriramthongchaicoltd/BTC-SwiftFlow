@@ -57,7 +57,7 @@ import {
   UserProfile,
   UserRole,
 } from './types/procurement';
-import { procurementRepo } from './services/repository';
+import { procurementRepo, PROCUREMENT_WORKSPACE_STORAGE_KEY } from './services/repository';
 import {
   createBillingHandoffSnapshot,
   createIpcHandoffSnapshot,
