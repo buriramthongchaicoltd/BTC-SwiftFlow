@@ -40,7 +40,7 @@ const ALL_SYSTEM_TABS: TabInfo[] = [
   { id: 'payment', name: 'บันทึกจ่ายเงิน & PV', department: 'บัญชี / การเงิน' },
 
   // ส่วนของผู้บริหาร
-  { id: 'dashboard', name: 'แดชบอร์ดภาพรวม', department: 'ส่วนของผู้บริหาร' },
+  { id: 'dashboard', name: 'ภาพรวมการเงิน', department: 'ส่วนของผู้บริหาร' },
   { id: 'pending_approvals', name: 'อนุมัติ & กำหนดจ่าย (DBM)', department: 'ส่วนของผู้บริหาร' },
   { id: 'todoist', name: 'แผนรายจ่าย & รายรับ (ล่วงหน้า)', department: 'ส่วนของผู้บริหาร' },
   { id: 'transactions', name: 'สมุดรายรับ-รายจ่าย (GL)', department: 'ส่วนของผู้บริหาร' },

@@ -37,7 +37,7 @@ const TAB_METADATA: Record<ViewTab, TabMeta> = {
     department: 'executive',
     departmentName: 'ส่วนของผู้บริหาร',
     badgeColor: 'bg-amber-50 text-amber-900 border-amber-300',
-    title: 'แดชบอร์ดภาพรวมผู้บริหาร',
+    title: 'ภาพรวมการเงิน',
     subtitle: 'สรุปสภาพคล่อง, บริษัท / กิจการร่วมค้า, บัญชีธนาคาร และสถานะกระแสเงินสด'
   },
   pending_approvals: {

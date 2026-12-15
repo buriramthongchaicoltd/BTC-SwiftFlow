@@ -117,6 +117,27 @@ export function Sidebar({
         {/* Navigation Sections */}
         <div className="flex-1 overflow-y-auto py-3 px-3 space-y-3">
 
+          {/* PRIMARY OVERVIEW */}
+          {isAllowed('dashboard') && (
+            <div className="space-y-0.5 pb-2 border-b border-slate-100">
+              <button
+                type="button"
+                aria-current={currentTab === 'dashboard' ? 'page' : undefined}
+                onClick={() => handleSelect('dashboard')}
+                className={`w-full text-left flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C81]/40 ${
+                  currentTab === 'dashboard'
+                    ? 'app-nav-active text-white font-medium'
+                    : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 font-normal'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <LayoutDashboard className={`w-4 h-4 shrink-0 ${currentTab === 'dashboard' ? 'text-white' : 'text-slate-500'}`} />
+                  <span className="truncate">ภาพรวมการเงิน</span>
+                </div>
+              </button>
+            </div>
+          )}
+
           {/* ZONE 1: บัญชี / การเงิน (Accounting & Finance Operations) */}
           {([ 'disbursements', 'payment' ] as ViewTab[]).some(isAllowed) && (
             <div className="space-y-1">
@@ -185,7 +206,7 @@ export function Sidebar({
           )}
 
           {/* ZONE 2: บริหารและตรวจสอบ */}
-          {([ 'dashboard', 'pending_approvals', 'todoist', 'transactions', 'accounts', 'reports' ] as ViewTab[]).some(isAllowed) && (
+          {([ 'pending_approvals', 'todoist', 'transactions', 'accounts', 'reports' ] as ViewTab[]).some(isAllowed) && (
             <div className={`space-y-1 ${([ 'disbursements', 'payment' ] as ViewTab[]).some(isAllowed) ? 'pt-2 border-t border-slate-100' : ''}`}>
               <button
                 type="button"
@@ -193,7 +214,7 @@ export function Sidebar({
                 onClick={() => toggleSection('summary')}
                 className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C81]/40"
               >
-                <span>ภาพรวม &amp; ตรวจสอบ</span>
+                <span>ตรวจสอบ &amp; รายงาน</span>
                 {collapsedSections.summary ? (
                   <ChevronRight className="w-3.5 h-3.5" />
                 ) : (
@@ -203,24 +224,6 @@ export function Sidebar({
 
               {!collapsedSections.summary && (
                 <div className="space-y-0.5">
-                  {isAllowed('dashboard') && (
-                    <button
-                      type="button"
-                      aria-current={currentTab === 'dashboard' ? 'page' : undefined}
-                      onClick={() => handleSelect('dashboard')}
-                      className={`w-full text-left flex items-center justify-between px-2.5 py-2 rounded-lg text-[13px] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C81]/40 ${
-                        currentTab === 'dashboard'
-                          ? 'app-nav-active text-white font-medium'
-                          : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 font-normal'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <LayoutDashboard className={`w-4 h-4 shrink-0 ${currentTab === 'dashboard' ? 'text-white' : 'text-slate-500'}`} />
-                        <span className="truncate">ภาพรวมการเงิน</span>
-                      </div>
-                    </button>
-                  )}
-
                   {isAllowed('pending_approvals') && (
                     <button
                       type="button"
