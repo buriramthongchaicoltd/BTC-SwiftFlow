@@ -4872,9 +4872,9 @@ export default function App({
     const targetDed = (workspace.deductionDocs || []).find(
       (d) => d.id === id && d.projectId === activeProject.id
     );
-    if (role === 'site' && targetDed && isDedDocVerified(targetDed)) {
+    if (targetDed && (targetDed.settledByIpcNo || isDedDocVerified(targetDed))) {
       setGuardNotice(
-        'ใบหักผู้รับเหมาที่ผ่านการตรวจยืนยันยอดแล้ว ไม่อนุญาตให้ Site แก้ไขไฟล์แนบ'
+        `ใบหักผู้รับเหมา ${targetDed.docNo} ยืนยันยอดแล้ว ไม่สามารถแก้ไขไฟล์แนบได้`
       );
       return;
     }
@@ -4970,16 +4970,21 @@ export default function App({
       );
       return undefined;
     }
-    if (role === 'site' && existingSnapshot && isDedDocVerified(existingSnapshot)) {
+    if (existingSnapshot && isDedDocVerified(existingSnapshot)) {
       setGuardNotice(
-        `เอกสาร ${existingSnapshot.docNo} ผ่านการตรวจยืนยันยอดจาก Office แล้ว Site ไม่สามารถแก้ไขได้`
+        `เอกสาร ${existingSnapshot.docNo} ยืนยันยอดแล้ว ไม่สามารถแก้ไขได้`
       );
       return undefined;
     }
 
     const nowDay = getTodayIso();
     const isVerifierRole = role !== 'site';
-    const nextStatus = isVerifierRole ? ('VERIFIED' as const) : ('DRAFT_SITE' as const);
+    const nextStatus =
+      !isVerifierRole
+        ? ('DRAFT_SITE' as const)
+        : docPayload.status === 'DRAFT'
+        ? ('DRAFT' as const)
+        : ('VERIFIED' as const);
     const verifierLabel =
       role === 'admin' ? 'Admin / ผู้บริหาร' : 'ฝ่ายจัดซื้อ-บัญชี (Office)';
     const resolvedCreatedByRole =
@@ -4993,8 +4998,8 @@ export default function App({
           id: docId,
           status: nextStatus,
           createdByRole: resolvedCreatedByRole,
-          verifiedBy: isVerifierRole ? verifierLabel : undefined,
-          verifiedAt: isVerifierRole ? nowDay : undefined,
+          verifiedBy: isNowVerified ? verifierLabel : undefined,
+          verifiedAt: isNowVerified ? nowDay : undefined,
           revisionNote: undefined,
           version: existingSnapshot.version + 1,
         }
@@ -5003,8 +5008,8 @@ export default function App({
           id: docId,
           status: nextStatus,
           createdByRole: resolvedCreatedByRole,
-          verifiedBy: isVerifierRole ? verifierLabel : undefined,
-          verifiedAt: isVerifierRole ? nowDay : undefined,
+          verifiedBy: isNowVerified ? verifierLabel : undefined,
+          verifiedAt: isNowVerified ? nowDay : undefined,
           revisionNote: undefined,
           createdAt: new Date().toISOString(),
           version: 1,
@@ -5016,7 +5021,7 @@ export default function App({
       if (existing?.settledByIpcNo) {
         return prev;
       }
-      if (role === 'site' && existing && isDedDocVerified(existing)) {
+      if (existing && isDedDocVerified(existing)) {
         return prev;
       }
       const wasAlreadyVerified = Boolean(existing && isDedDocVerified(existing));
@@ -5027,8 +5032,8 @@ export default function App({
             id: docId,
             status: nextStatus,
             createdByRole: existing.createdByRole || docPayload.createdByRole || role,
-            verifiedBy: isVerifierRole ? verifierLabel : undefined,
-            verifiedAt: isVerifierRole ? nowDay : undefined,
+            verifiedBy: isNowVerified ? verifierLabel : undefined,
+            verifiedAt: isNowVerified ? nowDay : undefined,
             revisionNote: undefined,
             version: existing.version + 1,
           }
@@ -5306,12 +5311,18 @@ export default function App({
       );
       return;
     }
+    if (isDedDocVerified(target)) {
+      setGuardNotice(
+        `เอกสาร ${target.docNo} ยืนยันยอดแล้ว ไม่สามารถแก้ไขหรือส่งแก้ได้`
+      );
+      return;
+    }
 
     persist((prev) => {
       const currentDoc = prev.deductionDocs.find(
         (d) => d.id === id && d.projectId === activeProject.id
       );
-      if (!currentDoc || currentDoc.settledByIpcNo) return prev;
+      if (!currentDoc || currentDoc.settledByIpcNo || isDedDocVerified(currentDoc)) return prev;
       const linkedDoSet = new Set(currentDoc.deliveryOrderIds || []);
       const linkedIssueSet = new Set(currentDoc.materialIssueIds || []);
 

@@ -130,8 +130,8 @@ export function UnifiedDocumentHeader({
           )}
           {statusText !== undefined && (
             <>
-              <span className="doc-header-meta-label text-slate-500 font-medium text-left">สถานะ</span>
-              <span className="doc-header-meta-value text-slate-900 font-semibold">{statusText || '-'}</span>
+              <span className="doc-header-meta-label text-slate-500 font-medium text-left print:hidden">สถานะ</span>
+              <span className="doc-header-meta-value text-slate-900 font-semibold print:hidden">{statusText || '-'}</span>
             </>
           )}
           {rightExtra && <div className="col-span-2 text-right pt-1">{rightExtra}</div>}

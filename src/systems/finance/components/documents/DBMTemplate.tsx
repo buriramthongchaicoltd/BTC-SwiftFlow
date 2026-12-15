@@ -434,7 +434,7 @@ export function DBMTemplate({
           <div className="voucher-section flex flex-col gap-2.5 relative">
             {/* PAID Stamp if paid */}
             {finalIsPaid && (
-              <div className="absolute top-0 right-32 z-10 pointer-events-none select-none rotate-[-12deg] opacity-90">
+              <div className="absolute top-0 right-32 z-10 pointer-events-none select-none rotate-[-12deg] opacity-90 print:hidden">
                 <div className="border-3 border-red-600 rounded-xl px-3 py-1 text-center bg-red-50/20 backdrop-blur-2xs">
                   <div className="text-xl font-black font-mono tracking-widest text-red-600 uppercase">
                     ★ PAID ★
@@ -795,11 +795,11 @@ export function DBMTemplate({
                   <span>ส่วนบันทึกรายการฝ่ายการเงิน (Finance Payment Record / PV)</span>
                 </h3>
                 {finalIsPaid ? (
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded print:hidden">
                     โอนเงินแล้ว (PAID)
                   </span>
                 ) : (
-                  <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded print:hidden">
                     รอการบันทึกโอนเงิน
                   </span>
                 )}

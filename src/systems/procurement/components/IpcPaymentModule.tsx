@@ -26,6 +26,7 @@ import {
 import {
   ContractorDeductionDoc,
   DeliveryOrder,
+  IpcContractDeductionItem,
   IpcDeductPullItem,
   IpcPaymentDoc,
   IpcPaymentStatus,
@@ -38,6 +39,7 @@ import {
   SiteInspectionEntry,
   SubcontractAuthorizedPayee,
   SubcontractCategory,
+  SubcontractDeductionCategory,
   SubcontractEntry,
   UserRole,
 } from '../types/procurement';
@@ -608,6 +610,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
               retentionClaimAmount={doc.retentionClaimAmount}
               retentionPercent={doc.retentionRatePct}
               retentionWithheld={doc.retentionWithheld}
+              contractDeductionItems={doc.contractDeductionItems}
               whtPercent={doc.whtRate}
               whtAmount={doc.whtAmount}
               deductContractReserve={doc.deductContractReserve}
@@ -829,6 +832,11 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
               const agreedAmt = fullDed?.agreedTotal ?? item.amountInclVat;
               const calcAmt = fullDed?.calculatedTotal ?? agreedAmt;
               const diffAmt = fullDed?.diffAmount ?? 0;
+              const dedExtraItems = fullDed?.deductionItems || [];
+              const dedExtraTotal = round2(
+                dedExtraItems.reduce((sum, x) => sum + Number(x.amount || 0), 0)
+              );
+              const grandDedTotal = round2(agreedAmt + dedExtraTotal);
 
               return (
                 <div
@@ -876,6 +884,7 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                         <span className="font-mono">
                           {linkedDos.length} DO
                           {linkedIssues.length > 0 ? ` + ${linkedIssues.length} ใบเบิกคลัง` : ''}
+                          {dedExtraItems.length > 0 ? ` + ${dedExtraItems.length} รายการ 2.1` : ''}
                         </span>
                       </div>
                     </div>
@@ -893,10 +902,10 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                         </tr>
                       </thead>
                       <tbody>
-                        {linkedDos.length === 0 && linkedIssues.length === 0 ? (
+                        {linkedDos.length === 0 && linkedIssues.length === 0 && dedExtraItems.length === 0 ? (
                           <tr>
                             <td colSpan={7} className={`border ${theme.printBorder} px-2 py-3 text-center text-slate-500`}>
-                              รายการหักตามใบ {item.docNo} (ยอดสุทธิ {formatCurrency(agreedAmt, true)})
+                              รายการหักตามใบ {item.docNo} (ยอดสุทธิ {formatCurrency(grandDedTotal, true)})
                             </td>
                           </tr>
                         ) : (
@@ -973,12 +982,38 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                                 </tr>
                               );
                             })}
+                            {dedExtraItems.map((extra, idx) => (
+                              <tr key={extra.id}>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1 text-center font-mono`}>
+                                  {linkedDos.length + linkedIssues.length + idx + 1}
+                                </td>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1 text-center font-mono`}>
+                                  หัก 2.1
+                                </td>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1 text-center font-mono`}>
+                                  {extra.contractClause || '-'}
+                                </td>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1 text-center font-mono`}>
+                                  {formatThaiDate(dateDisplay)}
+                                </td>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1`}>
+                                  <span className="font-semibold text-slate-700">[ตามสัญญา/ข้อตกลง] </span>
+                                  {extra.description}
+                                </td>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1 text-right font-mono tabular-nums`}>
+                                  1 รายการ
+                                </td>
+                                <td className={`border ${theme.printBorder} px-1.5 py-1 text-right font-mono tabular-nums`}>
+                                  {formatCurrency(extra.amount)}
+                                </td>
+                              </tr>
+                            ))}
                           </>
                         )}
                       </tbody>
                       <tfoot>
                         <tr>
-                          <td colSpan={4} rowSpan={3} className={`border ${theme.printBorder} p-2 align-top`}>
+                          <td colSpan={4} rowSpan={dedExtraTotal > 0 ? 4 : 3} className={`border ${theme.printBorder} p-2 align-top`}>
                             <strong>หมายเหตุการหักเงิน:</strong> {fullDed?.notes || '-'}
                           </td>
                           <td colSpan={2} className={`border ${theme.printBorder} px-2 py-1 text-right font-medium`}>
@@ -996,17 +1031,27 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                             {formatCurrency(diffAmt)}
                           </td>
                         </tr>
+                        {dedExtraTotal > 0 && (
+                          <tr>
+                            <td colSpan={2} className={`border ${theme.printBorder} px-2 py-1 text-right font-medium`}>
+                              รวมรายการหักตามสัญญา/ข้อตกลง (2.1)
+                            </td>
+                            <td className={`border ${theme.printBorder} px-2 py-1 text-right font-mono tabular-nums`}>
+                              {formatCurrency(dedExtraTotal)}
+                            </td>
+                          </tr>
+                        )}
                         <tr className={`${theme.printTotalBg} font-bold`}>
                           <td colSpan={2} className={`border ${theme.printBorder} px-2 py-1 text-right`}>
-                            ยอดหักค่างวดสุทธิ
+                            ยอดหักรวมทั้งใบ
                           </td>
                           <td className={`border ${theme.printBorder} px-2 py-1 text-right font-mono tabular-nums`}>
-                            {formatCurrency(agreedAmt)}
+                            {formatCurrency(grandDedTotal)}
                           </td>
                         </tr>
                         <tr>
                           <td colSpan={7} className={`border ${theme.printBorder} px-2 py-1 text-center font-semibold`}>
-                            ({thaiBahtText(agreedAmt)})
+                            ({thaiBahtText(grandDedTotal)})
                           </td>
                         </tr>
                       </tfoot>
@@ -1269,9 +1314,7 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
   const [workLines, setWorkLines] = useState<IpcWorkLine[]>([]);
   const [isFinalPeriod, setIsFinalPeriod] = useState(false);
   const [retentionClaims, setRetentionClaims] = useState<IpcRetentionClaimItem[]>([]);
-  const [deductContractReserveInput, setDeductContractReserveInput] = useState('0');
-  const [deductAdvanceInput, setDeductAdvanceInput] = useState('0');
-  const [deductOtherInput, setDeductOtherInput] = useState('0');
+  const [contractDeductionItems, setContractDeductionItems] = useState<IpcContractDeductionItem[]>([]);
   const [selectedDedIds, setSelectedDedIds] = useState<Set<string>>(new Set());
   const [acknowledgedPendingDeds, setAcknowledgedPendingDeds] = useState(false);
   const [notes, setNotes] = useState('');
@@ -1295,6 +1338,41 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
     () => subcontracts.find((s) => s.id === subcontractId),
     [subcontracts, subcontractId]
   );
+
+  const getContractDeductionItems = (contract?: SubcontractEntry) =>
+    (contract?.deductionRules || []).map((rule) => ({
+      id: rule.id,
+      contractRuleId: rule.id,
+      category: rule.category,
+      description: rule.description,
+      contractClause: rule.contractClause,
+      amount: 0,
+    }));
+
+  const getLegacyContractDeductionItems = (doc: IpcPaymentDoc) =>
+    [
+      {
+        id: 'legacy-reserve',
+        contractRuleId: 'legacy-reserve',
+        category: 'reserve' as const,
+        description: 'หักเงินสำรอง / ประกันเพิ่มเติมตามสัญญา',
+        amount: Number(doc.deductContractReserve || 0),
+      },
+      {
+        id: 'legacy-advance',
+        contractRuleId: 'legacy-advance',
+        category: 'advance' as const,
+        description: 'หักคืนเงินเบิกล่วงหน้า (Advance)',
+        amount: Number(doc.deductAdvance || 0),
+      },
+      {
+        id: 'legacy-other',
+        contractRuleId: 'legacy-other',
+        category: 'other' as const,
+        description: 'หักอื่นๆ ตามสัญญา/ข้อตกลง',
+        amount: Number(doc.deductOther || 0),
+      },
+    ].filter((item) => item.amount > 0);
 
   const contractAuthorizedPayees = useMemo(() => {
     if (!activeContract) return [];
@@ -1501,6 +1579,7 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
     setShowQuickAddPayee(false);
     resetQuickPayeeForm();
     setSubcontractId(newContractId);
+    setContractDeductionItems([]);
     const c = subcontracts.find((s) => s.id === newContractId);
     if (!c) {
       setPayeeName('');
@@ -1512,6 +1591,7 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
       setSelectedDedIds(new Set());
       return;
     }
+    setContractDeductionItems(getContractDeductionItems(c));
 
     const authPayees = resolveSubcontractAuthorizedPayees(
       c,
@@ -1703,12 +1783,62 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
         })),
     [contractorDeds, selectedDedIds]
   );
+  const selectedDeductionItems = useMemo<IpcContractDeductionItem[]>(
+    () =>
+      contractorDeds
+        .filter((doc) => selectedDedIds.has(doc.id))
+        .flatMap((doc) =>
+          (doc.deductionItems || []).map((item) => ({
+            ...item,
+            id: `ded-${doc.id}-${item.id}`,
+            sourceDedDocId: doc.id,
+            sourceDedDocNo: doc.docNo,
+          }))
+        ),
+    [contractorDeds, selectedDedIds]
+  );
+  const effectiveContractDeductionItems = useMemo<IpcContractDeductionItem[]>(() => {
+    const snapshotItems = contractDeductionItems.filter(
+      (item) => !item.sourceDedDocId || selectedDedIds.has(item.sourceDedDocId)
+    );
+    const snapshotKeys = new Set(
+      snapshotItems
+        .filter((item) => item.sourceDedDocId)
+        .map((item) => `${item.sourceDedDocId}:${item.id}`)
+    );
+    return [
+      ...snapshotItems,
+      ...selectedDeductionItems.filter(
+        (item) => !snapshotKeys.has(`${item.sourceDedDocId}:${item.id}`)
+      ),
+    ];
+  }, [contractDeductionItems, selectedDedIds, selectedDeductionItems]);
   const deductMaterialTotal = useMemo(
     () =>
       round2(
         pulledDeductions.reduce((s, d) => s + Number(d.amountInclVat || 0), 0)
       ),
     [pulledDeductions]
+  );
+
+  const contractDeductionTotals = useMemo(
+    () =>
+      effectiveContractDeductionItems.reduce<Record<SubcontractDeductionCategory, number>>(
+        (totals, item) => {
+          totals[item.category] = round2(
+            totals[item.category] + Math.max(0, Number(item.amount || 0))
+          );
+          return totals;
+        },
+        { reserve: 0, advance: 0, other: 0 }
+      ),
+    [effectiveContractDeductionItems]
+  );
+  const hasIncompleteAdditionalDeduction = contractDeductionItems.some(
+    (item) =>
+      !item.contractRuleId &&
+      !item.sourceDedDocId &&
+      (!item.description.trim() || !Number.isFinite(item.amount) || item.amount <= 0)
   );
 
   const calc = useMemo(
@@ -1719,18 +1849,16 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
         retentionRatePct: activeContract?.retentionRatePct ?? 5,
         workTotal,
         retentionClaimAmount,
-        deductContractReserve: Number(deductContractReserveInput || 0),
-        deductAdvance: Number(deductAdvanceInput || 0),
-        deductOther: Number(deductOtherInput || 0),
+        deductContractReserve: contractDeductionTotals.reserve,
+        deductAdvance: contractDeductionTotals.advance,
+        deductOther: contractDeductionTotals.other,
         deductMaterialTotal,
       }),
     [
       activeContract,
       workTotal,
       retentionClaimAmount,
-      deductContractReserveInput,
-      deductAdvanceInput,
-      deductOtherInput,
+      contractDeductionTotals,
       deductMaterialTotal,
     ]
   );
@@ -1807,9 +1935,7 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
     setWorkLines([]);
     setIsFinalPeriod(false);
     setRetentionClaims([]);
-    setDeductContractReserveInput('0');
-    setDeductAdvanceInput('0');
-    setDeductOtherInput('0');
+    setContractDeductionItems([]);
     setSelectedDedIds(new Set());
     setAcknowledgedPendingDeds(false);
     setNotes('');
@@ -1891,9 +2017,7 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
     setWorkLines([]);
     setIsFinalPeriod(true);
     setRetentionClaims(matchingRetClaims);
-    setDeductContractReserveInput('0');
-    setDeductAdvanceInput('0');
-    setDeductOtherInput('0');
+    setContractDeductionItems(getContractDeductionItems(c));
     setSelectedDedIds(new Set(matchingDeds.map((d) => d.id)));
     setAcknowledgedPendingDeds(false);
     setNotes(`เบิกคืนเงินประกันผลงานตรงตัวผู้รับเงิน ${targetPayeeName}`);
@@ -1924,9 +2048,12 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
     setWorkLines(doc.workLines);
     setIsFinalPeriod(doc.isFinalPeriod);
     setRetentionClaims(doc.retentionClaims);
-    setDeductContractReserveInput(String(doc.deductContractReserve || 0));
-    setDeductAdvanceInput(String(doc.deductAdvance || 0));
-    setDeductOtherInput(String(doc.deductOther || 0));
+    const savedContractDeductionItems =
+      doc.contractDeductionItems ??
+      (getLegacyContractDeductionItems(doc).length > 0
+        ? getLegacyContractDeductionItems(doc)
+        : getContractDeductionItems(subcontracts.find((contract) => contract.id === doc.subcontractId)));
+    setContractDeductionItems(savedContractDeductionItems);
     setSelectedDedIds(new Set(doc.pulledDeductions.map((p) => p.deductDocId)));
     setAcknowledgedPendingDeds(true);
     setNotes(doc.notes || '');
@@ -2052,9 +2179,7 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
     setWorkLines(builtLines);
     setIsFinalPeriod(false);
     setRetentionClaims([]);
-    setDeductContractReserveInput('0');
-    setDeductAdvanceInput('0');
-    setDeductOtherInput('0');
+    setContractDeductionItems(getContractDeductionItems(targetContract));
     setSelectedDedIds(new Set(verifiedDeds.map((d) => d.id)));
     setAcknowledgedPendingDeds(false);
     setNotes('');
@@ -2108,11 +2233,13 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
       retentionWithheld: calc.retentionWithheld,
       retentionClaims,
       retentionClaimAmount: calc.retentionClaimAmount,
-      deductContractReserve: round2(
-        Math.max(0, Number(deductContractReserveInput || 0))
-      ),
-      deductAdvance: round2(Math.max(0, Number(deductAdvanceInput || 0))),
-      deductOther: round2(Math.max(0, Number(deductOtherInput || 0))),
+      contractDeductionItems: effectiveContractDeductionItems.map((item) => ({
+        ...item,
+        amount: round2(Math.max(0, Number(item.amount || 0))),
+      })),
+      deductContractReserve: contractDeductionTotals.reserve,
+      deductAdvance: contractDeductionTotals.advance,
+      deductOther: contractDeductionTotals.other,
       pulledDeductions,
       deductMaterialTotal: calc.totalDeductMaterial,
       whtRate: calc.whtRate,
@@ -2146,6 +2273,13 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
   const handleSaveDraft = () => {
     setFeedback(null);
     if (formDisabled) return;
+    if (hasIncompleteAdditionalDeduction) {
+      setFeedback({
+        text: 'กรุณาระบุชื่อรายการและยอดหักมากกว่า 0 บาท หรือ ลบรายการเพิ่มเติมที่ยังไม่สมบูรณ์',
+        ok: false,
+      });
+      return;
+    }
     const payload = buildIpcPayload({
       isPrintVerified: false,
       verifiedPrintAt: undefined,
@@ -2205,6 +2339,13 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
       return;
     }
     if (formDisabled || !audit.canUnlockPrint) return;
+    if (hasIncompleteAdditionalDeduction) {
+      setFeedback({
+        text: 'กรุณาระบุชื่อรายการและยอดหักมากกว่า 0 บาท หรือ ลบรายการเพิ่มเติมที่ยังไม่สมบูรณ์',
+        ok: false,
+      });
+      return;
+    }
     const verAt = new Date().toISOString();
     const verBy = 'ผู้บริหาร / Admin';
     const payload = buildIpcPayload({
@@ -4046,81 +4187,257 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
                   <div className="p-4 space-y-4">
 
                   {/* 2.1 */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block font-medium text-slate-700 mb-1">
-                        2.1 หักเงินประกันเพิ่ม / สำรองตามสัญญา
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        disabled={formDisabled}
-                        value={deductContractReserveInput}
-                        onChange={(e) => {
-                          invalidatePrintLock();
-                          setDeductContractReserveInput(e.target.value);
-                        }}
-                        className="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono text-right"
-                      />
-                    </div>
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="font-medium text-slate-700">
-                          2.1 หักคืนเงินเบิกล่วงหน้า (Advance)
-                        </label>
-                        {!formDisabled &&
-                          (activeContract.advancePct || 0) > 0 &&
-                          calc.workTotal > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                invalidatePrintLock();
-                                setDeductAdvanceInput(
-                                  String(
-                                    round2(
-                                      calc.workTotal *
-                                        ((activeContract.advancePct || 0) / 100)
-                                    )
-                                  )
-                                );
-                              }}
-                              className="text-[10px] text-blue-700 hover:underline"
-                            >
-                              {activeContract.advancePct}% ของงาน
-                            </button>
-                          )}
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="font-semibold text-slate-900">
+                          2.1 รายการหักตามสัญญาและข้อตกลง
+                        </span>
+                        <span className="ml-2 text-[11px] text-slate-500">
+                          (เพิ่มได้ไม่จำกัดรายการ ทั้งจากสัญญา, จากใบหัก DED หรือเฉพาะงวดนี้)
+                        </span>
                       </div>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        disabled={formDisabled}
-                        value={deductAdvanceInput}
-                        onChange={(e) => {
-                          invalidatePrintLock();
-                          setDeductAdvanceInput(e.target.value);
-                        }}
-                        className="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono text-right"
-                      />
+                      <div className="flex items-center gap-2">
+                        {!formDisabled && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              invalidatePrintLock();
+                              setContractDeductionItems((prev) => [
+                                ...prev,
+                                {
+                                  id: `ipc-ded-${Date.now()}-${prev.length + 1}`,
+                                  category: 'other',
+                                  description: '',
+                                  amount: 0,
+                                },
+                              ]);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-amber-950 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-md"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>เพิ่มรายการ 2.1</span>
+                          </button>
+                        )}
+                        <span className="font-mono text-[11px] font-semibold text-rose-700">
+                          รวม -{formatCurrency(calc.totalDeductContract, true)}
+                        </span>
+                      </div>
                     </div>
-                    <div>
-                      <label className="block font-medium text-slate-700 mb-1">
-                        2.1 หักอื่นๆ (ค่าไฟ/ความเสียหาย/ค่าปรับ)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        disabled={formDisabled}
-                        value={deductOtherInput}
-                        onChange={(e) => {
-                          invalidatePrintLock();
-                          setDeductOtherInput(e.target.value);
-                        }}
-                        className="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono text-right"
-                      />
-                    </div>
+                    {effectiveContractDeductionItems.length > 0 ? (
+                      <div className="space-y-2">
+                        {effectiveContractDeductionItems.map((item) => {
+                          const isFromDed = Boolean(item.sourceDedDocId);
+                          const isFromRule = Boolean(item.contractRuleId);
+                          const isAdhoc = !isFromDed && !isFromRule;
+                          return (
+                            <div
+                              key={item.id}
+                              className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_180px_170px_auto] gap-2.5 items-end rounded-lg border border-slate-200 bg-slate-50/60 p-3"
+                            >
+                              {isAdhoc && !formDisabled ? (
+                                <div className="space-y-1">
+                                  <label className="block text-[10px] font-medium text-slate-600">
+                                    รายการหักเฉพาะงวดนี้
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={item.description}
+                                    onChange={(e) => {
+                                      invalidatePrintLock();
+                                      setContractDeductionItems((prev) =>
+                                        prev.map((current) =>
+                                          current.id === item.id
+                                            ? { ...current, description: e.target.value }
+                                            : current
+                                        )
+                                      );
+                                    }}
+                                    placeholder="เช่น ค่าไฟหน้างาน / ค่าปรับล่าช้า / ค่าซ่อมแซม"
+                                    className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={item.contractClause || ''}
+                                    onChange={(e) => {
+                                      invalidatePrintLock();
+                                      setContractDeductionItems((prev) =>
+                                        prev.map((current) =>
+                                          current.id === item.id
+                                            ? { ...current, contractClause: e.target.value }
+                                            : current
+                                        )
+                                      );
+                                    }}
+                                    placeholder="อ้างอิงข้อสัญญา / หมายเหตุ (ถ้ามี)"
+                                    className="w-full px-2.5 py-1 border border-slate-200 rounded-md bg-white text-[10px]"
+                                  />
+                                </div>
+                              ) : (
+                                <div>
+                                  <div className="font-medium text-slate-900">
+                                    {item.description}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500">
+                                    {item.sourceDedDocNo
+                                      ? `ดึงจากใบหักผู้รับเหมา ${item.sourceDedDocNo}`
+                                      : item.contractClause
+                                      ? `อ้างอิง ${item.contractClause}`
+                                      : isFromRule
+                                      ? `รายการจากสัญญา ${activeContract.contractNo}`
+                                      : 'รายการหักเฉพาะงวดนี้'}
+                                  </div>
+                                </div>
+                              )}
+
+                              <div>
+                                {isAdhoc && !formDisabled ? (
+                                  <>
+                                    <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                                      ประเภท
+                                    </label>
+                                    <select
+                                      value={item.category}
+                                      onChange={(e) => {
+                                        invalidatePrintLock();
+                                        setContractDeductionItems((prev) =>
+                                          prev.map((current) =>
+                                            current.id === item.id
+                                              ? {
+                                                  ...current,
+                                                  category: e.target
+                                                    .value as SubcontractDeductionCategory,
+                                                }
+                                              : current
+                                          )
+                                        );
+                                      }}
+                                      className="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white text-xs"
+                                    >
+                                      <option value="other">ค่าใช้จ่าย / ค่าปรับ / อื่นๆ</option>
+                                      <option value="advance">เงินเบิกล่วงหน้า</option>
+                                      <option value="reserve">เงินสำรอง / ประกันเพิ่ม</option>
+                                    </select>
+                                  </>
+                                ) : (
+                                  <div className="text-[10px] text-slate-600 pb-2">
+                                    {item.category === 'reserve'
+                                      ? 'เงินสำรอง / ประกันเพิ่ม'
+                                      : item.category === 'advance'
+                                      ? 'เงินเบิกล่วงหน้า'
+                                      : 'ค่าใช้จ่าย / ค่าปรับ / อื่นๆ'}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div>
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <label
+                                    htmlFor={`ipc-deduction-${item.id}`}
+                                    className="text-[10px] font-medium text-slate-700"
+                                  >
+                                    ยอดหักงวดนี้ (บาท)
+                                  </label>
+                                  {!formDisabled &&
+                                    !isFromDed &&
+                                    item.category === 'advance' &&
+                                    (activeContract.advancePct || 0) > 0 &&
+                                    calc.workTotal > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          invalidatePrintLock();
+                                          setContractDeductionItems((prev) =>
+                                            prev.map((current) =>
+                                              current.id === item.id
+                                                ? {
+                                                    ...current,
+                                                    amount: round2(
+                                                      calc.workTotal *
+                                                        ((activeContract.advancePct || 0) / 100)
+                                                    ),
+                                                  }
+                                                : current
+                                            )
+                                          );
+                                        }}
+                                        className="text-[10px] text-blue-700 hover:underline"
+                                      >
+                                        {activeContract.advancePct}% ของงาน
+                                      </button>
+                                    )}
+                                </div>
+                                <input
+                                  id={`ipc-deduction-${item.id}`}
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  disabled={formDisabled || isFromDed}
+                                  value={item.amount}
+                                  onChange={(e) => {
+                                    invalidatePrintLock();
+                                    setContractDeductionItems((prev) =>
+                                      prev.map((current) =>
+                                        current.id === item.id
+                                          ? { ...current, amount: Number(e.target.value || 0) }
+                                          : current
+                                      )
+                                    );
+                                  }}
+                                  className="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono text-right bg-white disabled:bg-slate-100"
+                                />
+                              </div>
+
+                              {!formDisabled && !isFromDed ? (
+                                <button
+                                  type="button"
+                                  title="ลบรายการนี้ออกจากงวด"
+                                  aria-label="ลบรายการหัก 2.1"
+                                  onClick={() => {
+                                    invalidatePrintLock();
+                                    setContractDeductionItems((prev) =>
+                                      prev.filter((current) => current.id !== item.id)
+                                    );
+                                  }}
+                                  className="h-8 w-8 inline-flex items-center justify-center text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-lg"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              ) : (
+                                <div className="w-8" />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                        <span>
+                          ยังไม่มีรายการหัก 2.1 ในงวดนี้ — กด &quot;เพิ่มรายการ 2.1&quot; เพื่อบันทึกค่าไฟ ค่าปรับ หรือรายการตามสัญญาได้ทันที
+                        </span>
+                        {!formDisabled && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              invalidatePrintLock();
+                              setContractDeductionItems((prev) => [
+                                ...prev,
+                                {
+                                  id: `ipc-ded-${Date.now()}-${prev.length + 1}`,
+                                  category: 'other',
+                                  description: '',
+                                  amount: 0,
+                                },
+                              ]);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-amber-950 bg-white hover:bg-amber-50 border border-amber-300 rounded-md"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>เพิ่มรายการเฉพาะงวดนี้</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* 2.2 DED Picker (Hybrid: Pull Existing DEDs + Quick Create/Edit Inline) */}
@@ -4224,7 +4541,10 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
                             (!payeeMatches && !checked);
                           const otherDraftNo = draftIpcByDedId.get(d.id);
                           const canInlineEdit =
-                            !formDisabled && Boolean(onSaveDeductDoc) && !d.settledByIpcNo;
+                            !formDisabled &&
+                            Boolean(onSaveDeductDoc) &&
+                            !d.settledByIpcNo &&
+                            !isDedDocVerified(d);
                           return (
                             <label
                               key={d.id}
@@ -5524,19 +5844,23 @@ export const IpcPaymentModule: React.FC<IpcPaymentModuleProps> = ({
             onSaveDeductDoc={onSaveDeductDoc}
             onSaved={(savedDoc) => {
               invalidatePrintLock();
-              setSelectedDedIds((prev) => {
-                const next = new Set(prev);
-                next.add(savedDoc.id);
-                return next;
-              });
+              if (isDedDocVerified(savedDoc)) {
+                setSelectedDedIds((prev) => {
+                  const next = new Set(prev);
+                  next.add(savedDoc.id);
+                  return next;
+                });
+              }
               setQuickDedModal(null);
               setFeedback({
-                text: `${
-                  quickDedModal.editingDoc ? 'อัปเดต' : 'สร้าง'
-                }ใบหักผู้รับเหมา ${savedDoc.docNo} (${formatCurrency(
-                  savedDoc.agreedTotal,
-                  true
-                )}) และดึงเข้าใบเบิกงวด ${docNo} เรียบร้อย`,
+                text: isDedDocVerified(savedDoc)
+                  ? `${
+                      quickDedModal.editingDoc ? 'อัปเดตและยืนยันยอด' : 'สร้างและยืนยันยอด'
+                    }ใบหักผู้รับเหมา ${savedDoc.docNo} (${formatCurrency(
+                      savedDoc.agreedTotal,
+                      true
+                    )}) และดึงเข้าใบเบิกงวด ${docNo} เรียบร้อย`
+                  : `บันทึกแบบร่างใบหักผู้รับเหมา ${savedDoc.docNo} แล้ว (ยังไม่ยืนยันยอด จึงยังไม่ดึงเข้า IPC)`,
                 ok: true,
               });
             }}

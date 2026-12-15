@@ -154,7 +154,7 @@ export function PaymentVoucherTemplate({
     <div className="space-y-4 text-slate-900 font-sans text-xs bg-white p-6 border border-slate-300 print:border-none print:p-4 relative overflow-hidden">
       {/* OFFICIAL "PAID" RUBBER STAMP */}
       {resolvedPaid && (
-        <div className="absolute top-6 right-6 z-10 pointer-events-none select-none rotate-[-12deg] opacity-90">
+        <div className="absolute top-6 right-6 z-10 pointer-events-none select-none rotate-[-12deg] opacity-90 print:hidden">
           <div className="border-4 border-red-600 rounded-2xl px-4 py-1.5 text-center bg-red-50/20 backdrop-blur-2xs shadow-xs">
             <div className="text-2xl font-black font-mono tracking-widest text-red-600 uppercase">
               ★ PAID ★
@@ -990,7 +990,7 @@ export function SupplierBillingSlipTemplate({
               {creditDays > 0 ? ` (เครดิต ${creditDays} วัน)` : ''}
             </span>
           </div>
-          <div>
+          <div className="print:hidden">
             <span className="text-slate-500">สถานะเอกสาร: </span>
             <span className="font-semibold">{statusText || '-'}</span>
           </div>
@@ -1000,8 +1000,8 @@ export function SupplierBillingSlipTemplate({
               {rrNo
                 ? paidDate
                   ? `${rrNo} (จ่าย ${formatDocDate(paidDate, paidDate)})`
-                  : `${rrNo} (รอจ่ายเงิน)`
-                : 'รอลง RR (Express)'}
+                  : <>{rrNo}<span className="print:hidden"> (รอจ่ายเงิน)</span></>
+                : <><span className="hidden print:inline">-</span><span className="print:hidden">รอลง RR (Express)</span></>}
             </span>
           </div>
           {(paymentMethod === 'AVAL' || paymentMethod === 'CHEQUE') && (

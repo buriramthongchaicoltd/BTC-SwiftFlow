@@ -4,15 +4,17 @@ import {
   ArrowLeft,
   CheckCircle2,
   Lock,
+  Pencil,
   Plus,
   Printer,
-  ReceiptText,
   RotateCcw,
+  Save,
   Search,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import {
+  ContractorDeductionItem,
   ContractorDeductionDoc,
   DeliveryOrder,
   IpcPaymentDoc,
@@ -21,6 +23,7 @@ import {
   PartnerMasterEntry,
   Project,
   SubcontractAuthorizedPayee,
+  SubcontractDeductionCategory,
   SubcontractEntry,
   UserRole,
 } from '../types/procurement';
@@ -42,6 +45,7 @@ import { PrintVoucherModal } from './PrintVoucherModal';
 import { CompactDocAttachField, DocRefBadge } from '../contexts/DocAttachmentContext';
 import {
   getDedDocStatusMeta,
+  isDedDocDraft,
   isDedDocVerified,
   isDoEligibleForDeduct,
   isIssueEligibleForDeduct,
@@ -106,6 +110,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
   const [deductPeriod, setDeductPeriod] = useState(DEFAULT_PENDING_DEDUCT_PERIOD);
   const [deductDate, setDeductDate] = useState(getTodayIso());
   const [agreedTotalInput, setAgreedTotalInput] = useState('');
+  const [deductionItems, setDeductionItems] = useState<ContractorDeductionItem[]>([]);
   const [notes, setNotes] = useState('');
   const [attachmentDataUrl, setAttachmentDataUrl] = useState<string | undefined>();
   const [attachmentName, setAttachmentName] = useState<string | undefined>();
@@ -119,7 +124,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
   const [registerSearch, setRegisterSearch] = useState('');
   const [registerTrackFilter, setRegisterTrackFilter] = useState<'ALL' | MaterialTrack | 'mixed'>('ALL');
   const [registerStatusFilter, setRegisterStatusFilter] = useState<
-    'ALL' | 'DRAFT_SITE' | 'REVISION_REQUIRED' | 'VERIFIED'
+    'ALL' | 'DRAFT_ANY' | 'REVISION_REQUIRED' | 'VERIFIED'
   >('ALL');
   const [revisionTargetDoc, setRevisionTargetDoc] = useState<ContractorDeductionDoc | null>(null);
   const [revisionReasonText, setRevisionReasonText] = useState('');
@@ -182,7 +187,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
   const statusCounts = useMemo(() => {
     return {
       all: deductionDocs.length,
-      draftSite: deductionDocs.filter((d) => d.status === 'DRAFT_SITE').length,
+      draft: deductionDocs.filter((d) => isDedDocDraft(d)).length,
       revision: deductionDocs.filter((d) => d.status === 'REVISION_REQUIRED').length,
       verified: deductionDocs.filter((d) => isDedDocVerified(d)).length,
     };
@@ -192,7 +197,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
     const q = registerSearch.trim().toLowerCase();
     return deductionDocs
       .filter((doc) => {
-        if (registerStatusFilter === 'DRAFT_SITE' && doc.status !== 'DRAFT_SITE') return false;
+        if (registerStatusFilter === 'DRAFT_ANY' && !isDedDocDraft(doc)) return false;
         if (registerStatusFilter === 'REVISION_REQUIRED' && doc.status !== 'REVISION_REQUIRED') {
           return false;
         }
@@ -304,6 +309,9 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
     materialIssues.forEach((iss) => {
       if (iss.contractor) names.add(iss.contractor.trim());
     });
+    subcontracts
+      .filter((contract) => contract.projectId === project.id && contract.contractor.trim())
+      .forEach((contract) => names.add(contract.contractor.trim()));
 
     return Array.from(names).sort((a, b) => {
       const pa = pendingByContractorMap.has(a);
@@ -311,7 +319,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
       if (pa !== pb) return pa ? -1 : 1;
       return a.localeCompare(b, 'th');
     });
-  }, [deliveryOrders, materialIssues, pendingByContractorMap]);
+  }, [deliveryOrders, materialIssues, subcontracts, project.id, pendingByContractorMap]);
 
   const contractorAuthorizedPayees = useMemo(() => {
     if (!contractor.trim()) return [];
@@ -400,6 +408,9 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
 
   const agreedTotalNum = agreedTotalInput ? Number(agreedTotalInput) : calculatedTotal;
   const diffAmount = round2(agreedTotalNum - calculatedTotal);
+  const additionalDeductionTotal = round2(
+    deductionItems.reduce((sum, item) => sum + Math.max(0, Number(item.amount || 0)), 0)
+  );
 
   const selectedStoneShortAlerts = useMemo(
     () =>
@@ -464,6 +475,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
       setDeductPeriod(DEFAULT_PENDING_DEDUCT_PERIOD);
       setDeductDate(getTodayIso());
       setAgreedTotalInput('');
+      setDeductionItems([]);
       setNotes('');
       setAttachmentDataUrl(undefined);
       setAttachmentName(undefined);
@@ -484,6 +496,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
     setDeductPeriod(doc.deductPeriod);
     setDeductDate(doc.deductDate);
     setAgreedTotalInput(String(doc.agreedTotal));
+    setDeductionItems(doc.deductionItems || []);
     setNotes(doc.notes);
     setAttachmentDataUrl(doc.attachmentDataUrl);
     setAttachmentName(doc.attachmentName);
@@ -497,6 +510,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
     setTargetPayeeKey('');
     setPickerTrackFilter('ALL');
     if (!nextContractor) {
+      setDeductionItems([]);
       setSelectedDoIds(new Set());
       setSelectedIssueIds(new Set());
       return;
@@ -516,6 +530,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
 
     setSelectedDoIds(new Set(pendingDos.map((d) => d.id)));
     setSelectedIssueIds(new Set(pendingIssues.map((i) => i.id)));
+    setDeductionItems([]);
     setDeductPeriod(DEFAULT_PENDING_DEDUCT_PERIOD);
     setAgreedTotalInput('');
   };
@@ -548,13 +563,34 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalDocId, externalDocSignal]);
 
+  const contractorContractRules = useMemo(() => {
+    if (!contractor.trim()) return [];
+    const seen = new Set<string>();
+    return subcontracts
+      .filter(
+        (s) =>
+          s.projectId === project.id &&
+          normalizePartnerKey(s.contractor) === normalizePartnerKey(contractor)
+      )
+      .flatMap((s) =>
+        (s.deductionRules || []).map((rule) => ({
+          ...rule,
+          contractNo: s.contractNo,
+        }))
+      )
+      .filter((rule) => {
+        const key = `${rule.category}::${rule.description.trim().toLowerCase()}`;
+        if (!rule.description.trim() || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+  }, [contractor, subcontracts, project.id]);
+
   const isSettledInIpc = Boolean(activeDoc?.settledByIpcNo);
   const isVerifiedDoc = Boolean(activeDoc && isDedDocVerified(activeDoc));
-  const isLockedForSite = role === 'site' && isVerifiedDoc;
-  const formLocked = isReadOnly || isSettledInIpc || isLockedForSite;
+  const formLocked = isReadOnly || isSettledInIpc || isVerifiedDoc;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveDeductDocWithStatus = (targetStatus: 'DRAFT' | 'DRAFT_SITE' | 'VERIFIED') => {
     setFeedback(null);
     if (isSettledInIpc) {
       setFeedback({
@@ -563,9 +599,9 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
       });
       return;
     }
-    if (isLockedForSite) {
+    if (isVerifiedDoc) {
       setFeedback({
-        text: 'ใบหักนี้ผ่านการตรวจยืนยันจากฝ่าย Office แล้ว หน้างานไม่สามารถแก้ไขได้',
+        text: 'ใบหักนี้ผ่านการยืนยันยอดแล้ว ไม่สามารถแก้ไขรายการหรือยอดหักได้',
         ok: false,
       });
       return;
@@ -574,9 +610,22 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
       setFeedback({ text: 'กรุณาเลือกผู้รับเหมาและงวดงานที่หักเงิน', ok: false });
       return;
     }
-    if (selectedDoIds.size === 0 && selectedIssueIds.size === 0) {
+    const incompleteDeductionItem = deductionItems.some(
+      (item) =>
+        !item.description.trim() ||
+        !Number.isFinite(item.amount) ||
+        item.amount <= 0
+    );
+    if (incompleteDeductionItem) {
       setFeedback({
-        text: 'กรุณาเลือกใบส่งของ (DO) หรือรายการเบิกจ่ายวัสดุอย่างน้อย 1 รายการ',
+        text: 'กรุณากรอกชื่อรายการและยอดหักมากกว่า 0 บาทในทุกรายการ หรือ ลบแถวที่ยังไม่ใช้',
+        ok: false,
+      });
+      return;
+    }
+    if (selectedDoIds.size === 0 && selectedIssueIds.size === 0 && deductionItems.length === 0) {
+      setFeedback({
+        text: 'กรุณาเลือกเอกสารวัสดุ หรือเพิ่มรายการหักผู้รับเหมาอย่างน้อย 1 รายการ',
         ok: false,
       });
       return;
@@ -600,6 +649,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
         : calculatedTotal
       : agreedTotalNum;
     const finalDiffAmount = round2(finalAgreedTotal - calculatedTotal);
+    const resolvedStatus = role === 'site' ? 'DRAFT_SITE' : targetStatus;
 
     onSaveDeductDoc({
       id: activeDoc?.id,
@@ -614,9 +664,15 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
       agreedTotal: finalAgreedTotal,
       calculatedTotal,
       diffAmount: finalDiffAmount,
+      deductionItems: deductionItems.map((item) => ({
+        ...item,
+        description: item.description.trim(),
+        contractClause: item.contractClause?.trim() || undefined,
+        amount: round2(Math.max(0, Number(item.amount || 0))),
+      })),
       deliveryOrderIds: Array.from(selectedDoIds),
       materialIssueIds: Array.from(selectedIssueIds),
-      status: role === 'site' ? 'DRAFT_SITE' : 'VERIFIED',
+      status: resolvedStatus,
       createdByRole: activeDoc?.createdByRole || role,
       attachmentDataUrl,
       attachmentName,
@@ -627,11 +683,18 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
     setViewMode('list');
     setFeedback({
       text:
-        role === 'site'
-          ? `ส่งร่างใบหักผู้รับเหมา ${savedDocNo} ให้ฝ่าย Office ตรวจสอบยอดแล้ว`
-          : `บันทึกและยืนยันยอดใบหักผู้รับเหมา ${savedDocNo} แล้ว (พร้อมดึงหักใน IPC)`,
+        resolvedStatus === 'DRAFT_SITE'
+          ? `บันทึกร่างใบหักผู้รับเหมา ${savedDocNo} ส่งฝ่าย Office ตรวจสอบยอดแล้ว`
+          : resolvedStatus === 'DRAFT'
+          ? `บันทึกแบบร่างใบหักผู้รับเหมา ${savedDocNo} แล้ว (ยังแก้ไขต่อได้จนกว่าจะยืนยันยอด)`
+          : `บันทึกและยืนยันยอดใบหักผู้รับเหมา ${savedDocNo} แล้ว (ล็อกแก้ไข · พร้อมดึงหักใน IPC)`,
       ok: true,
     });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveDeductDocWithStatus(role === 'site' ? 'DRAFT_SITE' : 'DRAFT');
   };
 
   const modalDeductDoc = printTargetDocId
@@ -674,9 +737,9 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                 {(
                   [
                     { id: 'ALL', label: `ทุกสถานะ (${statusCounts.all})` },
-                    { id: 'DRAFT_SITE', label: `รอ Office ตรวจยอด (${statusCounts.draftSite})` },
+                    { id: 'DRAFT_ANY', label: `แบบร่าง (${statusCounts.draft})` },
                     { id: 'REVISION_REQUIRED', label: `แจ้งแก้ไข (${statusCounts.revision})` },
-                    { id: 'VERIFIED', label: `ตรวจยืนยันแล้ว (${statusCounts.verified})` },
+                    { id: 'VERIFIED', label: `ยืนยันยอดแล้ว (${statusCounts.verified})` },
                   ] as const
                 ).map((st) => (
                   <button
@@ -686,7 +749,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                     className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap ${
                       registerStatusFilter === st.id
                         ? 'bg-white text-slate-900 shadow-xs'
-                        : st.id === 'DRAFT_SITE' && statusCounts.draftSite > 0
+                        : st.id === 'DRAFT_ANY' && statusCounts.draft > 0
                         ? 'text-amber-800 hover:bg-amber-50'
                         : st.id === 'REVISION_REQUIRED' && statusCounts.revision > 0
                         ? 'text-rose-700 hover:bg-rose-50'
@@ -832,7 +895,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                       <th className="px-3.5 py-2.5 font-semibold">งวดงาน</th>
                       <th className="px-3.5 py-2.5 font-semibold">วันที่หัก</th>
                       <th className="px-3.5 py-2.5 font-semibold text-center">รายการอ้างอิง</th>
-                      <th className="px-3.5 py-2.5 font-semibold text-right">ยอดหักสุทธิ (รวม VAT)</th>
+                      <th className="px-3.5 py-2.5 font-semibold text-right">ยอดหัก (บาท)</th>
                       <th className="px-3.5 py-2.5 font-semibold">สถานะ</th>
                       <th className="px-3.5 py-2.5 font-semibold text-right">จัดการ</th>
                     </tr>
@@ -840,6 +903,10 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                   <tbody className="divide-y divide-slate-200">
                     {filteredRegisterDocs.map((doc) => {
                       const issueCount = (doc.materialIssueIds || []).length;
+                      const additionalTotal = (doc.deductionItems || []).reduce(
+                        (sum, item) => sum + Number(item.amount || 0),
+                        0
+                      );
                       const tSet = docTrackSetMap.get(doc.id) || new Set<MaterialTrack>();
                       const trackSummary =
                         tSet.size > 1
@@ -909,13 +976,24 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                           <td className="px-3.5 py-2.5 text-center font-mono">
                             {doc.deliveryOrderIds.length} บิล
                             {issueCount > 0 ? ` + ${issueCount} คลัง` : ''}
+                            {(doc.deductionItems || []).length > 0
+                              ? ` + ${doc.deductionItems?.length} รายการ 2.1`
+                              : ''}
                           </td>
                           <td className="px-3.5 py-2.5 text-right font-mono tabular-nums whitespace-nowrap">
                             {showFinancials ? (
                               <>
                                 <div className="font-semibold text-slate-900">
-                                  {formatCurrency(doc.agreedTotal)}
+                                  รวม {formatCurrency(doc.agreedTotal + additionalTotal)}
                                 </div>
+                                <div className="text-[10px] text-slate-500">
+                                  วัสดุ 2.2: {formatCurrency(doc.agreedTotal)}
+                                </div>
+                                {additionalTotal > 0 && (
+                                  <div className="text-[10px] text-rose-700">
+                                    รายการ 2.1: {formatCurrency(additionalTotal)}
+                                  </div>
+                                )}
                                 {varCount > 0 && (
                                   <div
                                     className={`text-[10px] font-sans font-semibold ${
@@ -1021,13 +1099,25 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                                   <span>พิมพ์</span>
                                 </button>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => handleOpenExistingForm(doc.id)}
-                                className="px-2 py-1 text-[11px] font-medium text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded"
-                              >
-                                เปิดดู
-                              </button>
+                              {!isReadOnly && !doc.settledByIpcNo && !isDedDocVerified(doc) ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenExistingForm(doc.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  <span>แก้ไข</span>
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenExistingForm(doc.id)}
+                                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded"
+                                >
+                                  <Lock className="w-3 h-3 text-slate-500" />
+                                  <span>ดูข้อมูล</span>
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -1096,13 +1186,7 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                     {onVerifyDeductDoc && (
                       <button
                         type="button"
-                        onClick={() => {
-                          onVerifyDeductDoc(activeDoc.id);
-                          setFeedback({
-                            text: `ตรวจยืนยันยอดใบหัก ${activeDoc.docNo} แล้ว (พร้อมดึงหักในใบเบิกงวด IPC)`,
-                            ok: true,
-                          });
-                        }}
+                        onClick={() => saveDeductDocWithStatus('VERIFIED')}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg whitespace-nowrap"
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
@@ -1144,22 +1228,32 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
             </div>
           )}
 
+          {activeDoc?.status === 'DRAFT' && (
+            <div className="p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 flex items-center gap-2">
+              <Pencil className="w-4 h-4 text-slate-600 shrink-0" />
+              <span>
+                <strong>แบบร่างใบหักผู้รับเหมา</strong> — สามารถแก้ไขรายการวัสดุ (2.2) และรายการหักตามสัญญา/ข้อตกลง (2.1) แล้วกด <strong>บันทึกแบบร่าง</strong> หรือกด <strong>ยืนยันยอดหัก (พร้อมเข้า IPC)</strong> เพื่อล็อกยอด
+              </span>
+            </div>
+          )}
+
           {activeDoc?.status === 'DRAFT_SITE' && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-950 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
               <span>
                 {role === 'site'
-                  ? 'ร่างใบหักจากหน้างาน (รอ Office ตรวจยอด) — ยังไม่สามารถดึงไปหักในใบเบิกงวด IPC จนกว่า Office จะยืนยันยอด และหน้างานยังแก้ไขรายการได้จนกว่าจะถูกยืนยัน'
-                  : 'เอกสารนี้หน้างานส่งเป็นแบบร่างมาให้ตรวจสอบ — กรุณาตรวจความถูกต้องของรายการ DO และยอดหัก จากนั้นกด "ยืนยันยอดหัก (พร้อมเข้า IPC)" หรือ "ส่งกลับหน้างานแก้ไข"'}
+                  ? 'ร่างใบหักจากหน้างาน (รอ Office ตรวจยอด) — ยังไม่สามารถดึงไปหักในใบเบิกงวด IPC จนกว่า Office จะยืนยันยอด และยังแก้ไขรายการได้จนกว่าจะถูกยืนยัน'
+                  : 'เอกสารนี้หน้างานส่งเป็นแบบร่างมาให้ตรวจสอบ — สามารถแก้ไขรายการหรือกด "บันทึกแบบร่าง" ไว้ก่อน และเมื่อถูกต้องแล้วกด "ยืนยันยอดหัก (พร้อมเข้า IPC)" เพื่อล็อกยอด'}
               </span>
             </div>
           )}
 
-          {isLockedForSite && !isSettledInIpc && (
-            <div className="p-3 bg-slate-100 border border-slate-300 rounded-xl text-xs text-slate-800 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-slate-600 shrink-0" />
+          {isVerifiedDoc && !isSettledInIpc && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950 flex items-center gap-2">
+              <Lock className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>
-                <strong>ใบหักนี้ผ่านการตรวจยืนยันยอดจากฝ่าย Office แล้ว</strong> — หน้างานสามารถเปิดดูรายการได้เท่านั้น (สงวนสิทธิ์แก้ไขให้ฝ่าย Office / Admin)
+                <strong>ใบหักนี้ผ่านการยืนยันยอดแล้ว</strong>
+                {activeDoc?.verifiedAt ? ` (เมื่อ ${formatThaiDate(activeDoc.verifiedAt)})` : ''} — ระบบล็อกการแก้ไขข้อมูลและรายการทั้งหมด เพื่อป้องกันยอดเปลี่ยนแปลงหลังยืนยัน (เปิดดูและพิมพ์เอกสารได้เท่านั้น)
               </span>
             </div>
           )}
@@ -1422,6 +1516,192 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
             </div>
           )}
 
+          <section className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-semibold text-slate-900">
+                    รายการหักตามสัญญาและข้อตกลง (2.1)
+                  </h4>
+                  <p className="text-[10px] text-slate-600">
+                    เพิ่มรายการหักได้ไม่จำกัด เช่น ค่าไฟ ค่าปรับ ค่าเสียหาย ค่าเช่าแบบ ระบบจะส่งรายการนี้ไปแสดงใน 2.1 ของใบเบิกงวด (IPC)
+                  </p>
+                </div>
+                {!formLocked && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeductionItems((prev) => [
+                        ...prev,
+                        {
+                          id: `ded-item-${Date.now()}-${prev.length + 1}`,
+                          category: 'other',
+                          description: '',
+                          amount: 0,
+                        },
+                      ])
+                    }
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1.5 text-[10px] font-semibold text-amber-900 hover:bg-amber-100"
+                  >
+                    <Plus className="h-3 w-3" />
+                    เพิ่มรายการ
+                  </button>
+                )}
+              </div>
+
+              {!formLocked && contractorContractRules.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[10px] font-medium text-amber-900">ดึงหัวข้อจากสัญญา:</span>
+                  {contractorContractRules.map((rule) => (
+                    <button
+                      key={rule.id}
+                      type="button"
+                      onClick={() =>
+                        setDeductionItems((prev) => [
+                          ...prev,
+                          {
+                            id: `ded-item-${Date.now()}-${prev.length + 1}`,
+                            category: rule.category,
+                            description: rule.description,
+                            contractClause: rule.contractClause,
+                            amount: 0,
+                          },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 rounded border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-medium text-amber-950 hover:bg-amber-100"
+                    >
+                      <Plus className="h-2.5 w-2.5" />
+                      <span>{rule.description}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {deductionItems.length > 0 ? (
+                <div className="space-y-2">
+                  {deductionItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_140px_130px_auto] gap-2 items-end rounded-md border border-amber-100 bg-white p-2"
+                    >
+                      <div>
+                        <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                          รายการหัก
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          disabled={formLocked}
+                          value={item.description}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? { ...current, description: e.target.value }
+                                  : current
+                              )
+                            )
+                          }
+                          placeholder="เช่น ค่าไฟฟ้า / ค่าปรับตามสัญญา"
+                          className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs disabled:bg-slate-100"
+                        />
+                        <input
+                          type="text"
+                          disabled={formLocked}
+                          value={item.contractClause || ''}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? { ...current, contractClause: e.target.value }
+                                  : current
+                              )
+                            )
+                          }
+                          placeholder="อ้างอิงข้อสัญญา (ถ้ามี)"
+                          className="mt-1 w-full rounded-md border border-slate-200 px-2.5 py-1 text-[10px] disabled:bg-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                          หมวด
+                        </label>
+                        <select
+                          disabled={formLocked}
+                          value={item.category}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? {
+                                      ...current,
+                                      category: e.target.value as SubcontractDeductionCategory,
+                                    }
+                                  : current
+                              )
+                            )
+                          }
+                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:bg-slate-100"
+                        >
+                          <option value="other">ค่าใช้จ่าย / ค่าปรับ / รายการอื่น</option>
+                          <option value="advance">เงินเบิกล่วงหน้า</option>
+                          <option value="reserve">เงินสำรอง / ประกันเพิ่ม</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                          ยอดหัก (บาท)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          disabled={formLocked}
+                          value={item.amount}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? { ...current, amount: Number(e.target.value || 0) }
+                                  : current
+                              )
+                            )
+                          }
+                          className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-right font-mono text-xs disabled:bg-slate-100"
+                        />
+                      </div>
+                      {!formLocked && (
+                        <button
+                          type="button"
+                          aria-label="ลบรายการหัก"
+                          title="ลบรายการหัก"
+                          onClick={() =>
+                            setDeductionItems((prev) =>
+                              prev.filter((current) => current.id !== item.id)
+                            )
+                          }
+                          className="rounded-md p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-md border border-dashed border-amber-200 bg-white px-3 py-2 text-[11px] text-slate-500">
+                  ยังไม่มีรายการหักเพิ่มเติม กด “เพิ่มรายการ” เพื่อบันทึกยอดจริง
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2 text-xs">
+                <span className="text-slate-600">รวมรายการหัก 2.1</span>
+                <strong className="font-mono text-rose-700">
+                  -{formatCurrency(additionalDeductionTotal, true)}
+                </strong>
+              </div>
+            </section>
+
           <div>
             <label className="block font-medium text-slate-700 mb-1">หมายเหตุการหักเงิน</label>
             <input
@@ -1448,13 +1728,13 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
           {showFinancials ? (
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
               <div className="flex justify-between text-slate-600">
-                <span>ยอดรวมค่าวัสดุคำนวณ (รวม VAT)</span>
+                <span>ยอดค่าวัสดุ 2.2 (จาก DO/คลัง)</span>
                 <span className="font-mono tabular-nums font-semibold text-slate-900">
-                  {formatCurrency(calculatedTotal, true)}
+                  {formatCurrency(agreedTotalNum, true)}
                 </span>
               </div>
               <div className="flex justify-between text-slate-600">
-                <span>ผลต่าง (+/-)</span>
+                <span>ผลต่างค่าวัสดุ (+/-)</span>
                 <span
                   className={`font-mono tabular-nums font-semibold ${
                     Math.abs(diffAmount) < 0.01 ? 'text-emerald-700' : 'text-amber-700'
@@ -1464,33 +1744,63 @@ export const ContractorDeductModule: React.FC<ContractorDeductModuleProps> = ({
                   {formatCurrency(diffAmount)}
                 </span>
               </div>
+              <div className="flex justify-between text-slate-600">
+                <span>รวมรายการหักตามสัญญา/ข้อตกลง (2.1)</span>
+                <span className="font-mono tabular-nums font-semibold text-rose-700">
+                  {formatCurrency(additionalDeductionTotal, true)}
+                </span>
+              </div>
+              <div className="flex justify-between pt-1.5 border-t border-slate-200 font-semibold text-slate-900">
+                <span>ยอดหักรวมทั้งใบ (2.1 + 2.2)</span>
+                <span className="font-mono tabular-nums text-rose-800">
+                  {formatCurrency(round2(agreedTotalNum + additionalDeductionTotal), true)}
+                </span>
+              </div>
             </div>
           ) : (
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-[11px] text-slate-600">
-              หน้างานเลือกผู้รับเหมา + รายการ DO/เบิกคลัง + งวดงานและแนบใบเซ็นรับเพื่อส่งให้ Office ตรวจยืนยันยอดก่อนหักในใบเบิกงวด
+              หน้างานเลือกผู้รับเหมา + รายการ DO/เบิกคลัง + รายการหัก 2.1 และแนบใบเซ็นรับเพื่อส่งเป็นแบบร่างให้ Office ตรวจยืนยันยอดก่อนหักในใบเบิกงวด
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={formLocked}
-            className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg disabled:opacity-40"
-          >
-            <ReceiptText className="w-4 h-4" />
-            <span>
-              {isSettledInIpc
-                ? `ปิดยอดแล้วใน ${activeDoc?.settledByIpcNo}`
-                : isLockedForSite
-                ? 'ตรวจยืนยันยอดแล้ว (แก้ไขได้เฉพาะ Office/Admin)'
-                : role === 'site'
-                ? activeDoc
-                  ? 'ส่งร่างใบหักให้ Office ตรวจอีกครั้ง'
-                  : 'ส่งร่างใบหักให้ Office ตรวจ'
-                : activeDoc && !isVerifiedDoc
-                ? 'บันทึกและยืนยันยอดใบหัก (พร้อมเข้า IPC)'
-                : 'บันทึกเอกสารตัดหักค่างวด'}
-            </span>
-          </button>
+          {formLocked ? (
+            <div className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-300 rounded-lg">
+              <Lock className="w-4 h-4" />
+              <span>
+                {isSettledInIpc
+                  ? `ปิดยอดแล้วใน ${activeDoc?.settledByIpcNo} (ห้ามแก้ไข)`
+                  : isVerifiedDoc
+                  ? 'ยืนยันยอดแล้ว — ล็อกการแก้ไข'
+                  : 'โหมดอ่านอย่างเดียว'}
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg"
+              >
+                <Save className="w-4 h-4" />
+                <span>
+                  {role === 'site'
+                    ? activeDoc
+                      ? 'บันทึกแบบร่าง (ส่ง Office ตรวจ)'
+                      : 'บันทึกแบบร่างส่ง Office ตรวจ'
+                    : 'บันทึกแบบร่าง (แก้ไขต่อได้)'}
+                </span>
+              </button>
+              {role !== 'site' && (
+                <button
+                  type="button"
+                  onClick={() => saveDeductDocWithStatus('VERIFIED')}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>ยืนยันยอดหัก (ล็อกแก้ไข · พร้อมเข้า IPC)</span>
+                </button>
+              )}
+            </div>
+          )}
         </form>
 
         {/* Right Picker */}

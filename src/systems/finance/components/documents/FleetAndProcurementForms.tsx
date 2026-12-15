@@ -91,7 +91,7 @@ export function PurchaseRequisitionTemplate({
             <strong className="text-slate-800">วันที่ต้องการใช้งาน:</strong>{' '}
             <span className="font-bold tabular-nums text-rose-700">{formatDocDate(neededDate, '-')}</span>
           </p>
-          <p>
+          <p className="print:hidden">
             <strong className="text-slate-800">สถานะเอกสาร:</strong> {status || '-'}
           </p>
         </div>
@@ -274,7 +274,7 @@ export function PurchaseOrderTemplate({
           <p>
             <strong className="text-slate-800">เงื่อนไขการชำระเงิน:</strong> {paymentTermText || '-'}
           </p>
-          <p>
+          <p className="print:hidden">
             <strong className="text-slate-800">สถานะอนุมัติ:</strong> {approvalStatus || '-'}
           </p>
         </div>
@@ -477,7 +477,7 @@ export function FuelDisbursementSlipTemplate({
             <strong className="text-slate-800">เลขไมล์ / ชั่วโมงเครื่องจักร:</strong>{' '}
             <span className="font-mono tabular-nums">{mileage || '-'}</span>
           </p>
-          <p>
+          <p className="print:hidden">
             <strong className="text-slate-800">สถานะรายการ:</strong> {status || '-'}
           </p>
         </div>
@@ -689,7 +689,7 @@ export function WorkOrderSlipTemplate({
           <p>
             <strong className="text-slate-800">หมวดงาน / ความเร่งด่วน:</strong> {category || '-'} ({urgency || '-'})
           </p>
-          <p>
+          <p className="print:hidden">
             <strong className="text-slate-800">สถานะงาน / งบซ่อม:</strong> {status || '-'}{' '}
             {budgetApprovalStatus ? `(${budgetApprovalStatus})` : ''}
           </p>
@@ -916,7 +916,7 @@ export function AssetRelocationSlipTemplate({
             <strong className="text-slate-800">เลขไมล์ / ชั่วโมง ณ วันย้าย:</strong>{' '}
             <span className="font-mono tabular-nums">{odometerAtMove || '-'}</span>
           </p>
-          <p>
+          <p className="print:hidden">
             <strong className="text-slate-800">สถานะการย้าย:</strong> {status || '-'}
           </p>
         </div>

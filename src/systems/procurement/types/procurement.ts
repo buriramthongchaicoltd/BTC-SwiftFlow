@@ -102,6 +102,7 @@ export type PoLifecycleStatus = 'OPEN' | 'CLOSED_SHORT' | 'CANCELLED';
 export type PoApprovalStatus = 'PENDING_APPROVAL' | 'APPROVED' | 'REVISION_REQUIRED';
 export type DoVerificationStatus = 'PENDING_OFFICE_CHECK' | 'VERIFIED' | 'REVISION_REQUIRED';
 export type ContractorDeductStatus =
+  | 'DRAFT'
   | 'DRAFT_SITE'
   | 'REVISION_REQUIRED'
   | 'VERIFIED'
@@ -414,6 +415,7 @@ export interface ContractorDeductionDoc {
   agreedTotal: number;
   calculatedTotal: number;
   diffAmount: number;
+  deductionItems?: ContractorDeductionItem[];
   deliveryOrderIds: string[];
   materialIssueIds?: string[]; // สำหรับหักบางส่วนของบิล MULTI วัสดุทั่วไป
   status: ContractorDeductStatus;
@@ -609,6 +611,23 @@ export interface SubcontractAuthorizedPayee {
   isActive: boolean;
 }
 
+export type SubcontractDeductionCategory = 'reserve' | 'advance' | 'other';
+
+export interface ContractorDeductionItem {
+  id: string;
+  category: SubcontractDeductionCategory;
+  description: string;
+  contractClause?: string;
+  amount: number;
+}
+
+export interface SubcontractDeductionRule {
+  id: string;
+  category: SubcontractDeductionCategory;
+  description: string;
+  contractClause?: string;
+}
+
 export interface SubcontractEntry {
   id: string;
   projectId: string;
@@ -622,6 +641,7 @@ export interface SubcontractEntry {
   kmRange: string; // ช่วง กม. / พื้นที่งาน
   retentionRatePct: number; // ค่าเริ่มต้น 5 สำหรับ construction, 0 สำหรับ transport
   advancePct?: number; // % เงินเบิกล่วงหน้า (ถ้ามี เช่น 10)
+  deductionRules?: SubcontractDeductionRule[];
   creditDays?: number; // เครดิตวันจ่ายหลังวางบิล
   workStartDate?: string; // YYYY-MM-DD วันเริ่มปฏิบัติงานตามสัญญา
   workEndDate?: string; // YYYY-MM-DD วันกำหนดแล้วเสร็จตามสัญญา
@@ -753,6 +773,17 @@ export interface IpcRetentionClaimItem {
   claimAmount: number;
 }
 
+export interface IpcContractDeductionItem {
+  id: string;
+  contractRuleId?: string;
+  sourceDedDocId?: string;
+  sourceDedDocNo?: string;
+  category: SubcontractDeductionCategory;
+  description: string;
+  contractClause?: string;
+  amount: number;
+}
+
 export interface IpcPaymentDoc {
   id: string;
   projectId: string;
@@ -780,6 +811,7 @@ export interface IpcPaymentDoc {
   retentionWithheld: number; // หักเงินประกันผลงานเฉพาะ 1.1 (ก่อน VAT)
   retentionClaims: IpcRetentionClaimItem[];
   retentionClaimAmount: number; // 1.2 ขอเบิกคืนเงินประกันสะสม
+  contractDeductionItems?: IpcContractDeductionItem[];
   deductContractReserve: number; // 2.1 หักสำรอง/ค่าปรับตามสัญญา
   deductAdvance: number; // 2.1 หักคืนเงินเบิกล่วงหน้า (Advance)
   deductOther: number; // 2.1 หักอื่นๆ (ค่าไฟ/ซ่อมแซม/ค่าปรับ)

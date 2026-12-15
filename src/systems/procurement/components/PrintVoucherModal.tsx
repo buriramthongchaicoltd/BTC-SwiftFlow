@@ -192,8 +192,23 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
       };
     });
 
-    return [...doItems, ...issueItems];
-  }, [mode, linkedDos, linkedIssues, doById]);
+    const extraItems: BackchargeVoucherItem[] = (deductDoc?.deductionItems || []).map((item) => ({
+      doNo: 'หัก 2.1',
+      poNo: item.contractClause || '-',
+      date: deductDoc ? formatThaiDate(deductDoc.deductDate) : '-',
+      description: `[ตามสัญญา/ข้อตกลง] ${item.description}`,
+      qtyText: '1 รายการ',
+      amount: item.amount,
+    }));
+
+    return [...doItems, ...issueItems, ...extraItems];
+  }, [mode, linkedDos, linkedIssues, doById, deductDoc]);
+
+  const deductExtraTotal = useMemo(
+    () =>
+      (deductDoc?.deductionItems || []).reduce((sum, item) => sum + Number(item.amount || 0), 0),
+    [deductDoc]
+  );
 
   const partnerBankText = partnerBank
     ? `${partnerBank.bankName} ${partnerBank.accountNo} (${partnerBank.accountName})`
@@ -292,12 +307,16 @@ export const PrintVoucherModal: React.FC<PrintVoucherModalProps> = ({
                 deductPeriod={deductDoc.deductPeriod}
                 docCountText={`${linkedDos.length} ใบ DO${
                   linkedIssues.length > 0 ? ` + ${linkedIssues.length} เบิกคลัง` : ''
+                }${
+                  (deductDoc.deductionItems || []).length > 0
+                    ? ` + ${deductDoc.deductionItems!.length} รายการ 2.1`
+                    : ''
                 }`}
                 projectName={`${project.code} · ${project.name}`}
                 items={deductItems}
-                calculatedTotal={deductDoc.calculatedTotal}
+                calculatedTotal={deductDoc.calculatedTotal + deductExtraTotal}
                 diffAmount={deductDoc.diffAmount}
-                totalBackchargeAmount={deductDoc.agreedTotal}
+                totalBackchargeAmount={deductDoc.agreedTotal + deductExtraTotal}
                 notes={deductDoc.notes}
               />
             ) : null}

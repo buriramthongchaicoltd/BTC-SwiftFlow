@@ -51,7 +51,7 @@ export function RFQFormTemplate({
           <p><strong className="text-slate-800">เลขที่เอกสาร:</strong> <span className="font-mono tabular-nums font-bold">{docNo || '-'}</span></p>
           <p><strong className="text-slate-800">วันที่ออกเอกสาร:</strong> <span className="tabular-nums">{formatDocDate(docDate, '-')}</span></p>
           <p className="text-rose-700 font-bold"><strong>กำหนดส่งข้อเสนอ:</strong> <span className="tabular-nums">{formatDocDate(dueDate, '-')}</span></p>
-          <p><strong className="text-slate-800">สถานะ:</strong> เปิดรับข้อเสนอราคา (Active)</p>
+          <p className="print:hidden"><strong className="text-slate-800">สถานะ:</strong> เปิดรับข้อเสนอราคา (Active)</p>
         </div>
       </div>
 

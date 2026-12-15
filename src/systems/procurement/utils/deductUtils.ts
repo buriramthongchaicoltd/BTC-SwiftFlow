@@ -9,6 +9,13 @@ import {
 import { getDoDeductTotal, round2 } from './formatters';
 import { normalizePartnerKey } from './partnerUtils';
 
+export function isDedDocDraft(
+  doc?: Pick<ContractorDeductionDoc, 'status'> | null
+): boolean {
+  if (!doc) return false;
+  return doc.status === 'DRAFT' || doc.status === 'DRAFT_SITE';
+}
+
 export function isDedDocVerified(doc?: Pick<ContractorDeductionDoc, 'status'> | null): boolean {
   if (!doc) return false;
   return doc.status === 'VERIFIED' || doc.status === 'บันทึกแล้ว';
@@ -18,9 +25,15 @@ export function getDedDocStatusMeta(status: ContractorDeductStatus): {
   label: string;
   cls: string;
 } {
+  if (status === 'DRAFT') {
+    return {
+      label: 'แบบร่าง',
+      cls: 'bg-slate-100 text-slate-700 border-slate-300',
+    };
+  }
   if (status === 'DRAFT_SITE') {
     return {
-      label: 'รอ Office ตรวจยอด',
+      label: 'แบบร่าง (รอ Office ตรวจยอด)',
       cls: 'bg-amber-50 text-amber-800 border-amber-200',
     };
   }
@@ -31,8 +44,8 @@ export function getDedDocStatusMeta(status: ContractorDeductStatus): {
     };
   }
   return {
-    label: status === 'VERIFIED' ? 'ตรวจยืนยันแล้ว' : 'บันทึกแล้ว',
-    cls: 'bg-violet-50 text-violet-800 border-violet-200',
+    label: status === 'VERIFIED' ? 'ยืนยันยอดแล้ว' : 'บันทึกแล้ว',
+    cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   };
 }
 

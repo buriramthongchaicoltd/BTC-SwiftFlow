@@ -3,18 +3,24 @@ import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   CheckCircle2,
+  Lock,
   PackageMinus,
+  Plus,
+  Save,
   Search,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
 import {
   ContractorDeductionDoc,
+  ContractorDeductionItem,
   DeliveryOrder,
   MaterialIssueRecord,
   MaterialTrack,
   Project,
   SubcontractAuthorizedPayee,
+  SubcontractDeductionCategory,
 } from '../types/procurement';
 import {
   DEFAULT_PENDING_DEDUCT_PERIOD,
@@ -29,6 +35,7 @@ import {
   round2,
 } from '../utils/formatters';
 import {
+  isDedDocVerified,
   isDoEligibleForDeduct,
   isIssueEligibleForDeduct,
   resolveDeductMaterialTrack,
@@ -85,6 +92,9 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
   onClose,
 }) => {
   const isEditMode = Boolean(editingDedDoc);
+  const isLockedDoc = Boolean(
+    editingDedDoc && (editingDedDoc.settledByIpcNo || isDedDocVerified(editingDedDoc))
+  );
   const currentDocNo = useMemo(() => {
     if (editingDedDoc) return editingDedDoc.docNo;
     return generateNextDocNo(
@@ -131,6 +141,9 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
   );
   const [agreedTotalInput, setAgreedTotalInput] = useState(
     editingDedDoc ? String(editingDedDoc.agreedTotal) : ''
+  );
+  const [deductionItems, setDeductionItems] = useState<ContractorDeductionItem[]>(
+    () => editingDedDoc?.deductionItems || []
   );
   const [notes, setNotes] = useState(editingDedDoc?.notes || '');
   const [selectedTargetPayeeKey, setSelectedTargetPayeeKey] = useState<string>(() => {
@@ -256,6 +269,9 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
       ? round2(Math.max(0, Number(agreedTotalInput)))
       : calculatedTotal;
   const diffAmount = round2(agreedTotalNum - calculatedTotal);
+  const additionalDeductionTotal = round2(
+    deductionItems.reduce((sum, item) => sum + Math.max(0, Number(item.amount || 0)), 0)
+  );
 
   const stoneShortAlerts = useMemo(
     () =>
@@ -266,6 +282,7 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
   );
 
   const handleToggleDo = (id: string) => {
+    if (isLockedDoc) return;
     setErrorMsg('');
     setInfoMsg('');
     setSelectedDoIds((prev) => {
@@ -281,6 +298,7 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
   };
 
   const handleToggleIssue = (id: string) => {
+    if (isLockedDoc) return;
     setErrorMsg('');
     setInfoMsg('');
     setSelectedIssueIds((prev) => {
@@ -361,11 +379,24 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveWithStatus = (targetStatus: 'DRAFT' | 'VERIFIED') => {
     setErrorMsg('');
-    if (selectedDoIds.size === 0 && selectedIssueIds.size === 0) {
-      setErrorMsg('กรุณาเลือกรายการ DO หรือเบิกคลังอย่างน้อย 1 รายการ');
+    if (isLockedDoc) {
+      setErrorMsg('ใบหักนี้ผ่านการยืนยันยอดแล้ว ไม่สามารถแก้ไขได้');
+      return;
+    }
+    const incompleteDeductionItem = deductionItems.some(
+      (item) =>
+        !item.description.trim() ||
+        !Number.isFinite(item.amount) ||
+        item.amount <= 0
+    );
+    if (incompleteDeductionItem) {
+      setErrorMsg('กรุณากรอกชื่อรายการและยอดหักมากกว่า 0 บาทในทุกรายการ 2.1 หรือลบแถวที่ยังไม่ใช้');
+      return;
+    }
+    if (selectedDoIds.size === 0 && selectedIssueIds.size === 0 && deductionItems.length === 0) {
+      setErrorMsg('กรุณาเลือกรายการ DO/เบิกคลัง หรือเพิ่มรายการหัก 2.1 อย่างน้อย 1 รายการ');
       return;
     }
     const chosenDos = allCandidateDos.filter((d) => selectedDoIds.has(d.id));
@@ -385,9 +416,15 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
       agreedTotal: agreedTotalNum,
       calculatedTotal,
       diffAmount,
+      deductionItems: deductionItems.map((item) => ({
+        ...item,
+        description: item.description.trim(),
+        contractClause: item.contractClause?.trim() || undefined,
+        amount: round2(Math.max(0, Number(item.amount || 0))),
+      })),
       deliveryOrderIds: chosenDos.map((d) => d.id),
       materialIssueIds: chosenIssues.map((iss) => iss.id),
-      status: 'VERIFIED',
+      status: targetStatus,
       createdByRole: editingDedDoc?.createdByRole || 'office',
       attachmentDataUrl,
       attachmentName,
@@ -399,6 +436,11 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
       return;
     }
     onSaved(saved);
+  };
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveWithStatus('VERIFIED');
   };
 
   const totalSelectable = allCandidateDos.length + allCandidateIssues.length;
@@ -694,9 +736,10 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
                 </label>
                 <input
                   type="text"
+                  disabled={isLockedDoc}
                   value={deductPeriod}
                   onChange={(e) => setDeductPeriod(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
                 />
                 <p className="text-[10px] text-slate-500 mt-1">
                   หากลบแบบร่าง IPC ใบ DED นี้จะยังคงอยู่ในสถานะ "{DEFAULT_PENDING_DEDUCT_PERIOD}"
@@ -706,9 +749,10 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
                 <label className="block font-medium text-slate-700 mb-1">วันที่ตัดหัก</label>
                 <input
                   type="date"
+                  disabled={isLockedDoc}
                   value={deductDate}
                   onChange={(e) => setDeductDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
                 />
               </div>
               <div>
@@ -730,10 +774,11 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
                   type="number"
                   step="0.01"
                   min={0}
+                  disabled={isLockedDoc}
                   value={agreedTotalInput}
                   placeholder={calculatedTotal.toFixed(2)}
                   onChange={(e) => setAgreedTotalInput(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-right font-semibold text-rose-800 bg-white"
+                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-right font-semibold text-rose-800 bg-white disabled:bg-slate-100"
                 />
                 <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
                   <span>ยอดคำนวณระบบ: {formatCurrency(calculatedTotal)}</span>
@@ -756,9 +801,10 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
                     ระบุผู้รับเงินที่ถูกหักในใบ DED นี้ (เฉพาะกรณี 1 สัญญามีผู้รับเงินหลายคน)
                   </label>
                   <select
+                    disabled={isLockedDoc}
                     value={selectedTargetPayeeKey}
                     onChange={(e) => setSelectedTargetPayeeKey(e.target.value)}
-                    className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"
+                    className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
                   >
                     <option value="">
                       -- ไม่เจาะจงผู้รับเงิน (หักได้ในงวดของผู้รับเงินทุกคนในสัญญานี้) --
@@ -783,10 +829,11 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
                 <label className="block font-medium text-slate-700 mb-1">หมายเหตุใบหักผู้รับเหมา (DED)</label>
                 <input
                   type="text"
+                  disabled={isLockedDoc}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="ระบุหมายเหตุ (ถ้ามี เช่น ปรับลดเศษ / ตกลงหักหน้างาน)"
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white"
+                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white disabled:bg-slate-100"
                 />
               </div>
 
@@ -795,12 +842,162 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
                   label="แนบสแกนใบหักผู้รับเหมา (DED) (ถ้ามี)"
                   dataUrl={attachmentDataUrl}
                   fileName={attachmentName}
+                  disabled={isLockedDoc}
                   onChange={(dataUrl, fileName) => {
                     setAttachmentDataUrl(dataUrl);
                     setAttachmentName(fileName);
                   }}
                 />
               </div>
+            </div>
+
+            {/* 2.1 Dynamic Deduction Items inside DED */}
+            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-semibold text-slate-900">
+                    รายการหักตามสัญญาและข้อตกลง (2.1)
+                  </h4>
+                  <p className="text-[10px] text-slate-600">
+                    เพิ่มรายการหักอื่นๆ เช่น ค่าไฟ ค่าปรับ ค่าเสียหาย ได้ไม่จำกัดรายการ (ระบบจะส่งไปแสดงใน 2.1 ของ IPC)
+                  </p>
+                </div>
+                {!isLockedDoc && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeductionItems((prev) => [
+                        ...prev,
+                        {
+                          id: `ded-item-${Date.now()}-${prev.length + 1}`,
+                          category: 'other',
+                          description: '',
+                          amount: 0,
+                        },
+                      ])
+                    }
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
+                  >
+                    <Plus className="h-3 w-3" />
+                    <span>เพิ่มรายการ 2.1</span>
+                  </button>
+                )}
+              </div>
+
+              {deductionItems.length > 0 ? (
+                <div className="space-y-2">
+                  {deductionItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_165px_130px_auto] gap-2 items-end rounded-lg border border-amber-100 bg-white p-2"
+                    >
+                      <div>
+                        <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                          รายการหัก
+                        </label>
+                        <input
+                          type="text"
+                          disabled={isLockedDoc}
+                          value={item.description}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? { ...current, description: e.target.value }
+                                  : current
+                              )
+                            )
+                          }
+                          placeholder="เช่น ค่าไฟฟ้า / ค่าปรับ / ค่าเสียหาย"
+                          className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs disabled:bg-slate-100"
+                        />
+                        <input
+                          type="text"
+                          disabled={isLockedDoc}
+                          value={item.contractClause || ''}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? { ...current, contractClause: e.target.value }
+                                  : current
+                              )
+                            )
+                          }
+                          placeholder="อ้างอิงข้อสัญญา/หมายเหตุ (ถ้ามี)"
+                          className="mt-1 w-full rounded-md border border-slate-200 px-2.5 py-1 text-[10px] disabled:bg-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                          หมวด
+                        </label>
+                        <select
+                          disabled={isLockedDoc}
+                          value={item.category}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? {
+                                      ...current,
+                                      category: e.target.value as SubcontractDeductionCategory,
+                                    }
+                                  : current
+                              )
+                            )
+                          }
+                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:bg-slate-100"
+                        >
+                          <option value="other">ค่าใช้จ่าย / ค่าปรับ / อื่นๆ</option>
+                          <option value="advance">เงินเบิกล่วงหน้า</option>
+                          <option value="reserve">เงินสำรอง / ประกันเพิ่ม</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[10px] font-medium text-slate-600">
+                          ยอดหัก (บาท)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          disabled={isLockedDoc}
+                          value={item.amount}
+                          onChange={(e) =>
+                            setDeductionItems((prev) =>
+                              prev.map((current) =>
+                                current.id === item.id
+                                  ? { ...current, amount: Number(e.target.value || 0) }
+                                  : current
+                              )
+                            )
+                          }
+                          className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-right font-mono text-xs disabled:bg-slate-100"
+                        />
+                      </div>
+                      {!isLockedDoc && (
+                        <button
+                          type="button"
+                          aria-label="ลบรายการหัก 2.1"
+                          onClick={() =>
+                            setDeductionItems((prev) =>
+                              prev.filter((current) => current.id !== item.id)
+                            )
+                          }
+                          className="rounded-md p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="rounded-md border border-dashed border-amber-200 bg-white px-3 py-2 text-[11px] text-slate-500">
+                  ยังไม่มีรายการหัก 2.1 เพิ่มเติม — กด &quot;เพิ่มรายการ 2.1&quot; หากมีค่าไฟ ค่าปรับ หรือรายการหักอื่นๆ
+                </p>
+              )}
             </div>
 
             {errorMsg && (
@@ -814,31 +1011,50 @@ export const QuickDeductStudioModal: React.FC<QuickDeductStudioModalProps> = ({
           <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
             <div className="text-xs text-slate-700">
               เลือกแล้ว <strong className="font-mono">{totalSelectedCount}</strong> /{' '}
-              {totalSelectable} รายการ · ยอดหักสุทธิ:{' '}
+              {totalSelectable} DO · รายการ 2.1{' '}
+              <strong className="font-mono">{deductionItems.length}</strong> รายการ · ยอดหักรวม:{' '}
               <strong className="font-mono text-sm text-rose-800">
-                -{formatCurrency(agreedTotalNum, true)}
+                -{formatCurrency(round2(agreedTotalNum + additionalDeductionTotal), true)}
               </strong>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={onClose}
                 className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
-                type="submit"
-                disabled={totalSelectedCount === 0}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-lg disabled:opacity-40"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>
-                  {isEditMode
-                    ? 'บันทึกการแก้ไขใบ DED & อัปเดตใน IPC'
-                    : 'สร้างใบ DED & ดึงเข้า IPC นี้ทันที'}
+              {isLockedDoc ? (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 bg-slate-200 rounded-lg">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>ยืนยันยอดแล้ว (ห้ามแก้ไข)</span>
                 </span>
-              </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={totalSelectedCount === 0 && deductionItems.length === 0}
+                    onClick={() => saveWithStatus('DRAFT')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-800 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg disabled:opacity-40"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>บันทึกแบบร่าง</span>
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={totalSelectedCount === 0 && deductionItems.length === 0}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-rose-700 hover:bg-rose-800 rounded-lg disabled:opacity-40"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>
+                      {isEditMode
+                        ? 'ยืนยันยอดใบ DED & ดึงเข้า IPC'
+                        : 'สร้างและยืนยันยอด DED & ดึงเข้า IPC'}
+                    </span>
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </form>

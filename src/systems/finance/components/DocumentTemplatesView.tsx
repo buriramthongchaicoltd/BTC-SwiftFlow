@@ -1983,6 +1983,7 @@ export function DocumentTemplatesView({
                     workExclVat={selectedIpc?.workExclVat}
                     workVat={selectedIpc?.workVat || 0}
                     retentionClaimAmount={selectedIpc?.retentionClaimAmount || 0}
+                    contractDeductionItems={selectedIpc?.contractDeductionItems}
                     retentionPercent={selectedIpc?.retentionRatePct || 0}
                     retentionWithheld={selectedIpc?.retentionWithheld}
                     whtPercent={selectedIpc?.whtRate}

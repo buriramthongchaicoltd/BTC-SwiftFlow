@@ -28,6 +28,7 @@ import {
   SubcontractAuthorizedPayee,
   SubcontractBoqLine,
   SubcontractCategory,
+  SubcontractDeductionRule,
   SubcontractEntry,
   SubcontractStatus,
   SubcontractVatMode,
@@ -236,6 +237,7 @@ const PrintSubcontractModal: React.FC<PrintSubcontractModalProps> = ({
           <SubcontractorContractTemplate
             company={toDocumentCompanyInfo(activeCompany)}
             contractNo={contract.contractNo}
+            deductionRules={contract.deductionRules}
             category={contract.category}
             projectCode={project.code}
             projectName={project.name}
@@ -321,6 +323,7 @@ export const SubcontractModule: React.FC<SubcontractModuleProps> = ({
   const [status, setStatus] = useState<SubcontractStatus>('PENDING_APPROVAL');
   const [notes, setNotes] = useState('');
   const [authorizedPayees, setAuthorizedPayees] = useState<SubcontractAuthorizedPayee[]>([]);
+  const [deductionRules, setDeductionRules] = useState<SubcontractDeductionRule[]>([]);
   const [lines, setLines] = useState<SubcontractBoqLine[]>([]);
   const [formError, setFormError] = useState('');
 
@@ -564,6 +567,7 @@ export const SubcontractModule: React.FC<SubcontractModuleProps> = ({
     setStatus(role === 'admin' ? 'ACTIVE' : 'PENDING_APPROVAL');
     setNotes('');
     setAuthorizedPayees([]);
+    setDeductionRules([]);
     setLines([
       {
         id: `subl-${Date.now()}-1`,
@@ -620,6 +624,7 @@ export const SubcontractModule: React.FC<SubcontractModuleProps> = ({
       );
     }
     setNotes(contract.notes);
+    setDeductionRules(contract.deductionRules || []);
     setAuthorizedPayees(
       (contract.authorizedPayees || [])
         .filter(
@@ -859,6 +864,13 @@ export const SubcontractModule: React.FC<SubcontractModuleProps> = ({
       contractorSignatory: contractorSignatory.trim() || undefined,
       authorizedPayees:
         showFinancials && cleanSubPayees.length > 0 ? cleanSubPayees : undefined,
+      deductionRules: deductionRules
+        .filter((rule) => rule.description.trim())
+        .map((rule) => ({
+          ...rule,
+          description: rule.description.trim(),
+          contractClause: rule.contractClause?.trim() || undefined,
+        })),
       status: targetStatus,
       lines: validLines,
       notes: notes.trim(),
@@ -2290,6 +2302,121 @@ export const SubcontractModule: React.FC<SubcontractModuleProps> = ({
                     className="w-full h-9 px-2.5 border border-slate-300 rounded-lg bg-white"
                   />
                 </div>
+              </div>
+
+              <div className="border border-amber-200 bg-amber-50/60 rounded-lg p-3 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-amber-950">รายการหักตามสัญญา</div>
+                    <p className="text-[11px] text-amber-900">
+                      บันทึกรายการตามสัญญาที่ลงนามแล้ว รายการเหล่านี้จะถูกนำไปตั้งต้นใน IPC และกรอกยอดหักแยกตามงวด
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeductionRules((prev) => [
+                        ...prev,
+                        {
+                          id: `sub-ded-${Date.now()}-${prev.length + 1}`,
+                          category: 'other',
+                          description: '',
+                        },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950 bg-white hover:bg-amber-100 border border-amber-300 rounded-lg"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>เพิ่มรายการตามสัญญา</span>
+                  </button>
+                </div>
+                {deductionRules.length > 0 ? (
+                  <div className="space-y-2">
+                    {deductionRules.map((rule, index) => (
+                      <div
+                        key={rule.id}
+                        className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)_180px_auto] gap-2 items-end bg-white border border-amber-100 rounded-lg p-2"
+                      >
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                            หมวดรายการ
+                          </label>
+                          <select
+                            value={rule.category}
+                            onChange={(e) =>
+                              setDeductionRules((prev) =>
+                                prev.map((item) =>
+                                  item.id === rule.id
+                                    ? { ...item, category: e.target.value as SubcontractDeductionRule['category'] }
+                                    : item
+                                )
+                              )
+                            }
+                            className="w-full h-9 px-2 border border-slate-300 rounded-lg bg-white text-xs"
+                          >
+                            <option value="reserve">เงินสำรอง / ประกันเพิ่ม</option>
+                            <option value="advance">เงินเบิกล่วงหน้า</option>
+                            <option value="other">รายการอื่นตามสัญญา</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                            รายการตามสัญญา
+                          </label>
+                          <input
+                            type="text"
+                            value={rule.description}
+                            onChange={(e) =>
+                              setDeductionRules((prev) =>
+                                prev.map((item) =>
+                                  item.id === rule.id
+                                    ? { ...item, description: e.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                            placeholder="ระบุชื่อตามสัญญาหรือข้อตกลง"
+                            className="w-full h-9 px-2.5 border border-slate-300 rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-medium text-slate-600 mb-1">
+                            ข้อสัญญา / เอกสารอ้างอิง
+                          </label>
+                          <input
+                            type="text"
+                            value={rule.contractClause || ''}
+                            onChange={(e) =>
+                              setDeductionRules((prev) =>
+                                prev.map((item) =>
+                                  item.id === rule.id
+                                    ? { ...item, contractClause: e.target.value }
+                                    : item
+                                )
+                              )
+                            }
+                            placeholder="เช่น ข้อ 5.2"
+                            className="w-full h-9 px-2.5 border border-slate-300 rounded-lg text-xs"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDeductionRules((prev) => prev.filter((item) => item.id !== rule.id))
+                          }
+                          aria-label={`ลบรายการหักตามสัญญา ${index + 1}`}
+                          className="h-9 w-9 inline-flex items-center justify-center text-rose-700 hover:bg-rose-50 rounded-lg"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-slate-500">
+                    ยังไม่มีรายการหักเพิ่มเติมที่บันทึกจากสัญญานี้
+                  </p>
+                )}
               </div>
 
               {/* Multi-Payee Authorization Under Main Contractor (Legal & 50 Tawi) */}

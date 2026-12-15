@@ -185,6 +185,7 @@ export interface SubcontractorContractTemplateProps {
   contractAmountText?: string;
   creditDays?: number;
   advancePct?: number;
+  deductionRules?: Array<{ id: string; description: string; contractClause?: string }>;
   paymentDueDay?: number;
   retentionPercent?: number;
   retentionReturnMonths?: number;
@@ -227,6 +228,7 @@ export function SubcontractorContractTemplate({
   contractAmount = 0,
   creditDays = 0,
   advancePct = 0,
+  deductionRules = [],
   paymentDueDay = 0,
   retentionPercent = 0,
   retentionReturnMonths,
@@ -583,6 +585,25 @@ export function SubcontractorContractTemplate({
                 `เงินประกันผลงานสะสมจะคืนให้แก่ผู้รับจ้างเมื่อส่งมอบงานครบถ้วนและพ้นกำหนดระยะเวลารับประกันผลงาน (หรือตามที่คู่สัญญาตกลงเป็นหนังสือ) โดยหักภาษีเงินได้ ณ ที่จ่ายร้อยละ ${whtPct}% เฉพาะในงวดที่จ่ายคืนเงินประกันจริง`}
             </p>
           </div>
+
+          {deductionRules.length > 0 && (
+            <div>
+              <div className="font-bold text-slate-900">
+                รายการหักเพิ่มเติมตามสัญญา
+              </div>
+              <ol className="list-decimal pl-5">
+                {deductionRules.map((rule) => (
+                  <li key={rule.id}>
+                    {rule.description}
+                    {rule.contractClause ? ` (อ้างอิง ${rule.contractClause})` : ''}
+                  </li>
+                ))}
+              </ol>
+              <p>
+                การหักเงินจริงในแต่ละงวดให้บันทึกตามจำนวนที่เกิดขึ้นจริงในใบเบิกค่างวดผู้รับเหมา (IPC)
+              </p>
+            </div>
+          )}
 
           <div>
             <div className="font-bold text-slate-900">ข้อ 7. ค่าปรับกรณีส่งมอบงานล่าช้า</div>
@@ -1037,6 +1058,15 @@ export interface SubcontractorBillingTemplateProps {
   workExclVat?: number;
   workVat?: number;
   retentionClaimAmount?: number;
+  contractDeductionItems?: Array<{
+    id: string;
+    contractRuleId?: string;
+    sourceDedDocId?: string;
+    sourceDedDocNo?: string;
+    description: string;
+    contractClause?: string;
+    amount: number;
+  }>;
   retentionPercent?: number;
   retentionWithheld?: number;
   whtPercent?: number;
@@ -1100,6 +1130,7 @@ export function SubcontractorBillingTemplate({
   workExclVat,
   workVat = 0,
   retentionClaimAmount = 0,
+  contractDeductionItems,
   retentionPercent = 0,
   retentionWithheld,
   whtPercent,
@@ -1162,7 +1193,35 @@ export function SubcontractorBillingTemplate({
     deductMaterialTotal !== undefined
       ? deductMaterialTotal
       : pulledDeductions.reduce((s, d) => s + Number(d.amountInclVat || 0), 0);
-  const totalDeductContract = Math.round((deductContractReserve + deductAdvance + deductOther) * 100) / 100;
+  const legacyContractDeductionItems: NonNullable<typeof contractDeductionItems> = [
+    {
+      id: 'legacy-reserve',
+      contractRuleId: 'legacy-reserve',
+      description: 'หักคืนเงินเบิกสำรอง / ประกันเพิ่มเติมตามสัญญา',
+      amount: deductContractReserve,
+    },
+    {
+      id: 'legacy-advance',
+      contractRuleId: 'legacy-advance',
+      description: 'หักคืนเงินเบิกล่วงหน้า (Advance)',
+      amount: deductAdvance,
+    },
+    {
+      id: 'legacy-other',
+      contractRuleId: 'legacy-other',
+      description: 'หักอื่นๆ ตามสัญญา/ข้อตกลง',
+      amount: deductOther,
+    },
+  ].filter((item) => item.amount > 0);
+  const displayedContractDeductionItems =
+    contractDeductionItems === undefined
+      ? legacyContractDeductionItems
+      : contractDeductionItems.filter((item) => item.amount > 0);
+  const totalDeductContract = Math.round(
+    (contractDeductionItems === undefined
+      ? deductContractReserve + deductAdvance + deductOther
+      : contractDeductionItems.reduce((sum, item) => sum + Number(item.amount || 0), 0)) * 100
+  ) / 100;
   const totalAllDeduct = Math.round((totalDeductContract + effectiveDeductMaterial) * 100) / 100;
   const effectiveNetPayable =
     netPayable !== undefined
@@ -1176,7 +1235,7 @@ export function SubcontractorBillingTemplate({
     <div className="doc-print-sheet ipc-multipage-document space-y-3.5 text-slate-900 text-sm leading-[1.35] bg-white p-[12mm_14mm] border border-slate-200 print:border-none print:p-0 min-h-[297mm]">
       <div className="ipc-document-content space-y-3.5">
         {isDraft && (
-          <div className="border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-1.5 rounded-sm flex items-center justify-between gap-2 text-amber-950">
+          <div className="border-2 border-dashed border-amber-500 bg-amber-50 px-3 py-1.5 rounded-sm flex items-center justify-between gap-2 text-amber-950 print:hidden">
             <span className="font-bold text-sm tracking-wide">
               [ ฉบับร่าง / เพื่อตรวจสอบ — DRAFT FOR REVIEW ]
             </span>
@@ -1495,38 +1554,38 @@ export function SubcontractorBillingTemplate({
               <tr className={theme.printSubHeaderBg}>
                 <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono font-bold`}>2.1</td>
                 <td colSpan={4} className={`border ${theme.printBorder} px-1.5 py-0.5 font-bold`}>
-                  รายการหักตามสัญญาและข้อตกลง
+                  รายการหักตามสัญญาและรายการเพิ่มเติม
                 </td>
               </tr>
-              <tr>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>2.1.1</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>หักคืนเงินเบิกสำรอง / ประกันเพิ่มเติมตามสัญญา</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[10.5px]`}>{contractRef || '-'}</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>
-                  {fmtNum(deductContractReserve)}
-                </td>
-              </tr>
-              <tr>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>2.1.2</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>หักคืนเงินเบิกล่วงหน้า (Advance)</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[10.5px]`}>
-                  {advancePct ? `${advancePct}%` : '-'}
-                </td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>
-                  {fmtNum(deductAdvance)}
-                </td>
-              </tr>
-              <tr>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>2.1.3</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>หักอื่นๆ (ค่าไฟ / ค่าเช่าแบบ / ค่าปรับ / ความเสียหาย)</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-xs`}>-</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
-                <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>
-                  {fmtNum(deductOther)}
-                </td>
-              </tr>
+              {displayedContractDeductionItems.length === 0 ? (
+                <tr>
+                  <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono text-slate-400`}>2.1.1</td>
+                  <td colSpan={3} className={`border ${theme.printBorder} px-1.5 py-0.5 text-slate-500`}>
+                    - ไม่มีรายการหักตามสัญญาในงวดนี้ -
+                  </td>
+                  <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>0.00</td>
+                </tr>
+              ) : (
+                displayedContractDeductionItems.map((item, index) => (
+                  <tr key={item.id}>
+                    <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center font-mono`}>
+                      2.1.{index + 1}
+                    </td>
+                    <td className={`border ${theme.printBorder} px-1.5 py-0.5`}>
+                      {item.description}
+                    </td>
+                    <td className={`border ${theme.printBorder} px-1.5 py-0.5 font-mono text-[10.5px]`}>
+                      {item.contractClause ||
+                        item.sourceDedDocNo ||
+                        (item.contractRuleId ? contractRef || '-' : 'รายการที่บันทึกเพิ่ม')}
+                    </td>
+                    <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-center`}>-</td>
+                    <td className={`border ${theme.printBorder} px-1.5 py-0.5 text-right font-mono tabular-nums`}>
+                      {fmtNum(item.amount)}
+                    </td>
+                  </tr>
+                ))
+              )}
               <tr className="bg-slate-50 font-semibold">
                 <td colSpan={4} className={`border ${theme.printBorder} px-2 py-0.5 text-right`}>
                   รวมรายการหักตามสัญญา (2.1)
@@ -1697,7 +1756,7 @@ export function SubcontractorBillingTemplate({
                 <span>* ตรวจสอบรายการหักและภาษี ณ ที่จ่ายให้ครบก่อนอนุมัติส่งต่อ Finance</span>
               )}
             </div>
-            <div className="font-mono">
+            <div className="font-mono print:hidden">
               {isDraft
                 ? 'สถานะ: ฉบับร่าง (ยังไม่ยืนยันเข้าคิวจ่าย)'
                 : verifiedPrintAt

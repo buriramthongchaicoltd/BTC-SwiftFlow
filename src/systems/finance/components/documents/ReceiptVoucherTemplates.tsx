@@ -72,7 +72,7 @@ export function ReceiptVoucherTemplate({
     <div className="space-y-3.5 text-slate-900 font-sans text-xs bg-white p-6 border border-slate-300 print:border-none print:p-0 relative">
       {/* Stamp */}
       {effectiveNet > 0 && (
-        <div className="flex justify-end -mb-2 pointer-events-none select-none">
+        <div className="flex justify-end -mb-2 pointer-events-none select-none print:hidden">
           <div
             className={`border-2 rounded-lg px-3 py-1 text-center ${
               isReconciled
@@ -132,7 +132,7 @@ export function ReceiptVoucherTemplate({
           <p>
             <strong>วิธีรับเงิน:</strong> <span className="text-blue-900 font-bold">{paymentMethod}</span>
           </p>
-          <p>
+          <p className="print:hidden">
             <strong>สถานะทางบัญชี:</strong>{' '}
             <span className="text-slate-700 font-semibold">
               {effectiveNet > 0 ? '✓ บันทึกเดบิตบัญชี GL แล้ว' : 'แบบฟอร์มรอลงรายการ'}

@@ -516,27 +516,29 @@ export function buildActionCenterData(params: {
       });
     });
 
-  // DED awaiting Office verify
+  // DED awaiting Office verify (DRAFT / DRAFT_SITE)
   deductionDocs
-    .filter((d) => d.status === 'DRAFT_SITE')
+    .filter((d) => d.status === 'DRAFT_SITE' || d.status === 'DRAFT')
     .forEach((d) => {
       const refDate = d.deductDate || d.createdAt?.slice(0, 10);
       items.push({
         id: `ver-ded-${d.id}`,
         dedupKey: `DED:${d.id}`,
         category: 'VERIFY',
-        audience: role === 'office' ? 'ACTIONABLE' : 'WATCH',
+        audience: role === 'office' || (role === 'admin' && d.status === 'DRAFT') ? 'ACTIONABLE' : 'WATCH',
         ownerRole: 'office',
-        stageLabel: 'รอ Office ยืนยันยอด DED',
+        stageLabel: d.status === 'DRAFT' ? 'แบบร่าง DED รอยืนยันยอด' : 'รอ Office ยืนยันยอด DED',
         actorSummary: d.createdByRole === 'site' ? 'ผู้เปิดชุด: หน้างาน (Site)' : 'ผู้เปิดชุด: ออฟฟิศ',
         docKind: 'DED',
         docNo: d.docNo,
-        title: `ตรวจยืนยันยอด DED ${d.docNo}`,
+        title: `${d.status === 'DRAFT' ? 'แบบร่าง DED' : 'ตรวจยืนยันยอด DED'} ${d.docNo}`,
         subtitle: showFinancials
           ? `${d.contractor} · เสนอหัก ${formatCurrency(d.agreedTotal)}`
           : `${d.contractor} · งวด ${d.deductPeriod}`,
         note:
-          role === 'site'
+          d.status === 'DRAFT'
+            ? 'แบบร่างใบหักผู้รับเหมา — แก้ไขรายการเพิ่มเติมหรือกดยืนยันยอดเมื่อพร้อมเข้า IPC'
+            : role === 'site'
             ? 'ส่งคำขอหักแล้ว รอ Office ตรวจยืนยันยอดก่อนดึงเข้า IPC'
             : 'Site ส่งขอหักผู้รับเหมา รอ Office ตรวจราคา/ล็อกยอด',
         severity: 'info',
@@ -1351,7 +1353,7 @@ export function computeRoleSectionBadges(params: {
     );
     setIfPositive(
       'contractor_deduct',
-      deductionDocs.filter((d) => d.status === 'DRAFT_SITE').length
+      deductionDocs.filter((d) => d.status === 'DRAFT_SITE' || d.status === 'DRAFT').length
     );
     const qcPendingReview = siteInspections.filter(
       (i) => i.status === 'PENDING_APPROVAL' && !i.officeReviewedBy
