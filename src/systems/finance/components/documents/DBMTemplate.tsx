@@ -476,12 +476,12 @@ export function DBMTemplate({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="text-right shrink-0">
-                  <h1 className="text-xl font-black tracking-normal leading-tight whitespace-nowrap text-slate-950">
+              <div className="flex items-center gap-3 w-[42%] max-w-[360px] min-w-0 shrink-0">
+                <div className="text-right min-w-0 flex-1">
+                  <h1 className="doc-header-title text-[17px] font-black tracking-normal leading-snug text-slate-950">
                     ใบตั้งเบิก / ขออนุมัติจ่าย
                   </h1>
-                  <span className="text-[10px] font-mono text-slate-700 whitespace-nowrap block">
+                  <span className="doc-header-title-en text-[10px] font-mono text-slate-700 block">
                     DISBURSEMENT REQUEST
                   </span>
                   {finalPvNo && (

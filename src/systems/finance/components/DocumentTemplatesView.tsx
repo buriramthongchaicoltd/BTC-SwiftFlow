@@ -298,7 +298,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'project_boq',
     code: 'BOQ',
-    title: '16. ใบถอดปริมาณงาน & BOM',
+    title: '16. ใบแสดงปริมาณงาน',
     category: 'procurement',
     categoryName: 'ฝ่ายจัดซื้อ',
     icon: FileSpreadsheet,
@@ -346,7 +346,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'work_order_slip',
     code: 'WO',
-    title: '20. ใบสั่งซ่อม / ใบปิดงานซ่อมเครื่องจักร (Work Order)',
+    title: '20. ใบสั่งซ่อมเครื่องจักร',
     category: 'fuel_fleet',
     categoryName: 'น้ำมัน & เครื่องจักร',
     icon: Wrench,
@@ -358,7 +358,7 @@ export const DOCUMENT_CATALOG: DocumentMeta[] = [
   {
     id: 'asset_relocation_slip',
     code: 'REL',
-    title: '21. ใบแจ้งส่งมอบ-รับมอบเคลื่อนย้ายเครื่องจักร (Relocation)',
+    title: '21. ใบแจ้งย้ายเครื่องจักร',
     category: 'fuel_fleet',
     categoryName: 'น้ำมัน & เครื่องจักร',
     icon: Truck,

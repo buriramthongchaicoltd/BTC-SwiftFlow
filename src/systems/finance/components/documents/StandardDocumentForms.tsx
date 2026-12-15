@@ -69,7 +69,7 @@ export function StandardDocumentsGallery() {
     { id: 'subcontractor_contract', title: '5. สัญญาจ้างเหมาช่วง', sub: 'Subcontract Agreement', icon: FileText },
     { id: 'delivery_note', title: '6. ใบส่งของ / ตรวจรับพัสดุ (GRN)', sub: 'Goods Receiving Note', icon: Building2 },
     { id: 'subcontractor_billing', title: '7. ใบเบิกงวดงานผู้รับเหมา (IPC)', sub: 'Payment Certificate', icon: DollarSign },
-    { id: 'project_boq', title: '8. ใบถอดปริมาณงาน & BOM', sub: 'BOQ & BOM Comprehensive', icon: Layers },
+    { id: 'project_boq', title: '8. ใบแสดงปริมาณงาน', sub: 'BOQ & BOM Comprehensive', icon: Layers },
     { id: 'digital_certificate', title: '9. ใบรับรองลงนามดิจิทัล & Audit', sub: 'Certificate of Completion', icon: ShieldCheck },
     { id: 'dbm_voucher', title: '10. ใบขอตั้งเบิกค่าใช้จ่ายและบันทึกจ่าย (DBM)', sub: 'Disbursement & Payment Voucher', icon: DollarSign },
   ];

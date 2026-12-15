@@ -1235,7 +1235,7 @@ export function SubcontractorBillingTemplate({
             company={company}
             borderAccentClass={theme.printBorder}
             bottomBorderClass={theme.printBorder}
-            titleTh="ใบแจ้งชำระเงินและหักผู้รับเหมา (IPC)"
+            titleTh="ใบรับรองค่างวดผู้รับเหมา (IPC)"
             titleEn="INTERIM PAYMENT CERTIFICATE (COVER)"
             subDepartment="ใบปะหน้าหลัก · ฝ่ายบริหารสัญญาและจัดจ้าง"
             docNo={ipcNo || '-'}

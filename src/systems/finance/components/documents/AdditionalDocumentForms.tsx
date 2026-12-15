@@ -540,7 +540,7 @@ export function WithholdingTax50TwiTemplate({
       <div className={`border-t-4 ${companyTheme.borderAccentClass} pt-2.5 flex justify-between items-start border-b-2 border-slate-900 pb-2`}>
         <div>
           <span className="inline-block px-1.5 py-0.5 bg-slate-100 text-slate-900 border border-slate-400 text-[9px] font-black uppercase rounded-xs">แบบ 50 ทวิ</span>
-          <h2 className="text-xl font-black mt-1">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h2>
+          <h2 className="doc-header-title text-[17px] font-black mt-1 leading-snug">หนังสือรับรองการหักภาษี ณ ที่จ่าย</h2>
           <p className="text-[10px] text-slate-600">ตามมาตรา 50 ทวิ แห่งประมวลรัษฎากร</p>
         </div>
         <div className="text-right text-[10px]">
@@ -699,7 +699,7 @@ export function MaterialBackchargeTemplate({
       <div className="space-y-4">
         <UnifiedDocumentHeader
           company={company}
-          titleTh="ใบสำคัญตัดหักค่าวัสดุผู้รับเหมา"
+          titleTh="ใบหักค่าวัสดุผู้รับเหมา"
           titleEn="MATERIAL BACKCHARGE VOUCHER (DED)"
           projectLine={projectName ? `โครงการ: ${projectName}` : undefined}
           docNo={backchargeNo || '-'}
@@ -938,7 +938,7 @@ export function SupplierBillingSlipTemplate({
   isFreight?: boolean;
 }) {
   const effectiveNetPayable = netPayable !== undefined ? netPayable : Math.max(0, grandTotal - whtAmount);
-  const effectiveTitle = titleOverride || 'ใบสรุปตรวจรับวางบิลสินค้า / คู่ค้า';
+  const effectiveTitle = titleOverride || 'ใบตรวจรับวางบิลสินค้า';
 
   return (
     <div className="space-y-4 text-slate-900 font-sans text-[11px] leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0 flex flex-col justify-between">

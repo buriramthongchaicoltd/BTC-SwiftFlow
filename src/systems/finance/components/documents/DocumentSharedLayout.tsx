@@ -53,7 +53,7 @@ export function UnifiedDocumentHeader({
     <div
       className={`doc-unified-header border-t-4 ${topAccent} border-b-2 ${bottomBorderClass} ${
         compact ? 'pt-2.5 pb-2.5' : 'pt-3 pb-3'
-      } flex justify-between items-start gap-4 bg-white`}
+      } flex flex-col sm:flex-row justify-between items-start gap-3 sm:gap-4 bg-white`}
     >
       {/* Left: Company Identity */}
       <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -109,7 +109,7 @@ export function UnifiedDocumentHeader({
       </div>
 
       {/* Right: Document Title & Reference */}
-      <div className={`text-right shrink-0 border-l border-slate-300 pl-4 space-y-0.5 min-w-[195px] ${rightPaddingClass}`}>
+      <div className={`text-right w-full sm:w-[36%] sm:max-w-[300px] min-w-0 sm:min-w-[195px] sm:shrink-0 border-t sm:border-t-0 sm:border-l border-slate-300 pt-2 sm:pt-0 pl-0 sm:pl-4 space-y-0.5 ${rightPaddingClass}`}>
         {tagText && (
           <div>
             <span
@@ -119,11 +119,11 @@ export function UnifiedDocumentHeader({
             </span>
           </div>
         )}
-        <h2 className="text-xl font-black text-slate-950 tracking-tight leading-tight pt-0.5">
+        <h2 className="doc-header-title text-[17px] font-black text-slate-950 tracking-tight leading-snug pt-0.5">
           {titleTh}
         </h2>
         {titleEn && (
-          <div className="text-xs font-mono font-bold text-slate-600 tracking-wide">{titleEn}</div>
+          <div className="doc-header-title-en text-xs font-mono font-bold text-slate-600 tracking-wide">{titleEn}</div>
         )}
         {docNo !== undefined && (
           <div className="doc-number text-sm font-mono tabular-nums font-bold text-slate-900 pt-0.5">

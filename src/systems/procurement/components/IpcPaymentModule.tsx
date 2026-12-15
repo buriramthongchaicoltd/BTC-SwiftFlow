@@ -840,14 +840,14 @@ export const PrintIpcModal: React.FC<PrintIpcModalProps> = ({
                   <div className="space-y-3">
                     <div className={`px-2.5 py-1 rounded-sm text-[9.5px] font-bold flex items-center justify-between ${theme.printHeaderBg}`}>
                       <span>
-                        เอกสารแนบชุดที่ 2: ใบสำคัญตัดหักค่าวัสดุผู้รับเหมา (DED) · อ้างอิง {doc.docNo} ({doc.ipcPeriod})
+                        เอกสารแนบชุดที่ 2: ใบหักค่าวัสดุผู้รับเหมา (DED) · อ้างอิง {doc.docNo} ({doc.ipcPeriod})
                       </span>
                     </div>
 
                     <CompanyLetterhead
                       company={activeCompany}
                       project={project}
-                      documentTitle="ใบสำคัญตัดหักค่าวัสดุ / ค่าใช้จ่ายผู้รับเหมา (DED)"
+                      documentTitle="ใบหักค่าวัสดุผู้รับเหมา"
                       borderClass={theme.printBorder}
                       compact
                       rightContent={

@@ -80,6 +80,23 @@
   font-size: var(--form-title-size);
 }
 
+.doc-print-sheet .doc-header-title {
+  color: var(--form-forest);
+  font-family: var(--form-font-heading);
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  word-break: normal;
+}
+
+.doc-print-sheet .doc-header-title-en {
+  max-width: 100%;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  word-break: normal;
+}
+
 .doc-print-sheet [class~="text-base"] {
   font-size: var(--form-section-size);
 }

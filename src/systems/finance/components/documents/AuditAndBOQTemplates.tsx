@@ -58,7 +58,7 @@ export interface DigitalAuditSigner {
 }
 
 // -------------------------------------------------------------------------
-// 8. ใบแสดงปริมาณงาน ราคา และถอดรายการวัสดุ (BOQ & BOM)
+// 8. ใบแสดงปริมาณงาน (BOQ & BOM)
 // -------------------------------------------------------------------------
 export function ProjectBOQTemplate({
   company = DEFAULT_COMPANY_INFO,
@@ -103,8 +103,8 @@ export function ProjectBOQTemplate({
         company={company}
         tagText="เอกสารต้นฉบับ / Original BOQ"
         tagClass="border-slate-900 bg-slate-100 text-slate-900"
-        titleTh="ใบแสดงปริมาณงาน ราคา และถอดรายการวัสดุ (BOQ & BOM)"
-        titleEn="(CONTRACT BOQ, SITE ACTUAL, VARIANCE & BOM)"
+        titleTh="ใบแสดงปริมาณงาน"
+        titleEn="(BOQ & BOM)"
         subDepartment="ฝ่ายวิศวกรรมประเมินราคาและควบคุมต้นทุนโครงการ"
         docNoLabel="เลขที่ BOQ"
         docNo={boqNo || '-'}
@@ -352,8 +352,8 @@ export function DigitalCertificateTemplate({
                 E-SIGNATURE AUDIT TRAIL CERTIFICATE
               </span>
             </div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight">
-              ใบรับรองการลงนามดิจิทัล &amp; ลำดับการอนุมัติการจ่ายเงิน
+            <h1 className="doc-header-title text-[17px] font-black text-slate-900 tracking-tight leading-snug">
+              ใบรับรองการอนุมัติและลงนามดิจิทัล
             </h1>
             <p className="text-[10px] text-slate-600">
               ออกให้ตามมาตรฐานธุรกรรมทางอิเล็กทรอนิกส์ · {company.name || '-'}

@@ -566,7 +566,7 @@ export function FuelDisbursementSlipTemplate({
 }
 
 // -------------------------------------------------------------------------
-// 4. ใบสั่งซ่อม / ใบปิดงานซ่อมเครื่องจักร (Work Order : WO)
+// 4. ใบสั่งซ่อมเครื่องจักร (Work Order : WO)
 // -------------------------------------------------------------------------
 export function WorkOrderSlipTemplate({
   company = DEFAULT_COMPANY_INFO,
@@ -651,7 +651,7 @@ export function WorkOrderSlipTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบสั่งซ่อม / ใบปิดงานซ่อมเครื่องจักร"
+        titleTh="ใบสั่งซ่อมเครื่องจักร"
         titleEn="(MAINTENANCE WORK ORDER : WO)"
         subDepartment="ฝ่ายซ่อมบำรุงเครื่องจักรกลและยานพาหนะ"
         docNoLabel="เลขที่ WO"
@@ -822,7 +822,7 @@ export function WorkOrderSlipTemplate({
 }
 
 // -------------------------------------------------------------------------
-// 5. ใบแจ้งส่งมอบ-รับมอบเคลื่อนย้ายเครื่องจักร (Asset Relocation : REL)
+// 5. ใบแจ้งย้ายเครื่องจักร (Asset Relocation : REL)
 // -------------------------------------------------------------------------
 export function AssetRelocationSlipTemplate({
   company = DEFAULT_COMPANY_INFO,
@@ -879,7 +879,7 @@ export function AssetRelocationSlipTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        titleTh="ใบแจ้งส่งมอบ-รับมอบเคลื่อนย้ายเครื่องจักร"
+        titleTh="ใบแจ้งย้ายเครื่องจักร"
         titleEn="(ASSET RELOCATION HANDOVER SLIP : REL)"
         subDepartment="ฝ่ายบริหารทรัพย์สินเครื่องจักรกลและขนส่งระหว่างโครงการ"
         docNoLabel="เลขที่ REL"
