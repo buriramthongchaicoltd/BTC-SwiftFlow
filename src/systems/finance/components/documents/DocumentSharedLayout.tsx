@@ -158,14 +158,6 @@ export interface UnifiedSignatureGridProps {
   columns?: 1 | 2 | 3 | 4 | 5;
 }
 
-const GRID_COL_CLASSES: Record<1 | 2 | 3 | 4 | 5, string> = {
-  1: 'grid-cols-1',
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4',
-  5: 'grid-cols-5',
-};
-
 /**
  * บล็อกลายเซ็นมาตรฐานท้ายเอกสาร (Unified Signature Grid)
  * รองรับทั้งลายเซ็นสดบนกระดาษ และลายเซ็นดิจิทัลจากการอนุมัติหน้างานจริง
@@ -175,67 +167,92 @@ export function UnifiedSignatureGrid({
   columns,
 }: UnifiedSignatureGridProps) {
   const colCount = columns ?? (Math.min(5, Math.max(1, slots.length)) as 1 | 2 | 3 | 4 | 5);
-  const gridColsClass = GRID_COL_CLASSES[colCount];
+  const defaultDateFallback = '____ / ____ / ______';
 
   return (
-    <div className="doc-signature-grid w-full border border-slate-400 bg-white overflow-hidden">
-      <div className={`grid ${gridColsClass} divide-x divide-slate-300 text-center`}>
-        {slots.map((slot, idx) => {
-          const showDate = slot.showDateLine !== false;
-          const dateText =
-            slot.date && slot.date !== '-'
-              ? formatDocDate(slot.date, slot.dateFallback || '......../......../........')
-              : slot.dateFallback || '......../......../........';
-          const signerName =
-            slot.signerName && slot.signerName !== '-'
-              ? slot.signerName
-              : '................';
-
-          return (
-            <div
+    <table className="doc-signature-grid w-full table-fixed border-collapse border border-[#cbd5e1]">
+      <colgroup>
+        {Array.from({ length: colCount }, (_, idx) => (
+          <col key={idx} style={{ width: `${100 / colCount}%` }} />
+        ))}
+      </colgroup>
+      <thead>
+        <tr>
+          {slots.map((slot, idx) => (
+            <th
               key={`${slot.roleLabel}-${idx}`}
-              className="flex min-w-0 flex-col justify-between min-h-[108px] bg-white"
+              scope="col"
+              className="doc-signature-heading border border-[#cbd5e1] border-b-[1.5px] border-b-[#a3b8a8] bg-[#edf2ee] px-1.5 py-[9px] text-center align-middle text-[13px] font-bold leading-[1.45] text-[#0b3c5d] whitespace-normal break-normal"
             >
-              <div
-                className="doc-signature-heading flex min-h-8 items-center justify-center border-b border-slate-300 bg-slate-50 px-1.5 py-1 text-center text-[11px] font-semibold leading-snug text-slate-800"
+              {slot.roleLabel}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          {slots.map((slot, idx) => {
+            const showDate = slot.showDateLine !== false;
+            const dateFallback = slot.dateFallback || defaultDateFallback;
+            const normalizedDateFallback = /^[.\s/_-]+$/.test(dateFallback)
+              ? defaultDateFallback
+              : dateFallback;
+            const dateText =
+              slot.date && slot.date !== '-'
+                ? formatDocDate(slot.date, normalizedDateFallback)
+                : normalizedDateFallback;
+            const signerName =
+              slot.signerName && slot.signerName !== '-' ? slot.signerName : undefined;
+
+            return (
+              <td
+                key={`${slot.roleLabel}-${idx}`}
+                className="border border-[#cbd5e1] bg-white px-2 pt-10 pb-3.5 text-center align-top whitespace-normal"
               >
-                {slot.roleLabel}
-              </div>
+                {slot.customStatusNode && (
+                  <div className="mb-1 flex min-h-3 items-center justify-end">
+                    {slot.customStatusNode}
+                  </div>
+                )}
+                <div className="mx-auto mb-2 w-[88%] border-b-[1.5px] border-dotted border-[#1e3a5f]">
+                  {slot.signatureImage && (
+                    <img
+                      src={slot.signatureImage}
+                      alt={slot.roleLabel}
+                      width={120}
+                      height={32}
+                      referrerPolicy="no-referrer"
+                      className="mx-auto block max-h-8 max-w-full object-contain"
+                    />
+                  )}
+                </div>
 
-              <div className="flex min-h-[34px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1.5">
-                {slot.signatureImage && (
-                  <img
-                    src={slot.signatureImage}
-                    alt={slot.roleLabel}
-                    width={120}
-                    height={32}
-                    referrerPolicy="no-referrer"
-                    className="max-h-8 max-w-full object-contain"
-                  />
-                )}
-                {slot.customStatusNode}
-                {!slot.signatureImage && !slot.customStatusNode && (
-                  <div className="border-b border-dotted border-slate-500 w-4/5 mx-auto mt-6" />
-                )}
-              </div>
+                <div className="mx-auto flex w-[88%] items-baseline justify-between text-[12.5px] font-bold leading-[1.45] text-[#0b3c5d]">
+                  <span>(</span>
+                  {signerName ? (
+                    <span className="mx-1.5 min-w-0 flex-1 break-words">{signerName}</span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="mx-1.5 mb-[3px] min-w-0 flex-1 border-b-[1.5px] border-dotted border-[#0b3c5d]"
+                    />
+                  )}
+                  <span>)</span>
+                </div>
 
-              <div className="space-y-0.5 px-2 pb-2">
-                <p className="break-words text-[10px] font-semibold leading-tight text-slate-900">
-                  ( {signerName} )
-                </p>
-                {slot.subtitle && (
-                  <p className="break-words text-[9.5px] leading-tight text-slate-600">{slot.subtitle}</p>
-                )}
+                <div className="mt-0.5 min-h-[17px] text-[12px] leading-[1.45] text-slate-500">
+                  {slot.subtitle || '\u00a0'}
+                </div>
                 {showDate && (
-                  <p className="whitespace-nowrap text-[9.5px] tabular-nums text-slate-500">
+                  <div className="whitespace-nowrap text-[12px] leading-[1.45] text-slate-500">
                     {slot.dateLabel || 'วันที่'} {dateText}
-                  </p>
+                  </div>
                 )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+              </td>
+            );
+          })}
+        </tr>
+      </tbody>
+    </table>
   );
 }
