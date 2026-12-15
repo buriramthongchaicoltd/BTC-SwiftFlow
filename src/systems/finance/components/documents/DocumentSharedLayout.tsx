@@ -189,7 +189,7 @@ export function UnifiedSignatureGrid({
           const signerName =
             slot.signerName && slot.signerName !== '-'
               ? slot.signerName
-              : '........................................';
+              : '................';
 
           return (
             <div
