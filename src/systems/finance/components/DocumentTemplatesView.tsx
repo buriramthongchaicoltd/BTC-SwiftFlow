@@ -759,6 +759,7 @@ export function DocumentTemplatesView({
   const activeDocMeta = useMemo(() => {
     return DOCUMENT_CATALOG.find((d) => d.id === activeDocId) || DOCUMENT_CATALOG[0];
   }, [activeDocId]);
+  const hasOwnA4Page = activeDocId === 'disbursement_voucher' || activeDocId === 'subcontractor_contract';
 
   const handlePrint = () => {
     try {
@@ -1238,7 +1239,11 @@ export function DocumentTemplatesView({
 
           {/* Document Sheet Display (Simulated A4 Paper) */}
           <div className="form-preview-stage p-2 sm:p-5 rounded-xl border overflow-x-auto print:p-0 print:border-none print:shadow-none">
-            <div className="doc-print-sheet form-paper-frame mx-auto bg-white rounded-sm overflow-x-auto print:overflow-visible print:shadow-none print:max-w-none print:rounded-none">
+            <div
+              className={`doc-print-sheet form-paper-frame${
+                hasOwnA4Page ? ' form-paper-frame--own-page' : ''
+              } mx-auto bg-white rounded-sm overflow-x-auto print:overflow-visible print:shadow-none print:max-w-none print:rounded-none`}
+            >
               {/* 1. DBM */}
               {activeDocId === 'disbursement_voucher' && (
                 <DBMTemplate

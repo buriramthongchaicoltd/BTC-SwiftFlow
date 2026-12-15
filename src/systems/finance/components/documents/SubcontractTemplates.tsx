@@ -325,18 +325,14 @@ export function SubcontractorContractTemplate({
   );
 
   const pageClass = embedded
-    ? 'print-a4-page bg-white mx-auto w-[210mm] min-h-[297mm] p-[14mm] shadow-md border border-slate-200 text-slate-900 text-[10.5px] leading-[1.65]'
-    : 'contract-page print-a4-page bg-white p-6 sm:p-[14mm] border border-slate-300 shadow-sm max-w-[210mm] mx-auto min-h-[297mm] text-slate-900 text-[10.5px] leading-[1.65] print:border-none print:shadow-none print:p-0 print:min-h-0 print:m-0';
+    ? 'print-a4-page bg-white mx-auto w-[210mm] min-h-[297mm] p-[12mm_15mm] shadow-md border border-slate-200 text-slate-900 text-[10.5px] leading-[1.65]'
+    : 'contract-page print-a4-page bg-white p-[12mm_15mm] border border-slate-300 shadow-sm max-w-[210mm] mx-auto min-h-[297mm] text-slate-900 text-[10.5px] leading-[1.65] print:border-none print:shadow-none print:p-0 print:min-h-0 print:m-0';
 
   return (
     <div className="space-y-6 text-slate-900 font-sans leading-relaxed">
       {!embedded && (
         <style dangerouslySetInnerHTML={{ __html: `
           @media print {
-            @page {
-              size: A4 portrait;
-              margin: 10mm;
-            }
             .contract-page {
               page-break-after: always !important;
               break-after: page !important;

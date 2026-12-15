@@ -391,8 +391,8 @@ export function DBMTemplate({
       <div
         className={
           embedded
-            ? 'dbm-paper-sheet w-full max-w-[210mm] min-h-[297mm] bg-white p-[8mm] sm:p-[10mm] print:p-[6mm] flex flex-col justify-between'
-            : 'dbm-paper-sheet w-full max-w-[210mm] min-h-[297mm] bg-white p-[10mm] shadow-lg print:shadow-none print:p-[6mm] flex flex-col justify-between'
+            ? 'dbm-paper-sheet w-full max-w-[210mm] min-h-[297mm] bg-white p-[12mm_15mm] print:min-h-0 print:p-0 flex flex-col justify-between'
+            : 'dbm-paper-sheet w-full max-w-[210mm] min-h-[297mm] bg-white p-[12mm_15mm] shadow-lg print:shadow-none print:min-h-0 print:p-0 flex flex-col justify-between'
         }
         style={{ fontSize: '12px', lineHeight: 1.5 }}
       >
