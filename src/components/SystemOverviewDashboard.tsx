@@ -173,6 +173,25 @@ function formatCompactBaht(value: number): string {
   return Math.round(value).toLocaleString('th-TH');
 }
 
+const ZoneHeader: React.FC<{
+  zoneNumber: string;
+  title: string;
+  subtitle: string;
+  badgeCls: string;
+}> = ({ zoneNumber, title, subtitle, badgeCls }) => (
+  <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+    <div className="flex items-center gap-2">
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide border ${badgeCls}`}
+      >
+        {zoneNumber}
+      </span>
+      <h2 className="text-xs sm:text-sm font-bold text-slate-800">{title}</h2>
+    </div>
+    <span className="text-[11px] text-slate-500">{subtitle}</span>
+  </div>
+);
+
 export const SystemOverviewDashboard: React.FC<SystemOverviewDashboardProps> = ({
   onOpenProjectWorkspace,
   onOpenProcurementWorkspace,
@@ -1427,615 +1446,671 @@ export const SystemOverviewDashboard: React.FC<SystemOverviewDashboardProps> = (
           </div>
         </header>
 
-        {/* ZONE A: 5 Primary Instrument Gauges across full width */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-          {/* Gauge 1: Treasury & GL */}
-          <button
-            type="button"
-            onClick={onOpenFinanceWorkspace}
-            className="text-left bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3.5 transition-colors group"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5 text-emerald-700" />
-                <span>เงินสด &amp; บัญชี (GL)</span>
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
-            </div>
-            <div className="mt-2 text-xl font-bold font-mono tabular-nums text-slate-900">
-              {formatCurrency(financeMetrics.totalCash, true)}
-            </div>
-            <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>
-                รับ <strong className="font-mono text-emerald-700">{formatCompactBaht(financeMetrics.totalIncome)}</strong> · จ่าย{' '}
-                <strong className="font-mono text-rose-700">{formatCompactBaht(financeMetrics.totalExpense)}</strong>
-              </span>
-              <span className="font-mono">รอชน {financeMetrics.unreconciledCount}</span>
-            </div>
-          </button>
-
-          {/* Gauge 2: Payables, Handoffs & 30-day Plan */}
-          <button
-            type="button"
-            onClick={() => {
-              requestCrossSystemNavigation({ targetWorkspace: 'finance', tab: 'pending_approvals' });
-              onOpenFinanceWorkspace();
-            }}
-            className="text-left bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3.5 transition-colors group"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                <Landmark className="w-3.5 h-3.5 text-orange-600" />
-                <span>ภาระรอจ่าย &amp; คิว DBM</span>
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
-            </div>
-            <div className="mt-2 text-xl font-bold font-mono tabular-nums text-orange-700">
-              {formatCurrency(totalPendingObligation, true)}
-            </div>
-            <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>
-                DBM <strong className="font-mono text-slate-800">{financeMetrics.pendingReviewCount + financeMetrics.approvedWaitingCount}</strong> · รอสร้าง{' '}
-                <strong className="font-mono text-amber-700">{scopedProcHandoffs.length + scopedFuelHandoffs.length}</strong>
-              </span>
-              <span>
-                แผนค้าง <strong className="font-mono text-slate-800">{todoSummary.pendingCount}</strong>
-              </span>
-            </div>
-          </button>
-
-          {/* Gauge 3: BOQ / Contracts / Retention */}
-          <button
-            type="button"
-            onClick={() => onOpenProjectWorkspace(visibleProjects[0]?.id)}
-            className="text-left bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3.5 transition-colors group"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                <FileSignature className="w-3.5 h-3.5 text-blue-700" />
-                <span>สัญญา · BOQ &amp; ประกันผลงาน</span>
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
-            </div>
-            <div className="mt-2 text-xl font-bold font-mono tabular-nums text-slate-900">
-              {formatCurrency(procMetrics.subcontractTotalValue, true)}
-            </div>
-            <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>
-                เบิก IPC <strong className="font-mono text-sky-800">{procMetrics.subcontractClaimPct}%</strong>
-              </span>
-              <span>
-                ประกันค้าง <strong className="font-mono text-amber-800">{formatCompactBaht(procMetrics.retentionRemainingTotal)}</strong>
-              </span>
-            </div>
-          </button>
-
-          {/* Gauge 4: Workflow Bottleneck Count */}
-          <button
-            type="button"
-            onClick={() => onOpenProcurementWorkspace(visibleProjects[0]?.id)}
-            className="text-left bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3.5 transition-colors group"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                <ClipboardList className="w-3.5 h-3.5 text-violet-700" />
-                <span>เอกสารค้างตรวจทุกจุด</span>
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
-            </div>
-            <div className="mt-2 text-xl font-bold font-mono tabular-nums text-slate-900">
-              {procMetrics.totalQueueCount.toLocaleString('th-TH')}{' '}
-              <span className="text-xs font-sans font-medium text-slate-500">รายการ</span>
-            </div>
-            <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>
-                PO/PR <strong className="font-mono text-slate-800">{procMetrics.pendingPos.length + procMetrics.pendingPrs.length}</strong> · DED{' '}
-                <strong className="font-mono text-violet-700">{procMetrics.draftDeds.length}</strong>
-              </span>
-              <span>
-                วางบิล/IPC <strong className="font-mono text-slate-800">{procMetrics.pendingBills.length + procMetrics.draftIpcs.length}</strong>
-              </span>
-            </div>
-          </button>
-
-          {/* Gauge 5: Fuel, Fleet & PM */}
-          <button
-            type="button"
-            onClick={onOpenFuelWorkspace}
-            className="text-left bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3.5 transition-colors group sm:col-span-2 lg:col-span-1"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
-                <Fuel className="w-3.5 h-3.5 text-amber-700" />
-                <span>น้ำมัน · รถ &amp; ซ่อมบำรุง</span>
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
-            </div>
-            <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-xl font-bold font-mono tabular-nums text-slate-900">
-                {formatNumber(fuelMetrics.totalStock)}
-              </span>
-              <span className="text-[11px] text-slate-500">
-                ลิตร ({fuelMetrics.stockPct}% · {fuelMetrics.tankCount} ถัง)
-              </span>
-            </div>
-            <div className="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-              <span>
-                ซ่อม <strong className="font-mono text-amber-700">{fuelMetrics.openRepairs.length}</strong> · ย้าย{' '}
-                <strong className="font-mono text-slate-800">{fuelMetrics.pendingRelocations.length}</strong>
-              </span>
-              <span>
-                PM เกิน{' '}
-                <strong className={`font-mono ${fuelMetrics.overduePms.length > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
-                  {fuelMetrics.overduePms.length}
-                </strong>
-              </span>
-            </div>
-          </button>
-        </div>
-
-        {/* ZONE B: 3-COLUMN COCKPIT PANELS (Finance & Tax | Projects & Costs | Fuel & Fleet Gauges) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-          {/* PANEL 1 (4 cols): Finance, Bank Accounts, Forecast & Tax */}
-          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-1.5">
-                <Landmark className="w-4 h-4 text-emerald-700" />
-                <h2 className="text-xs font-bold text-slate-900">
-                  มาตรวัดการเงิน · บัญชีธนาคาร · ภาษี
-                </h2>
+        {/* ZONE 1: 5 Primary Instrument Gauges across full width */}
+        <section className="space-y-2">
+          <ZoneHeader
+            zoneNumber="โซน 1"
+            title="มาตรวัดหลักทั้งระบบ (Key Executive Gauges)"
+            subtitle="คลิกที่การ์ดเพื่อเปิดไปยังระบบที่เกี่ยวข้อง"
+            badgeCls="bg-slate-900 text-white border-slate-900"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 items-stretch">
+            {/* Gauge 1: Treasury & GL */}
+            <button
+              type="button"
+              onClick={onOpenFinanceWorkspace}
+              className="text-left bg-white border border-slate-200 border-t-2 border-t-emerald-600 hover:border-slate-400 rounded-xl p-3.5 transition-colors group flex flex-col justify-between h-full"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+                    <Wallet className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>เงินสด &amp; บัญชี (GL)</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
+                </div>
+                <div className="mt-2 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  {formatCurrency(financeMetrics.totalCash, true)}
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={onOpenFinanceWorkspace}
-                className="text-[11px] font-semibold text-blue-700 hover:underline"
-              >
-                เปิดการเงิน →
-              </button>
-            </div>
+              <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>
+                  รับ <strong className="font-mono text-emerald-700">{formatCompactBaht(financeMetrics.totalIncome)}</strong> · จ่าย{' '}
+                  <strong className="font-mono text-rose-700">{formatCompactBaht(financeMetrics.totalExpense)}</strong>
+                </span>
+                <span className="font-mono">รอชน {financeMetrics.unreconciledCount}</span>
+              </div>
+            </button>
 
-            {/* Cashflow Mini Chart */}
-            {monthlyCashflowData.length === 0 ? (
-              <div className="h-36 flex flex-col items-center justify-center text-center bg-slate-50 border border-dashed border-slate-200 rounded-lg p-3 text-[11px] text-slate-500 gap-1.5">
-                <span>ยังไม่มีข้อมูลสมุดบัญชีรับ–จ่าย (GL)</span>
+            {/* Gauge 2: Payables, Handoffs & 30-day Plan */}
+            <button
+              type="button"
+              onClick={() => {
+                requestCrossSystemNavigation({ targetWorkspace: 'finance', tab: 'pending_approvals' });
+                onOpenFinanceWorkspace();
+              }}
+              className="text-left bg-white border border-slate-200 border-t-2 border-t-orange-600 hover:border-slate-400 rounded-xl p-3.5 transition-colors group flex flex-col justify-between h-full"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+                    <Landmark className="w-3.5 h-3.5 text-orange-600" />
+                    <span>ภาระรอจ่าย &amp; คิว DBM</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
+                </div>
+                <div className="mt-2 text-xl font-bold font-mono tabular-nums text-orange-700">
+                  {formatCurrency(totalPendingObligation, true)}
+                </div>
+              </div>
+              <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>
+                  DBM <strong className="font-mono text-slate-800">{financeMetrics.pendingReviewCount + financeMetrics.approvedWaitingCount}</strong> · รอสร้าง{' '}
+                  <strong className="font-mono text-amber-700">{scopedProcHandoffs.length + scopedFuelHandoffs.length}</strong>
+                </span>
+                <span>
+                  แผนค้าง <strong className="font-mono text-slate-800">{todoSummary.pendingCount}</strong>
+                </span>
+              </div>
+            </button>
+
+            {/* Gauge 3: BOQ / Contracts / Retention */}
+            <button
+              type="button"
+              onClick={() => onOpenProjectWorkspace(visibleProjects[0]?.id)}
+              className="text-left bg-white border border-slate-200 border-t-2 border-t-blue-600 hover:border-slate-400 rounded-xl p-3.5 transition-colors group flex flex-col justify-between h-full"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+                    <FileSignature className="w-3.5 h-3.5 text-blue-700" />
+                    <span>สัญญา · BOQ &amp; ประกันผลงาน</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
+                </div>
+                <div className="mt-2 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  {formatCurrency(procMetrics.subcontractTotalValue, true)}
+                </div>
+              </div>
+              <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>
+                  เบิก IPC <strong className="font-mono text-sky-800">{procMetrics.subcontractClaimPct}%</strong>
+                </span>
+                <span>
+                  ประกันค้าง <strong className="font-mono text-amber-800">{formatCompactBaht(procMetrics.retentionRemainingTotal)}</strong>
+                </span>
+              </div>
+            </button>
+
+            {/* Gauge 4: Workflow Bottleneck Count */}
+            <button
+              type="button"
+              onClick={() => onOpenProcurementWorkspace(visibleProjects[0]?.id)}
+              className="text-left bg-white border border-slate-200 border-t-2 border-t-violet-600 hover:border-slate-400 rounded-xl p-3.5 transition-colors group flex flex-col justify-between h-full"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+                    <ClipboardList className="w-3.5 h-3.5 text-violet-700" />
+                    <span>เอกสารค้างตรวจทุกจุด</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
+                </div>
+                <div className="mt-2 text-xl font-bold font-mono tabular-nums text-slate-900">
+                  {procMetrics.totalQueueCount.toLocaleString('th-TH')}{' '}
+                  <span className="text-xs font-sans font-medium text-slate-500">รายการ</span>
+                </div>
+              </div>
+              <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>
+                  PO/PR <strong className="font-mono text-slate-800">{procMetrics.pendingPos.length + procMetrics.pendingPrs.length}</strong> · DED{' '}
+                  <strong className="font-mono text-violet-700">{procMetrics.draftDeds.length}</strong>
+                </span>
+                <span>
+                  วางบิล/IPC <strong className="font-mono text-slate-800">{procMetrics.pendingBills.length + procMetrics.draftIpcs.length}</strong>
+                </span>
+              </div>
+            </button>
+
+            {/* Gauge 5: Fuel, Fleet & PM */}
+            <button
+              type="button"
+              onClick={onOpenFuelWorkspace}
+              className="text-left bg-white border border-slate-200 border-t-2 border-t-amber-600 hover:border-slate-400 rounded-xl p-3.5 transition-colors group sm:col-span-2 lg:col-span-1 flex flex-col justify-between h-full"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+                    <Fuel className="w-3.5 h-3.5 text-amber-700" />
+                    <span>น้ำมัน · รถ &amp; ซ่อมบำรุง</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
+                </div>
+                <div className="mt-2 flex items-baseline gap-1.5">
+                  <span className="text-xl font-bold font-mono tabular-nums text-slate-900">
+                    {formatNumber(fuelMetrics.totalStock)}
+                  </span>
+                  <span className="text-[11px] text-slate-500">
+                    ลิตร ({fuelMetrics.stockPct}% · {fuelMetrics.tankCount} ถัง)
+                  </span>
+                </div>
+              </div>
+              <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>
+                  ซ่อม <strong className="font-mono text-amber-700">{fuelMetrics.openRepairs.length}</strong> · ย้าย{' '}
+                  <strong className="font-mono text-slate-800">{fuelMetrics.pendingRelocations.length}</strong>
+                </span>
+                <span>
+                  PM เกิน{' '}
+                  <strong className={`font-mono ${fuelMetrics.overduePms.length > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                    {fuelMetrics.overduePms.length}
+                  </strong>
+                </span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        {/* ZONE 2: 3-COLUMN COCKPIT PANELS (Equal Height + Aligned Internal Bands) */}
+        <section className="space-y-2">
+          <ZoneHeader
+            zoneNumber="โซน 2"
+            title="ภาพรวมแยกตามสายงาน (การเงิน · โครงการ · น้ำมันและเครื่องจักร)"
+            subtitle="เทียบสถานะรายสายงานในมุมมองเดียว"
+            badgeCls="bg-sky-50 text-sky-800 border-sky-200"
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            {/* PANEL 1 (4 cols): Finance, Bank Accounts, Forecast & Tax */}
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col h-full">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <Landmark className="w-4 h-4 text-emerald-700" />
+                  <h3 className="text-xs font-bold text-slate-900">
+                    มาตรวัดการเงิน · บัญชีธนาคาร · ภาษี
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={onOpenFinanceWorkspace}
-                  className="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100"
+                  className="text-[11px] font-semibold text-blue-700 hover:underline shrink-0"
                 >
-                  ไปที่สมุดบัญชี / นำเข้าสเตทเมนต์
+                  เปิดการเงิน →
                 </button>
               </div>
-            ) : (
-              <div className="h-36 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={monthlyCashflowData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#475569' }} />
-                    <YAxis
-                      tick={{ fontSize: 10, fill: '#475569' }}
-                      tickFormatter={(v: number) => formatCompactBaht(v)}
-                      width={48}
-                    />
-                    <Tooltip
-                      formatter={(val: number) => formatCurrency(val, true)}
-                      contentStyle={{ fontSize: '11px', borderRadius: '8px', borderColor: '#E2E8F0' }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: '10px' }} />
-                    <Bar dataKey="รายรับ" fill="#0F766E" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="รายจ่าย" fill="#EA580C" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
 
-            {/* Bank Accounts Mini Table */}
-            <div className="space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between text-slate-600 font-semibold">
-                <span>บัญชีธนาคารคงเหลือ ({financeMetrics.accounts.length})</span>
-                <span className="font-mono text-slate-500">
-                  แผนล่วงหน้า: -{formatCompactBaht(todoSummary.pendingExpenseAmt)} / +{formatCompactBaht(todoSummary.pendingIncomeAmt)}
-                </span>
+              {/* Band 2: Top Visual (h-40) */}
+              <div className="mt-3 h-40 shrink-0">
+                {monthlyCashflowData.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center bg-slate-50 border border-dashed border-slate-200 rounded-lg p-3 text-[11px] text-slate-500 gap-2">
+                    <span>ยังไม่มีข้อมูลสมุดบัญชีรับ–จ่าย (GL)</span>
+                    <button
+                      type="button"
+                      onClick={onOpenFinanceWorkspace}
+                      className="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100"
+                    >
+                      ไปที่สมุดบัญชี / นำเข้าสเตทเมนต์
+                    </button>
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={monthlyCashflowData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#475569' }} />
+                      <YAxis
+                        tick={{ fontSize: 10, fill: '#475569' }}
+                        tickFormatter={(v: number) => formatCompactBaht(v)}
+                        width={48}
+                      />
+                      <Tooltip
+                        formatter={(val: number) => formatCurrency(val, true)}
+                        contentStyle={{ fontSize: '11px', borderRadius: '8px', borderColor: '#E2E8F0' }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: '10px' }} />
+                      <Bar dataKey="รายรับ" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="รายจ่าย" fill="#EA580C" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
               </div>
-              {financeMetrics.accounts.length === 0 ? (
-                <div className="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-center">
-                  ยังไม่มีรายการบัญชีธนาคารใน GL
-                </div>
-              ) : (
-                <div className="space-y-1 max-h-28 overflow-y-auto pr-0.5">
-                  {financeMetrics.accounts.slice(0, 4).map((acc) => {
-                    const pendingRec = financeMetrics.pendingReconcileByAcc.get(acc.accountName.trim()) || 0;
-                    return (
-                      <div
-                        key={`${acc.company}-${acc.accountName}`}
-                        className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200"
-                      >
-                        <span className="truncate font-medium text-slate-800">{acc.accountName}</span>
-                        <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
-                          {pendingRec > 0 && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-900">
-                              รอชน {pendingRec}
-                            </span>
-                          )}
-                          <strong className={acc.calculatedBalance < 0 ? 'text-rose-700' : 'text-slate-900'}>
-                            {formatCurrency(acc.calculatedBalance)}
-                          </strong>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
 
-            {/* Tax & Top Expense Snapshot */}
-            <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px]">
-              <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-slate-500 flex items-center justify-center gap-1">
-                  <Receipt className="w-3 h-3" />
-                  <span>WHT ภ.ง.ด.</span>
-                </div>
-                <div className="font-mono font-bold text-slate-900 mt-0.5">
-                  {formatCompactBaht(taxMetrics.totalDbmWht)}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-slate-500">ภาษีซื้อ DBM</div>
-                <div className="font-mono font-bold text-slate-900 mt-0.5">
-                  {formatCompactBaht(taxMetrics.totalInputVat)}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-slate-500">นำส่งภาษี GL</div>
-                <div className="font-mono font-bold text-slate-900 mt-0.5">
-                  {formatCompactBaht(taxMetrics.glWhtPaid + taxMetrics.glVatPaid + taxMetrics.glSsoPaid)}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* PANEL 2 (4 cols): Projects, BOQ, Subcontracts & Retention */}
-          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-1.5">
-                <FolderKanban className="w-4 h-4 text-blue-700" />
-                <h2 className="text-xs font-bold text-slate-900">
-                  มาตรวัดโครงการ · BOQ · สัญญา &amp; IPC
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenProjectWorkspace(visibleProjects[0]?.id)}
-                className="text-[11px] font-semibold text-blue-700 hover:underline"
-              >
-                เปิดโครงการ →
-              </button>
-            </div>
-
-            {projectComparisonChartData.length === 0 ? (
-              <div className="h-36 flex items-center justify-center bg-slate-50 border border-dashed border-slate-200 rounded-lg text-[11px] text-slate-500">
-                ยังไม่มีโครงการที่กำลังดำเนินงาน
-              </div>
-            ) : (
-              <div className="h-36 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={projectComparisonChartData}
-                    margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#475569' }} />
-                    <YAxis
-                      tick={{ fontSize: 10, fill: '#475569' }}
-                      tickFormatter={(v: number) => formatCompactBaht(v)}
-                      width={48}
-                    />
-                    <Tooltip
-                      formatter={(val: number) => formatCurrency(val, true)}
-                      contentStyle={{ fontSize: '11px', borderRadius: '8px', borderColor: '#E2E8F0' }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: '10px' }} />
-                    <Bar dataKey="รับของDO" fill="#334155" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="เบิกงวดIPC" fill="#0284C7" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="น้ำมันและซ่อม" fill="#D97706" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-
-            {/* Key Project & Contract Gauges */}
-            <div className="space-y-2 text-[11px]">
-              <div className="space-y-1">
-                <div className="flex justify-between">
-                  <span className="font-medium text-slate-700">
-                    ความคืบหน้าเบิกงวดผู้รับเหมา ({procMetrics.activeSubcontracts.length} สัญญา)
-                  </span>
-                  <span className="font-mono font-semibold text-sky-800">
-                    {formatCompactBaht(procMetrics.ipcClaimedWorkTotal)} / {formatCompactBaht(procMetrics.subcontractTotalValue)} ({procMetrics.subcontractClaimPct}%)
+              {/* Band 3: Middle Detail (flex-1) */}
+              <div className="mt-3 flex-1 flex flex-col justify-start space-y-1.5 text-[11px]">
+                <div className="flex items-center justify-between text-slate-600 font-semibold">
+                  <span>บัญชีธนาคารคงเหลือ ({financeMetrics.accounts.length})</span>
+                  <span className="font-mono text-slate-500">
+                    แผน: -{formatCompactBaht(todoSummary.pendingExpenseAmt)} / +{formatCompactBaht(todoSummary.pendingIncomeAmt)}
                   </span>
                 </div>
-                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-sky-600 rounded-full"
-                    style={{ width: `${Math.max(2, procMetrics.subcontractClaimPct)}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] text-slate-500">งบ BOQ รวม / รับของ DO</div>
-                  <div className="font-mono font-semibold text-slate-900 mt-0.5">
-                    {formatCompactBaht(procMetrics.boqContractTotal)} / {formatCompactBaht(procMetrics.totalReceivedExclVat)}
+                {financeMetrics.accounts.length === 0 ? (
+                  <div className="flex-1 flex items-center justify-center px-2.5 py-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-center">
+                    ยังไม่มีรายการบัญชีธนาคารใน GL
                   </div>
-                </div>
-                <div className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] text-slate-500">ประกันผลงานคงค้างคืน</div>
-                  <div className="font-mono font-semibold text-amber-800 mt-0.5">
-                    {formatCurrency(procMetrics.retentionRemainingTotal)}
-                  </div>
-                </div>
-                <div className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] text-slate-500">คลังไซต์ &amp; DED รอตัด</div>
-                  <div className="font-mono font-semibold text-violet-700 mt-0.5">
-                    {formatCompactBaht(procMetrics.yardRemainingValue)} · -{formatCompactBaht(procMetrics.unsettledDedTotal)}
-                  </div>
-                </div>
-                <div className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] text-slate-500">รายจ่ายหน้างาน &amp; QC รอเบิก</div>
-                  <div className="font-mono font-semibold text-slate-900 mt-0.5">
-                    {formatCompactBaht(procMetrics.manualExpensesTotal)} · {procMetrics.qcApprovedUnclaimed.length} QC
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* PANEL 3 (4 cols): Fuel Tank Gauges, Fleet Status, PM & Spare Parts */}
-          <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-1.5">
-                <Fuel className="w-4 h-4 text-amber-700" />
-                <h2 className="text-xs font-bold text-slate-900">
-                  มาตรวัดถังน้ำมัน · รถ · แผน PM &amp; อะไหล่
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={onOpenFuelWorkspace}
-                className="text-[11px] font-semibold text-blue-700 hover:underline"
-              >
-                เปิดน้ำมัน &amp; รถ →
-              </button>
-            </div>
-
-            {/* Fuel Tank Level Bars */}
-            <div className="space-y-2 text-[11px]">
-              <div className="flex items-center justify-between text-slate-600 font-semibold">
-                <span>เกจระดับน้ำมันรายถัง ({fuelMetrics.tanks.length} ถัง)</span>
-                <span className="font-mono text-slate-500">
-                  มูลค่า ~{formatCompactBaht(fuelMetrics.fuelStockValue)}
-                </span>
-              </div>
-              {fuelMetrics.tanks.length === 0 ? (
-                <div className="py-4 text-center bg-slate-50 rounded-lg border border-slate-200 text-slate-500">
-                  ยังไม่มีข้อมูลถังน้ำมัน
-                </div>
-              ) : (
-                <div className="space-y-2 max-h-32 overflow-y-auto pr-0.5">
-                  {fuelMetrics.tanks.map((tank) => {
-                    const cur = Number(tank.ปริมาณคงเหลือปัจจุบัน || 0);
-                    const cap = Math.max(1, Number(tank.ความจุสูงสุด || 1));
-                    const pct = Math.max(0, Math.min(100, Math.round((cur / cap) * 100)));
-                    const isCritical = cur <= Number(tank.เกณฑ์แจ้งเตือนต่ำวิกฤต || 0);
-                    return (
-                      <div key={tank.IDถัง} className="space-y-1">
-                        <div className="flex justify-between">
-                          <span className="font-medium text-slate-800 truncate">
-                            {tank['ชื่อคลัง/ถังเก็บ']}
-                          </span>
-                          <span
-                            className={`font-mono font-semibold shrink-0 ${
-                              isCritical ? 'text-rose-700' : 'text-slate-700'
-                            }`}
-                          >
-                            {formatNumber(cur)}/{formatNumber(cap)} {tank.หน่วยนับ} ({pct}%)
-                          </span>
-                        </div>
-                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              isCritical ? 'bg-rose-600' : pct < 40 ? 'bg-amber-500' : 'bg-emerald-600'
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Fleet 4-State Mini Cluster */}
-            <div className="grid grid-cols-4 gap-1.5 text-center text-[10px]">
-              <div className="p-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
-                <div className="text-emerald-800">พร้อมใช้</div>
-                <div className="font-mono text-sm font-bold text-emerald-900">
-                  {fuelMetrics.readyVehicles}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-sky-50 border border-sky-200">
-                <div className="text-sky-800">ปฏิบัติงาน</div>
-                <div className="font-mono text-sm font-bold text-sky-900">
-                  {fuelMetrics.operatingVehicles}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-amber-50 border border-amber-200">
-                <div className="text-amber-900">จอดซ่อม</div>
-                <div className="font-mono text-sm font-bold text-amber-950">
-                  {fuelMetrics.repairVehiclesCount}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-slate-100 border border-slate-200">
-                <div className="text-slate-700">ย้ายไซต์</div>
-                <div className="font-mono text-sm font-bold text-slate-900">
-                  {fuelMetrics.movingVehicles}
-                </div>
-              </div>
-            </div>
-
-            {/* PM, Repairs & Spare Parts Footer */}
-            <div className="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px]">
-              <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-slate-500 flex items-center justify-center gap-1">
-                  <Wrench className="w-3 h-3" />
-                  <span>ซ่อมค้าง/ต้นทุน</span>
-                </div>
-                <div className="font-mono font-bold text-slate-900 mt-0.5">
-                  {fuelMetrics.openRepairs.length} · {formatCompactBaht(fuelMetrics.totalRepairCost)}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-slate-500 flex items-center justify-center gap-1">
-                  <Truck className="w-3 h-3" />
-                  <span>PM เกิน/ใกล้ถึง</span>
-                </div>
-                <div className="font-mono font-bold text-slate-900 mt-0.5">
-                  <span className={fuelMetrics.overduePms.length > 0 ? 'text-rose-700' : ''}>
-                    {fuelMetrics.overduePms.length}
-                  </span>{' '}
-                  / {fuelMetrics.dueSoonPms.length}
-                </div>
-              </div>
-              <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="text-slate-500">อะไหล่ / ต่ำ Min</div>
-                <div className="font-mono font-bold text-slate-900 mt-0.5">
-                  {formatCompactBaht(fuelMetrics.sparePartsValue)} ({fuelMetrics.lowParts.length})
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ZONE C: ACTION QUEUE (7 cols) + WARNING LIGHTS & UPCOMING PLANS (5 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-          {/* Action Queue */}
-          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-orange-600" />
-                <h2 className="text-xs sm:text-sm font-bold text-slate-900">
-                  คิวงานรอดำเนินการข้ามทุกระบบ ({actionRows.length} กลุ่มงาน)
-                </h2>
-              </div>
-              <span className="text-[11px] text-slate-500">คลิกเพื่อเข้าจัดการทันที</span>
-            </div>
-
-            {actionRows.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">
-                ไม่มีคิวงานค้างรออนุมัติหรือค้างส่งต่อข้ามระบบในขณะนี้
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-200">
-                {actionRows.map((row) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    onClick={row.onClick}
-                    className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded border text-[10px] font-semibold ${row.systemCls}`}
+                ) : (
+                  <div className="space-y-1 max-h-24 overflow-y-auto pr-0.5">
+                    {financeMetrics.accounts.slice(0, 4).map((acc) => {
+                      const pendingRec = financeMetrics.pendingReconcileByAcc.get(acc.accountName.trim()) || 0;
+                      return (
+                        <div
+                          key={`${acc.company}-${acc.accountName}`}
+                          className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200"
                         >
-                          {row.systemLabel}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-900">{row.title}</span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 truncate">{row.subtitle}</p>
-                    </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      {row.amount !== undefined && row.amount > 0 && (
-                        <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
-                          {formatCurrency(row.amount, true)}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 rounded-md">
-                        <span>เปิดดู</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                          <span className="truncate font-medium text-slate-800">{acc.accountName}</span>
+                          <div className="flex items-center gap-2 shrink-0 font-mono tabular-nums">
+                            {pendingRec > 0 && (
+                              <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-100 text-amber-900">
+                                รอชน {pendingRec}
+                              </span>
+                            )}
+                            <strong className={acc.calculatedBalance < 0 ? 'text-rose-700' : 'text-slate-900'}>
+                              {formatCurrency(acc.calculatedBalance)}
+                            </strong>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* Warning Lights + Upcoming Forecast */}
-          <div className="lg:col-span-5 space-y-3.5">
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-rose-600" />
-                  <h2 className="text-xs sm:text-sm font-bold text-slate-900">
-                    ไฟเตือนความเสี่ยง &amp; ความสมบูรณ์ข้อมูล ({riskRows.length})
-                  </h2>
+              {/* Band 4: Pinned Bottom Strip */}
+              <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] shrink-0">
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500 flex items-center justify-center gap-1">
+                    <Receipt className="w-3 h-3" />
+                    <span>WHT ภ.ง.ด.</span>
+                  </div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5">
+                    {formatCompactBaht(taxMetrics.totalDbmWht)}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500">ภาษีซื้อ DBM</div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5">
+                    {formatCompactBaht(taxMetrics.totalInputVat)}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500">นำส่งภาษี GL</div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5">
+                    {formatCompactBaht(taxMetrics.glWhtPaid + taxMetrics.glVatPaid + taxMetrics.glSsoPaid)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* PANEL 2 (4 cols): Projects, BOQ, Subcontracts & Retention */}
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col h-full">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <FolderKanban className="w-4 h-4 text-blue-700" />
+                  <h3 className="text-xs font-bold text-slate-900">
+                    มาตรวัดโครงการ · BOQ · สัญญา &amp; IPC
+                  </h3>
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
-                    requestCrossSystemNavigation({
-                      targetWorkspace: 'master_data',
-                      masterTab: 'partners',
-                    })
-                  }
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900"
+                  onClick={() => onOpenProjectWorkspace(visibleProjects[0]?.id)}
+                  className="text-[11px] font-semibold text-blue-700 hover:underline shrink-0"
                 >
-                  <Database className="w-3 h-3" />
-                  <span>ข้อมูลหลัก</span>
+                  เปิดโครงการ →
                 </button>
               </div>
 
-              {riskRows.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500">
-                  ยังไม่พบรายการผิดปกติหรือเอกสารเลยกำหนดในขณะนี้
+              {/* Band 2: Top Visual (h-40) */}
+              <div className="mt-3 h-40 shrink-0">
+                {projectComparisonChartData.length === 0 ? (
+                  <div className="h-full flex items-center justify-center bg-slate-50 border border-dashed border-slate-200 rounded-lg text-[11px] text-slate-500">
+                    ยังไม่มีโครงการที่กำลังดำเนินงาน
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={projectComparisonChartData}
+                      margin={{ top: 4, right: 4, left: 0, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#475569' }} />
+                      <YAxis
+                        tick={{ fontSize: 10, fill: '#475569' }}
+                        tickFormatter={(v: number) => formatCompactBaht(v)}
+                        width={48}
+                      />
+                      <Tooltip
+                        formatter={(val: number) => formatCurrency(val, true)}
+                        contentStyle={{ fontSize: '11px', borderRadius: '8px', borderColor: '#E2E8F0' }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: '10px' }} />
+                      <Bar dataKey="รับของDO" fill="#334155" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="เบิกงวดIPC" fill="#0284C7" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="น้ำมันและซ่อม" fill="#D97706" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              {/* Band 3: Middle Detail (flex-1) */}
+              <div className="mt-3 flex-1 flex flex-col justify-between gap-2 text-[11px]">
+                <div className="space-y-1.5">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-700 truncate">
+                      ความคืบหน้าเบิกงวดผู้รับเหมา ({procMetrics.activeSubcontracts.length} สัญญา)
+                    </span>
+                    <span className="font-mono font-semibold text-sky-800 shrink-0">
+                      {formatCompactBaht(procMetrics.ipcClaimedWorkTotal)} / {formatCompactBaht(procMetrics.subcontractTotalValue)} ({procMetrics.subcontractClaimPct}%)
+                    </span>
+                  </div>
+                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-sky-600 rounded-full"
+                      style={{ width: `${Math.max(2, procMetrics.subcontractClaimPct)}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] text-slate-500">คลังไซต์คงเหลือ</span>
+                    <strong className="font-mono text-slate-900">
+                      {formatCompactBaht(procMetrics.yardRemainingValue)}
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                    <span className="text-[10px] text-slate-500">รายจ่ายหน้างาน</span>
+                    <strong className="font-mono text-slate-900">
+                      {formatCompactBaht(procMetrics.manualExpensesTotal)}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Band 4: Pinned Bottom Strip */}
+              <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] shrink-0">
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500">BOQ / รับ DO</div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5 truncate">
+                    {formatCompactBaht(procMetrics.boqContractTotal)} / {formatCompactBaht(procMetrics.totalReceivedExclVat)}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500">ประกันค้างคืน</div>
+                  <div className="font-mono font-bold text-amber-800 mt-0.5">
+                    {formatCompactBaht(procMetrics.retentionRemainingTotal)}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500">DED / QC รอเบิก</div>
+                  <div className="font-mono font-bold text-violet-700 mt-0.5 truncate">
+                    -{formatCompactBaht(procMetrics.unsettledDedTotal)} · {procMetrics.qcApprovedUnclaimed.length} QC
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* PANEL 3 (4 cols): Fuel Tank Gauges, Fleet Status, PM & Spare Parts */}
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col h-full">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <Fuel className="w-4 h-4 text-amber-700" />
+                  <h3 className="text-xs font-bold text-slate-900">
+                    มาตรวัดถังน้ำมัน · รถ · แผน PM &amp; อะไหล่
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenFuelWorkspace}
+                  className="text-[11px] font-semibold text-blue-700 hover:underline shrink-0"
+                >
+                  เปิดน้ำมัน &amp; รถ →
+                </button>
+              </div>
+
+              {/* Band 2: Top Visual (h-40 aligned with charts on left/mid panels) */}
+              <div className="mt-3 h-40 shrink-0 rounded-lg bg-slate-50/70 border border-slate-200 p-2.5 flex flex-col text-[11px]">
+                <div className="flex items-center justify-between text-slate-600 font-semibold pb-1.5 border-b border-slate-200/70 shrink-0">
+                  <span>เกจระดับน้ำมันรายถัง ({fuelMetrics.tanks.length} ถัง)</span>
+                  <span className="font-mono text-slate-500">
+                    มูลค่า ~{formatCompactBaht(fuelMetrics.fuelStockValue)}
+                  </span>
+                </div>
+                {fuelMetrics.tanks.length === 0 ? (
+                  <div className="flex-1 flex items-center justify-center text-slate-500">
+                    ยังไม่มีข้อมูลถังน้ำมัน
+                  </div>
+                ) : (
+                  <div className="mt-2 flex-1 space-y-2 overflow-y-auto pr-1">
+                    {fuelMetrics.tanks.map((tank) => {
+                      const cur = Number(tank.ปริมาณคงเหลือปัจจุบัน || 0);
+                      const cap = Math.max(1, Number(tank.ความจุสูงสุด || 1));
+                      const pct = Math.max(0, Math.min(100, Math.round((cur / cap) * 100)));
+                      const isCritical = cur <= Number(tank.เกณฑ์แจ้งเตือนต่ำวิกฤต || 0);
+                      return (
+                        <div key={tank.IDถัง} className="space-y-1">
+                          <div className="flex justify-between gap-2">
+                            <span className="font-medium text-slate-800 truncate">
+                              {tank['ชื่อคลัง/ถังเก็บ']}
+                            </span>
+                            <span
+                              className={`font-mono font-semibold shrink-0 ${
+                                isCritical ? 'text-rose-700' : 'text-slate-700'
+                              }`}
+                            >
+                              {formatNumber(cur)}/{formatNumber(cap)} {tank.หน่วยนับ} ({pct}%)
+                            </span>
+                          </div>
+                          <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${
+                                isCritical ? 'bg-rose-600' : pct < 40 ? 'bg-amber-500' : 'bg-emerald-600'
+                              }`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Band 3: Middle Detail (flex-1) */}
+              <div className="mt-3 flex-1 flex flex-col justify-start space-y-1.5 text-[11px]">
+                <div className="flex items-center justify-between text-slate-600 font-semibold">
+                  <span>สถานะรถและเครื่องจักร ({fuelMetrics.vehicleCount} คัน)</span>
+                  <span className="font-mono text-slate-500">เบิกจ่าย &amp; ซ่อมบำรุง</span>
+                </div>
+                <div className="grid grid-cols-4 gap-1.5 text-center text-[10px]">
+                  <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+                    <div className="text-emerald-800">พร้อมใช้</div>
+                    <div className="font-mono text-sm font-bold text-emerald-900">
+                      {fuelMetrics.readyVehicles}
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-sky-50 border border-sky-200">
+                    <div className="text-sky-800">ปฏิบัติงาน</div>
+                    <div className="font-mono text-sm font-bold text-sky-900">
+                      {fuelMetrics.operatingVehicles}
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-amber-50 border border-amber-200">
+                    <div className="text-amber-900">จอดซ่อม</div>
+                    <div className="font-mono text-sm font-bold text-amber-950">
+                      {fuelMetrics.repairVehiclesCount}
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-slate-100 border border-slate-200">
+                    <div className="text-slate-700">ย้ายไซต์</div>
+                    <div className="font-mono text-sm font-bold text-slate-900">
+                      {fuelMetrics.movingVehicles}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Band 4: Pinned Bottom Strip */}
+              <div className="mt-3 pt-2.5 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] shrink-0">
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500 flex items-center justify-center gap-1">
+                    <Wrench className="w-3 h-3" />
+                    <span>ซ่อมค้าง/ต้นทุน</span>
+                  </div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5">
+                    {fuelMetrics.openRepairs.length} · {formatCompactBaht(fuelMetrics.totalRepairCost)}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500 flex items-center justify-center gap-1">
+                    <Truck className="w-3 h-3" />
+                    <span>PM เกิน/ใกล้ถึง</span>
+                  </div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5">
+                    <span className={fuelMetrics.overduePms.length > 0 ? 'text-rose-700' : ''}>
+                      {fuelMetrics.overduePms.length}
+                    </span>{' '}
+                    / {fuelMetrics.dueSoonPms.length}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                  <div className="text-slate-500">อะไหล่ / ต่ำ Min</div>
+                  <div className="font-mono font-bold text-slate-900 mt-0.5">
+                    {formatCompactBaht(fuelMetrics.sparePartsValue)} ({fuelMetrics.lowParts.length})
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ZONE 3: COMMAND CENTER — ACTION QUEUE & RISK RADAR (Stretched Equal Height) */}
+        <section className="space-y-2">
+          <ZoneHeader
+            zoneNumber="โซน 3"
+            title="ศูนย์สั่งการ: คิวงานค้าง · ไฟเตือนความเสี่ยง &amp; แผนการเงิน"
+            subtitle="งานที่ต้องรีบอนุมัติหรือตรวจแก้ในวันนี้"
+            badgeCls="bg-orange-50 text-orange-800 border-orange-200"
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+            {/* Action Queue */}
+            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-full">
+              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-orange-600" />
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                    คิวงานรอดำเนินการข้ามทุกระบบ ({actionRows.length} กลุ่มงาน)
+                  </h3>
+                </div>
+                <span className="text-[11px] text-slate-500">คลิกเพื่อเข้าจัดการทันที</span>
+              </div>
+
+              {actionRows.length === 0 ? (
+                <div className="flex-1 flex items-center justify-center p-8 text-center text-xs text-slate-500">
+                  ไม่มีคิวงานค้างรออนุมัติหรือค้างส่งต่อข้ามระบบในขณะนี้
                 </div>
               ) : (
-                <div className="divide-y divide-slate-200">
-                  {riskRows.map((risk) => (
+                <div className="flex-1 divide-y divide-slate-200">
+                  {actionRows.map((row) => (
                     <button
-                      key={risk.id}
+                      key={row.id}
                       type="button"
-                      onClick={risk.onClick}
-                      className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex items-start justify-between gap-3"
+                      onClick={row.onClick}
+                      className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex flex-wrap items-center justify-between gap-3"
                     >
-                      <div className="space-y-0.5 min-w-0">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-semibold ${risk.tagCls}`}
-                        >
-                          <AlertTriangle className="w-2.5 h-2.5" />
-                          {risk.tag}
-                        </span>
-                        <div className="text-xs font-semibold text-slate-900">{risk.title}</div>
-                        <div className="text-[11px] text-slate-500">{risk.detail}</div>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex px-2 py-0.5 rounded border text-[10px] font-semibold ${row.systemCls}`}
+                          >
+                            {row.systemLabel}
+                          </span>
+                          <span className="text-xs font-semibold text-slate-900">{row.title}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 truncate">{row.subtitle}</p>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1" />
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        {row.amount !== undefined && row.amount > 0 && (
+                          <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                            {formatCurrency(row.amount, true)}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 rounded-md">
+                          <span>เปิดดู</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </span>
+                      </div>
                     </button>
                   ))}
                 </div>
               )}
+
+              <div className="mt-auto px-4 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+                <span>รวมคิวรอส่งต่อทั้งหมด {actionRows.length} กลุ่มงาน</span>
+                <span className="font-mono text-slate-700">
+                  ภาระรอจ่ายรวม {formatCurrency(totalPendingObligation, true)}
+                </span>
+              </div>
             </div>
 
-            {todoSummary.upcomingRows.length > 0 && (
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-xs">
-                <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
+            {/* Warning Lights + Upcoming Forecast (Equal Column Height) */}
+            <div className="lg:col-span-5 flex flex-col gap-3.5 h-full">
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex-1 flex flex-col">
+                <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-rose-600" />
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                      ไฟเตือนความเสี่ยง &amp; ความสมบูรณ์ข้อมูล ({riskRows.length})
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      requestCrossSystemNavigation({
+                        targetWorkspace: 'master_data',
+                        masterTab: 'partners',
+                      })
+                    }
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 shrink-0"
+                  >
+                    <Database className="w-3 h-3" />
+                    <span>ข้อมูลหลัก</span>
+                  </button>
+                </div>
+
+                {riskRows.length === 0 ? (
+                  <div className="flex-1 flex items-center justify-center p-6 text-center text-xs text-slate-500">
+                    ยังไม่พบรายการผิดปกติหรือเอกสารเลยกำหนดในขณะนี้
+                  </div>
+                ) : (
+                  <div className="flex-1 divide-y divide-slate-200">
+                    {riskRows.map((risk) => (
+                      <button
+                        key={risk.id}
+                        type="button"
+                        onClick={risk.onClick}
+                        className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex items-start justify-between gap-3"
+                      >
+                        <div className="space-y-0.5 min-w-0">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-semibold ${risk.tagCls}`}
+                          >
+                            <AlertTriangle className="w-2.5 h-2.5" />
+                            {risk.tag}
+                          </span>
+                          <div className="text-xs font-semibold text-slate-900">{risk.title}</div>
+                          <div className="text-[11px] text-slate-500">{risk.detail}</div>
+                        </div>
+                        <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-xs shrink-0">
+                <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-indigo-700" />
-                    <h2 className="font-bold text-slate-900">
-                      แผนรับ–จ่ายล่วงหน้าใกล้ครบกำหนด ({todoSummary.upcomingRows.length})
-                    </h2>
+                    <h3 className="font-bold text-slate-900">
+                      แผนรับ–จ่ายล่วงหน้า 30 วัน ({todoSummary.upcomingRows.length})
+                    </h3>
                   </div>
                   <button
                     type="button"
@@ -2043,76 +2118,87 @@ export const SystemOverviewDashboard: React.FC<SystemOverviewDashboardProps> = (
                       requestCrossSystemNavigation({ targetWorkspace: 'finance', tab: 'todoist' });
                       onOpenFinanceWorkspace();
                     }}
-                    className="text-[11px] font-semibold text-blue-700 hover:underline"
+                    className="text-[11px] font-semibold text-blue-700 hover:underline shrink-0"
                   >
-                    ดูทั้งหมด
+                    เปิดแผนรับ–จ่าย →
                   </button>
                 </div>
-                <div className="divide-y divide-slate-200">
-                  {todoSummary.upcomingRows.slice(0, 4).map((item) => (
-                    <div
-                      key={item.task.id}
-                      className="px-4 py-2 flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-medium text-slate-900 truncate">{item.task.title}</div>
-                        <div className="text-[10px] text-slate-500 font-mono">
-                          {item.isOverdue ? 'เลยกำหนด ' : 'กำหนด '}
-                          {formatThaiDate(item.dueIso)}
-                        </div>
-                      </div>
-                      <span
-                        className={`font-mono font-semibold tabular-nums shrink-0 ${
-                          item.task.type === 'income' ? 'text-emerald-700' : 'text-rose-700'
-                        }`}
+                {todoSummary.upcomingRows.length === 0 ? (
+                  <div className="px-4 py-3 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span>ไม่มีรายการรับ–จ่ายล่วงหน้าที่ถึงกำหนดในช่วง 30 วัน</span>
+                    <span className="font-mono text-slate-600 shrink-0">
+                      ค้างทั้งหมด {todoSummary.pendingCount} รายการ
+                    </span>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-200">
+                    {todoSummary.upcomingRows.slice(0, 3).map((item) => (
+                      <div
+                        key={item.task.id}
+                        className="px-4 py-2 flex items-center justify-between gap-2"
                       >
-                        {item.task.type === 'income' ? '+' : '-'}
-                        {formatCurrency(item.remainingAmount)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                        <div className="min-w-0">
+                          <div className="font-medium text-slate-900 truncate">{item.task.title}</div>
+                          <div className="text-[10px] text-slate-500 font-mono">
+                            {item.isOverdue ? 'เลยกำหนด ' : 'กำหนด '}
+                            {formatThaiDate(item.dueIso)}
+                          </div>
+                        </div>
+                        <span
+                          className={`font-mono font-semibold tabular-nums shrink-0 ${
+                            item.task.type === 'income' ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
+                          {item.task.type === 'income' ? '+' : '-'}
+                          {formatCurrency(item.remainingAmount)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* ZONE D: FULL-WIDTH CROSS-SYSTEM PROJECT HEALTH MATRIX */}
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-xs">
-          <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">
-                ตารางติดตามสถานะทุกโครงการข้ามทั้งระบบ ({projectHealthRows.length} โครงการ)
-              </h2>
-              <p className="text-[11px] text-slate-500">
-                งบโครงการ / BOQ · รับวัสดุ (DO) · รายจ่ายหน้างาน · สัญญา &amp; QC · เบิกงวด (IPC) · ประกันผลงานค้างคืน · DED ค้างหัก · น้ำมัน &amp; ซ่อม · จ่ายจริง DBM
+        {/* ZONE 4: FULL-WIDTH CROSS-SYSTEM PROJECT HEALTH MATRIX */}
+        <section className="space-y-2">
+          <ZoneHeader
+            zoneNumber="โซน 4"
+            title={`ตารางติดตามสถานะทุกโครงการข้ามทั้งระบบ (${projectHealthRows.length} โครงการ)`}
+            subtitle="เชื่อมข้อมูล BOQ · DO · รายจ่ายหน้างาน · สัญญา/QC · IPC · ประกันค้าง · DED · น้ำมัน/ซ่อม · DBM"
+            badgeCls="bg-emerald-50 text-emerald-800 border-emerald-200"
+          />
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-xs">
+            <div className="px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] text-slate-600 font-medium">
+                สรุปต้นทุน การเบิกงวด และรายการค้างของแต่ละโครงการในหน้าเดียว
               </p>
+              <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => setProjectStatusFilter('ACTIVE')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium ${
+                    projectStatusFilter === 'ACTIVE'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  กำลังดำเนินงาน
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProjectStatusFilter('ALL')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium ${
+                    projectStatusFilter === 'ALL'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  ทั้งหมด
+                </button>
+              </div>
             </div>
-            <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
-              <button
-                type="button"
-                onClick={() => setProjectStatusFilter('ACTIVE')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium ${
-                  projectStatusFilter === 'ACTIVE'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                กำลังดำเนินงาน
-              </button>
-              <button
-                type="button"
-                onClick={() => setProjectStatusFilter('ALL')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium ${
-                  projectStatusFilter === 'ALL'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                ทั้งหมด
-              </button>
-            </div>
-          </div>
 
           {projectHealthRows.length === 0 ? (
             <div className="p-8 text-center text-slate-500">
@@ -2251,7 +2337,8 @@ export const SystemOverviewDashboard: React.FC<SystemOverviewDashboardProps> = (
               </table>
             </div>
           )}
-        </div>
+          </div>
+        </section>
       </div>
     </section>
   );
