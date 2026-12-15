@@ -635,22 +635,19 @@ export function DocumentTemplatesView({
     return Array.from(set);
   }, [masterData.companies, procurementWorkspace.companies, companiesList, disbursements]);
 
+  const defaultCompanyKey = useMemo(() => {
+    const company =
+      masterData.companies.find((c) => c.isPrimary && c.isActive) ||
+      masterData.companies.find((c) => c.isPrimary) ||
+      masterData.companies.find((c) => c.isActive) ||
+      masterData.companies[0];
+    return company?.code || company?.name || '';
+  }, [masterData.companies]);
+  const effectiveCompanyKey = selectedCompanyKey || defaultCompanyKey;
+
   const currentCompany: CompanyInfo = useMemo(() => {
-    if (!selectedCompanyKey.trim()) {
-      return {
-        name: '............................................................',
-        nameEn: '',
-        address: '....................................................................................................',
-        taxId: '',
-        branch: '',
-        phone: '',
-        email: '',
-        logo: '',
-        logoText: '',
-      };
-    }
-    return getDocumentCompanyInfo(selectedCompanyKey);
-  }, [selectedCompanyKey, masterData]);
+    return getDocumentCompanyInfo(effectiveCompanyKey);
+  }, [effectiveCompanyKey, masterData]);
 
   const handleSelectDisbursement = (dbmId: string) => {
     setSelectedDisbursementId(dbmId);
@@ -865,7 +862,7 @@ export function DocumentTemplatesView({
             <Building className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="text-slate-500 hidden xl:inline shrink-0">บริษัท:</span>
             <select
-              value={selectedCompanyKey}
+              value={effectiveCompanyKey}
               onChange={(e) => setSelectedCompanyKey(e.target.value)}
               aria-label="เลือกหัวกระดาษบริษัท"
               className="bg-transparent font-medium text-slate-800 outline-none cursor-pointer truncate min-w-0"
