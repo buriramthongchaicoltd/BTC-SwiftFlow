@@ -220,35 +220,6 @@
   border-color: var(--form-border);
 }
 
-.doc-print-sheet .ipc-signature-section .doc-signature-grid {
-  background-color: transparent;
-  border: 0;
-  overflow: visible;
-}
-
-.doc-print-sheet .ipc-signature-section .doc-signature-grid > .grid {
-  column-gap: 10px;
-}
-
-.doc-print-sheet .ipc-signature-section .doc-signature-grid > .grid > :not(:last-child) {
-  border-right-width: 0;
-}
-
-.doc-print-sheet .ipc-signature-section .doc-signature-grid > .grid > div {
-  border: 1px solid var(--form-border);
-  border-radius: 6px;
-  min-height: 120px;
-  overflow: hidden;
-}
-
-.doc-print-sheet .ipc-signature-section .doc-signature-heading {
-  border-bottom-color: var(--form-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-}
-
 .doc-print-sheet table {
   border-collapse: collapse;
   color: var(--form-ink);

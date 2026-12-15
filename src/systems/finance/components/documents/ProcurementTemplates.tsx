@@ -146,7 +146,6 @@ export function RFQFormTemplate({
             roleLabel: 'ผู้เสนอราคา / ผู้มีอำนาจลงนามและประทับตรา',
             subtitle: 'ชื่อบริษัท/ร้านค้า: ........................................',
             dateFallback: '......../......../........ (พร้อมประทับตราสำคัญ)',
-            cellBgClass: 'bg-slate-50/50',
           },
         ]}
       />
@@ -305,7 +304,6 @@ export function ComparisonMatrixTemplate({
           {
             roleLabel: 'ผู้ตรวจสอบด้านวิศวกรรม',
             subtitle: 'วิศวกรประจำโครงการ',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้อนุมัติผลการคัดเลือก',
@@ -436,7 +434,6 @@ export function PAApprovalTemplate({
 
       <UnifiedSignatureGrid
         columns={4}
-        compact
         slots={[
           {
             roleLabel: 'ผู้ขออนุมัติ (จัดซื้อ)',
@@ -446,7 +443,6 @@ export function PAApprovalTemplate({
           {
             roleLabel: 'ผู้ตรวจสอบ (วิศวกร)',
             subtitle: 'วิศวกรโครงการ',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้ตรวจสอบงบประมาณ',
@@ -455,7 +451,6 @@ export function PAApprovalTemplate({
           {
             roleLabel: 'ผู้อนุมัติสั่งซื้อ (MD)',
             subtitle: 'กรรมการผู้จัดการ',
-            cellBgClass: 'bg-emerald-50/30',
           },
         ]}
       />

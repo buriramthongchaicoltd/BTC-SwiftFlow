@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { CompanyInfo, DEFAULT_COMPANY_INFO } from './types';
-import { UnifiedDocumentHeader } from './DocumentSharedLayout';
+import { UnifiedDocumentHeader, UnifiedSignatureGrid } from './DocumentSharedLayout';
 import { Disbursement } from '../../types';
 import { numberToThaiBaht } from '../../utils/thaiBahtText';
 import { formatSignerDisplay } from '../../utils/paymentUtils';
@@ -705,94 +705,51 @@ export function DBMTemplate({
               </div>
             )}
 
-            {/* 4 Signatures Grid (Live Signatures + Paper-Signed support) */}
-            <div className="grid grid-cols-4 gap-2 text-center pt-1">
-              {/* 1. ผู้ขอเบิก (Requester) */}
-              <div className="border border-slate-300 rounded-lg p-2 bg-white flex flex-col justify-between min-h-[92px]">
-                <div className="h-10 flex items-center justify-center">
-                  {finalRequesterSig ? (
-                    <img
-                      src={finalRequesterSig}
-                      alt="Requester Signature"
-                      className="max-h-9 max-w-full object-contain"
-                    />
-                  ) : finalRecordedBy ? (
-                    <span className="text-[10px] italic font-bold text-slate-700 truncate">{finalRecordedBy}</span>
-                  ) : null}
-                </div>
-                <div className="border-t border-slate-200 pt-1">
-                  <div className="text-[9px] text-slate-500">วันที่ {finalRecordedDate || '...'}</div>
-                  <div className="text-[10px] font-bold text-slate-900">ผู้ขอเบิก (Requester)</div>
-                  <div className="text-[9px] text-slate-600 truncate">{finalRecordedBy || '-'}</div>
-                </div>
-              </div>
-
-              {/* 2. ผู้ตรวจสอบ (Reviewer) */}
-              <div className="border border-slate-300 rounded-lg p-2 bg-white flex flex-col justify-between min-h-[92px]">
-                <div className="h-10 flex items-center justify-center">
-                  {finalReviewerSig ? (
-                    <img
-                      src={finalReviewerSig}
-                      alt="Reviewer Signature"
-                      className="max-h-9 max-w-full object-contain"
-                    />
-                  ) : finalReviewedBy ? (
-                    <span className="text-[10px] italic font-bold text-purple-800 truncate">{finalReviewedBy}</span>
-                  ) : null}
-                </div>
-                <div className="border-t border-slate-200 pt-1">
-                  <div className="text-[9px] text-slate-500">วันที่ {finalReviewedDate || '...'}</div>
-                  <div className="text-[10px] font-bold text-slate-900">ผู้ตรวจสอบ (Reviewer)</div>
-                  <div className="text-[9px] text-slate-600 truncate">{finalReviewedBy || '........................'}</div>
-                </div>
-              </div>
-
-              {/* 3. ผู้อนุมัติ (Approver) */}
-              <div className="border border-slate-300 rounded-lg p-2 bg-white flex flex-col justify-between min-h-[92px] relative">
-                {finalIsApproved && finalApprovalMode !== 'paper_signed' && (
-                  <div className="absolute top-1 right-1 border border-emerald-600 bg-emerald-50 text-emerald-800 px-1 py-0.5 rounded text-[7px] font-black tracking-wide rotate-[-6deg]">
-                    ✓ APPROVED DIGITAL
-                  </div>
-                )}
-                <div className="h-10 flex items-center justify-center">
-                  {finalApproverSig ? (
-                    <img
-                      src={finalApproverSig}
-                      alt="Approver Signature"
-                      className="max-h-9 max-w-full object-contain"
-                    />
-                  ) : finalApprovalMode === 'paper_signed' ? (
-                    <span
-                      className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[9px] font-bold"
-                      title={
-                        finalPaperApprovalBy
-                          ? `บันทึกจากเอกสารเซ็นสดโดย ${finalPaperApprovalBy}`
-                          : 'อนุมัติจากเอกสารเซ็นสด'
-                      }
-                    >
-                      อนุมัติจากเอกสารเซ็นสด
-                    </span>
-                  ) : finalApprovedBy ? (
-                    <span className="text-[10px] italic font-bold text-emerald-800 truncate">{finalApprovedBy}</span>
-                  ) : null}
-                </div>
-                <div className="border-t border-slate-200 pt-1">
-                  <div className="text-[9px] text-slate-500">วันที่ {finalApprovedDate || '...'}</div>
-                  <div className="text-[10px] font-bold text-slate-900">ผู้อนุมัติ (Approver)</div>
-                  <div className="text-[9px] text-slate-600 truncate">{finalApprovedBy || '........................'}</div>
-                </div>
-              </div>
-
-              {/* 4. ผู้รับเงิน (Payee) */}
-              <div className="border border-slate-300 rounded-lg p-2 bg-white flex flex-col justify-between min-h-[92px]">
-                <div className="h-10 flex items-center justify-center" />
-                <div className="border-t border-slate-200 pt-1">
-                  <div className="text-[9px] text-slate-500">วันที่ {payeeSignDate || '....................'}</div>
-                  <div className="text-[10px] font-bold text-slate-900">ผู้รับเงิน (Payee)</div>
-                  <div className="text-[9px] text-slate-600 truncate">{finalPayeeSignName || '-'}</div>
-                </div>
-              </div>
-            </div>
+            <UnifiedSignatureGrid
+              columns={4}
+              slots={[
+                {
+                  roleLabel: 'ผู้ขอเบิก (Requester)',
+                  signerName: finalRecordedBy,
+                  date: finalRecordedDate,
+                  signatureImage: finalRequesterSig || undefined,
+                },
+                {
+                  roleLabel: 'ผู้ตรวจสอบ (Reviewer)',
+                  signerName: finalReviewedBy,
+                  date: finalReviewedDate,
+                  signatureImage: finalReviewerSig || undefined,
+                },
+                {
+                  roleLabel: 'ผู้อนุมัติ (Approver)',
+                  signerName: finalApprovedBy,
+                  date: finalApprovedDate,
+                  signatureImage: finalApproverSig || undefined,
+                  customStatusNode:
+                    finalApprovalMode === 'paper_signed' ? (
+                      <span
+                        className="border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[8px] font-semibold text-indigo-800"
+                        title={
+                          finalPaperApprovalBy
+                            ? `บันทึกจากเอกสารเซ็นสดโดย ${finalPaperApprovalBy}`
+                            : 'อนุมัติจากเอกสารเซ็นสด'
+                        }
+                      >
+                        อนุมัติจากเอกสารเซ็นสด
+                      </span>
+                    ) : finalIsApproved ? (
+                      <span className="border border-emerald-600 px-1 py-0.5 text-[7px] font-bold text-emerald-800">
+                        ✓ APPROVED DIGITAL
+                      </span>
+                    ) : undefined,
+                },
+                {
+                  roleLabel: 'ผู้รับเงิน (Payee)',
+                  signerName: finalPayeeSignName,
+                  dateFallback: payeeSignDate,
+                },
+              ]}
+            />
           </div>
         )}
 

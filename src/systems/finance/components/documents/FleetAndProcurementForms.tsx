@@ -156,12 +156,10 @@ export function PurchaseRequisitionTemplate({
           {
             roleLabel: 'ผู้ตรวจสอบความจำเป็น / วิศวกร',
             subtitle: 'ผู้จัดการโครงการ / หัวหน้าช่าง',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'เจ้าหน้าที่จัดซื้อผู้รับเรื่องออก PO',
             subtitle: `ฝ่ายจัดซื้อกลาง · ${company.name}`,
-            cellBgClass: 'bg-amber-50/30',
           },
         ]}
       />
@@ -381,12 +379,10 @@ export function PurchaseOrderTemplate({
             signerName: approvedBy || undefined,
             subtitle: company.name,
             date: orderDate,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้ขายรับทราบคำสั่งซื้อ',
             subtitle: supplier || 'ผู้ขาย / ร้านค้า',
-            cellBgClass: 'bg-blue-50/20',
           },
         ]}
       />
@@ -550,14 +546,12 @@ export function FuelDisbursementSlipTemplate({
             subtitle: 'ผู้บันทึกจ่ายหน้างาน',
             date: date,
             signatureImage: officerSignature || undefined,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้ตรวจสอบ / อนุมัติรายการ',
             signerName: approver || undefined,
             subtitle: 'หัวหน้าไซต์งาน / ฝ่ายตรวจสอบ',
             signatureImage: approverSignature || undefined,
-            cellBgClass: 'bg-emerald-50/20',
           },
         ]}
       />
@@ -807,13 +801,11 @@ export function WorkOrderSlipTemplate({
             subtitle: 'ผู้มีอำนาจอนุมัติงบซ่อม',
             date: completedDate,
             signatureImage: inspectorSignature || undefined,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้ตรวจรับมอบเครื่องจักรคืน',
             signerName: driverName || undefined,
             subtitle: 'หัวหน้างาน / ผู้ควบคุมเครื่องจักร',
-            cellBgClass: 'bg-rose-50/20',
           },
         ]}
       />
@@ -974,7 +966,6 @@ export function AssetRelocationSlipTemplate({
             roleLabel: 'ผู้ตรวจสอบ / ฝ่าย Fleet',
             signerName: createdBy || undefined,
             subtitle: transportMethod || 'ผู้ขนส่งระหว่างโครงการ',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้ตรวจรับมอบเครื่องจักร (ปลายทาง)',
@@ -982,7 +973,6 @@ export function AssetRelocationSlipTemplate({
             date: receivedDate,
             dateLabel: 'วันที่รับมอบ',
             signatureImage: receiverSignature || undefined,
-            cellBgClass: 'bg-indigo-50/20',
           },
         ]}
       />

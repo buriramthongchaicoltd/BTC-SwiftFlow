@@ -265,7 +265,6 @@ export function ProjectBOQTemplate({
 
       <UnifiedSignatureGrid
         columns={4}
-        compact
         slots={[
           {
             roleLabel: 'ผู้สำรวจและถอดแบบ (QS)',
@@ -273,14 +272,12 @@ export function ProjectBOQTemplate({
           },
           {
             roleLabel: 'วิศวกรผู้ควบคุมงาน',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้ตรวจสอบงบประมาณ',
           },
           {
             roleLabel: 'ผู้อนุมัติ (MD)',
-            cellBgClass: 'bg-slate-50/50',
           },
         ]}
       />

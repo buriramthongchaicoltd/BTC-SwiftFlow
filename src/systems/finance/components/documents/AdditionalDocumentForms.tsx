@@ -458,7 +458,6 @@ export function PaymentVoucherTemplate({
 
       <UnifiedSignatureGrid
         columns={4}
-        compact
         slots={[
           {
             roleLabel: 'ผู้ขอเบิก / จัดทำ',
@@ -494,7 +493,6 @@ export function PaymentVoucherTemplate({
             date: payerDate,
             dateFallback: '....................',
             signatureImage: payerSignature || undefined,
-            cellBgClass: 'bg-emerald-50/20',
           },
         ]}
       />
@@ -630,17 +628,23 @@ export function WithholdingTax50TwiTemplate({
         </tfoot>
       </table>
 
-      <div className="border border-slate-900 p-3 flex justify-between items-center text-[10px]">
-        <div className="space-y-1">
+      <div className="grid grid-cols-[1fr_0.9fr] items-stretch gap-2">
+        <div className="border border-slate-400 p-3 text-[10px]">
           <p className="font-bold">ผู้จ่ายเงิน / เงื่อนไขการหักภาษี:</p>
           <p>[ {taxCondition === '1' ? '✓' : ' '} ] (1) หัก ณ ที่จ่าย</p>
           <p>[ {taxCondition === '2' ? '✓' : ' '} ] (2) ออกให้ตลอดไป &nbsp; [ {taxCondition === '3' ? '✓' : ' '} ] (3) ออกให้ครั้งเดียว</p>
         </div>
-        <div className="text-center space-y-2 min-w-[220px]">
-          <p className="font-bold">ลงชื่อ ..................................................... ผู้จ่ายเงิน</p>
-          <p className="text-[9.5px]">({company.name})</p>
-          <p className="text-[9px] text-slate-500">ประทับตรานิติบุคคล</p>
-        </div>
+        <UnifiedSignatureGrid
+          columns={1}
+          slots={[
+            {
+              roleLabel: 'ผู้จ่ายเงิน',
+              signerName: company.name,
+              subtitle: 'ประทับตรานิติบุคคล',
+              showDateLine: false,
+            },
+          ]}
+        />
       </div>
     </div>
   );
@@ -844,7 +848,6 @@ export function MaterialBackchargeTemplate({
           {
             roleLabel: 'ผู้รับเหมา / ผู้รับทราบยอดหัก',
             signerName: contractorName,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้อนุมัติ / ผู้จัดการโครงการ',
@@ -1156,7 +1159,6 @@ export function SupplierBillingSlipTemplate({
           },
           {
             roleLabel: 'ผู้ตรวจสอบ / วิศวกรโครงการ',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้อนุมัติ / ผู้จัดการโครงการ',

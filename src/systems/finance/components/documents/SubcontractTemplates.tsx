@@ -121,12 +121,10 @@ export function SAApprovalTemplate({
           {
             roleLabel: 'ผู้จัดการฝ่ายสัญญาและจัดจ้าง',
             subtitle: 'หัวหน้าฝ่ายบริหารสัญญา',
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ผู้อนุมัติสั่งจ้าง (MD)',
             subtitle: 'กรรมการผู้จัดการ',
-            cellBgClass: 'bg-amber-50/30',
           },
         ]}
       />
@@ -641,46 +639,37 @@ export function SubcontractorContractTemplate({
         </div>
 
         {/* Signatures & 2 Witnesses */}
-        <div className="break-inside-avoid mt-6 pt-3 border-t border-slate-300 space-y-4">
-          <div className="grid grid-cols-2 gap-6">
-            <div className="border border-slate-300 rounded p-3 text-center min-h-[108px] flex flex-col justify-between">
-              <div className="text-[10.5px] font-bold">
-                ลงชื่อ ...................................................... ผู้ว่าจ้าง
-              </div>
-              <div className="pt-4 text-[10px] text-slate-700 space-y-0.5">
-                <div>
-                  ( {effectiveEmployerSignatory || '......................................................'} )
-                </div>
-                <div className="font-medium">{effectiveEmployerName}</div>
-                <div>วันที่ ............/............/............</div>
-              </div>
-            </div>
-            <div className="border border-slate-300 rounded p-3 text-center min-h-[108px] flex flex-col justify-between">
-              <div className="text-[10.5px] font-bold">
-                ลงชื่อ ...................................................... ผู้รับจ้าง
-              </div>
-              <div className="pt-4 text-[10px] text-slate-700 space-y-0.5">
-                <div>
-                  ( {contractorRep || '......................................................'} )
-                </div>
-                <div className="font-medium">{contractorName || '-'}</div>
-                <div>วันที่ ............/............/............</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-6 text-center text-[10px] text-slate-700">
-            <div className="space-y-1 pt-2">
-              <div>ลงชื่อ ...................................................... พยาน (1)</div>
-              <div>( ...................................................... )</div>
-              <div>วันที่ ............/............/............</div>
-            </div>
-            <div className="space-y-1 pt-2">
-              <div>ลงชื่อ ...................................................... พยาน (2)</div>
-              <div>( ...................................................... )</div>
-              <div>วันที่ ............/............/............</div>
-            </div>
-          </div>
+        <div className="break-inside-avoid mt-6 pt-3 border-t border-slate-300 space-y-3">
+          <UnifiedSignatureGrid
+            columns={2}
+            slots={[
+              {
+                roleLabel: 'ผู้ว่าจ้าง',
+                signerName: effectiveEmployerSignatory || undefined,
+                subtitle: effectiveEmployerName,
+                dateFallback: '............/............/............',
+              },
+              {
+                roleLabel: 'ผู้รับจ้าง',
+                signerName: contractorRep || undefined,
+                subtitle: contractorName || undefined,
+                dateFallback: '............/............/............',
+              },
+            ]}
+          />
+          <UnifiedSignatureGrid
+            columns={2}
+            slots={[
+              {
+                roleLabel: 'พยาน (1)',
+                dateFallback: '............/............/............',
+              },
+              {
+                roleLabel: 'พยาน (2)',
+                dateFallback: '............/............/............',
+              },
+            ]}
+          />
         </div>
       </div>
 
@@ -812,17 +801,24 @@ export function SubcontractorContractTemplate({
           </div>
         </div>
 
-        <div className="break-inside-avoid grid grid-cols-2 gap-8 pt-6 border-t border-slate-300 text-center text-[10px] mt-6">
-          <div className="space-y-1">
-            <div>ลงชื่อ ...................................................... ผู้ว่าจ้าง</div>
-            <div>({effectiveEmployerSignatory || effectiveEmployerName})</div>
-            <div>วันที่ ............/............/............</div>
-          </div>
-          <div className="space-y-1">
-            <div>ลงชื่อ ...................................................... ผู้รับจ้าง</div>
-            <div>({contractorRep || contractorName || '-'})</div>
-            <div>วันที่ ............/............/............</div>
-          </div>
+        <div className="break-inside-avoid mt-6 border-t border-slate-300 pt-6">
+          <UnifiedSignatureGrid
+            columns={2}
+            slots={[
+              {
+                roleLabel: 'ผู้ว่าจ้าง',
+                signerName: effectiveEmployerSignatory || effectiveEmployerName,
+                subtitle: effectiveEmployerSignatory ? effectiveEmployerName : undefined,
+                dateFallback: '............/............/............',
+              },
+              {
+                roleLabel: 'ผู้รับจ้าง',
+                signerName: contractorRep || contractorName || '-',
+                subtitle: contractorRep ? contractorName || undefined : undefined,
+                dateFallback: '............/............/............',
+              },
+            ]}
+          />
         </div>
       </div>
     </div>
@@ -955,12 +951,10 @@ export function DeliveryNoteTemplate({
             roleLabel: 'เจ้าหน้าที่คลังผู้ตรวจนับ',
             subtitle: 'เจ้าหน้าที่คลังหน้างาน',
             date: docDate,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'วิศวกรผู้รับรองคุณภาพ (QC)',
             subtitle: 'วิศวกรโยธาควบคุมงาน',
-            cellBgClass: 'bg-sky-50/30',
           },
         ]}
       />
@@ -1747,37 +1741,30 @@ export function SubcontractorBillingTemplate({
         </div>
         <UnifiedSignatureGrid
           columns={5}
-          compact
-          borderColorClass={theme.printBorder}
           slots={[
             {
               roleLabel: '1. ผู้จัดทำ',
               subtitle: 'จัดซื้อ / ควบคุมงบ',
-              headerBgClass: theme.printHeaderBg,
               dateFallback: '____/____/______',
             },
             {
               roleLabel: '2. ผู้รับเหมาช่วง / ผู้รับเงิน',
               signerName: effectivePayeeName || undefined,
-              headerBgClass: theme.printHeaderBg,
               dateFallback: '____/____/______',
             },
             {
               roleLabel: '3. ผู้ตรวจสอบ (หน้างาน)',
               subtitle: 'วิศวกรสนาม / QC',
-              headerBgClass: theme.printHeaderBg,
               dateFallback: '____/____/______',
             },
             {
               roleLabel: '4. ผู้ตรวจสอบ (จัดซื้อ / บัญชี)',
               subtitle: 'ตรวจบิล DED · WHT 50 ทวิ',
-              headerBgClass: theme.printHeaderBg,
               dateFallback: '____/____/______',
             },
             {
               roleLabel: '5. ผู้อนุมัติ',
               subtitle: 'PM / กรรมการผู้มีอำนาจ',
-              headerBgClass: theme.printHeaderBg,
               dateFallback: '____/____/______',
             },
           ]}

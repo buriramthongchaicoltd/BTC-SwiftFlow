@@ -222,7 +222,6 @@ export function ReceiptVoucherTemplate({
 
       <UnifiedSignatureGrid
         columns={4}
-        compact
         slots={[
           {
             roleLabel: 'ผู้จัดทำ / ผู้บันทึกรับ',
@@ -232,7 +231,6 @@ export function ReceiptVoucherTemplate({
           {
             roleLabel: 'ผู้ตรวจสอบ (บัญชี)',
             signerName: signerAuditor,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'สมุห์บัญชี / ผู้อนุมัติ',
@@ -242,7 +240,6 @@ export function ReceiptVoucherTemplate({
             roleLabel: 'ผู้กระทบยอด Statement',
             signerName: signerReconciler,
             date: reconciledAt,
-            cellBgClass: 'bg-emerald-50/20',
           },
         ]}
       />
@@ -458,7 +455,6 @@ export function IndividualCashReceiptTemplate({
             signerName: payerOfficerName,
             signatureImage: payerSignature,
             date: receiptDate,
-            cellBgClass: 'bg-slate-50/50',
           },
           {
             roleLabel: 'ลงชื่อ ผู้อนุมัติจ่าย (MD)',
@@ -466,7 +462,6 @@ export function IndividualCashReceiptTemplate({
             subtitle: 'ผู้มีอำนาจลงนาม',
             signatureImage: approverSignature,
             date: receiptDate,
-            cellBgClass: 'bg-emerald-50/20',
           },
         ]}
       />

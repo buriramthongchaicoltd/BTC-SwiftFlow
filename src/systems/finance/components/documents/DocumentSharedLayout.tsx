@@ -150,19 +150,16 @@ export interface SignatureSlot {
   dateFallback?: string;
   signatureImage?: string;
   customStatusNode?: React.ReactNode;
-  headerBgClass?: string;
-  cellBgClass?: string;
   showDateLine?: boolean;
 }
 
 export interface UnifiedSignatureGridProps {
   slots: SignatureSlot[];
-  columns?: 2 | 3 | 4 | 5;
-  borderColorClass?: string;
-  compact?: boolean;
+  columns?: 1 | 2 | 3 | 4 | 5;
 }
 
-const GRID_COL_CLASSES: Record<2 | 3 | 4 | 5, string> = {
+const GRID_COL_CLASSES: Record<1 | 2 | 3 | 4 | 5, string> = {
+  1: 'grid-cols-1',
   2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-4',
@@ -176,62 +173,61 @@ const GRID_COL_CLASSES: Record<2 | 3 | 4 | 5, string> = {
 export function UnifiedSignatureGrid({
   slots,
   columns,
-  borderColorClass = 'border-slate-900',
-  compact = false,
 }: UnifiedSignatureGridProps) {
-  const colCount = columns || ((slots.length <= 2 ? 2 : slots.length >= 5 ? 5 : slots.length) as 2 | 3 | 4 | 5);
-  const gridColsClass = GRID_COL_CLASSES[colCount] || 'grid-cols-3';
+  const colCount = columns ?? (Math.min(5, Math.max(1, slots.length)) as 1 | 2 | 3 | 4 | 5);
+  const gridColsClass = GRID_COL_CLASSES[colCount];
 
   return (
-    <div className={`doc-signature-grid border ${borderColorClass} bg-white overflow-hidden`}>
-      <div className={`grid ${gridColsClass} divide-x divide-slate-900 text-center`}>
+    <div className="doc-signature-grid w-full border border-slate-400 bg-white overflow-hidden">
+      <div className={`grid ${gridColsClass} divide-x divide-slate-300 text-center`}>
         {slots.map((slot, idx) => {
           const showDate = slot.showDateLine !== false;
-          const dateText = slot.date
-            ? formatDocDate(slot.date, slot.dateFallback || '......../......../........')
-            : slot.dateFallback || '......../......../........';
+          const dateText =
+            slot.date && slot.date !== '-'
+              ? formatDocDate(slot.date, slot.dateFallback || '......../......../........')
+              : slot.dateFallback || '......../......../........';
+          const signerName =
+            slot.signerName && slot.signerName !== '-'
+              ? slot.signerName
+              : '........................................';
 
           return (
             <div
               key={`${slot.roleLabel}-${idx}`}
-              className={`flex flex-col justify-between ${
-                compact ? 'min-h-[96px]' : 'min-h-[112px]'
-              } ${slot.cellBgClass || 'bg-white'}`}
+              className="flex min-w-0 flex-col justify-between min-h-[108px] bg-white"
             >
               <div
-                className={`${
-                  slot.headerBgClass
-                    ? `${slot.headerBgClass} px-1.5 py-1 text-sm font-bold border-b border-slate-900`
-                    : `${compact ? 'px-2 pt-2' : 'px-2.5 pt-2.5'} text-sm font-bold text-slate-800`
-                } doc-signature-heading`}
+                className="doc-signature-heading flex min-h-8 items-center justify-center border-b border-slate-300 bg-slate-50 px-1.5 py-1 text-center text-[11px] font-semibold leading-snug text-slate-800"
               >
                 {slot.roleLabel}
               </div>
 
-              <div className={`flex-1 flex items-center justify-center ${compact ? 'px-2 py-1' : 'px-2.5 py-1.5'}`}>
-                {slot.signatureImage ? (
+              <div className="flex min-h-[34px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1.5">
+                {slot.signatureImage && (
                   <img
                     src={slot.signatureImage}
                     alt={slot.roleLabel}
+                    width={120}
+                    height={32}
                     referrerPolicy="no-referrer"
-                    className={`${compact ? 'max-h-8' : 'max-h-10'} max-w-full object-contain`}
+                    className="max-h-8 max-w-full object-contain"
                   />
-                ) : slot.customStatusNode ? (
-                  slot.customStatusNode
-                ) : (
+                )}
+                {slot.customStatusNode}
+                {!slot.signatureImage && !slot.customStatusNode && (
                   <div className="border-b border-dotted border-slate-500 w-4/5 mx-auto mt-6" />
                 )}
               </div>
 
-              <div className={`${compact ? 'px-1.5 pb-2' : 'px-2.5 pb-2.5'} space-y-0.5`}>
-                <p className="font-bold text-slate-900 text-sm truncate">
-                  ( {slot.signerName || '........................................'} )
+              <div className="space-y-0.5 px-2 pb-2">
+                <p className="break-words text-[10px] font-semibold leading-tight text-slate-900">
+                  ( {signerName} )
                 </p>
                 {slot.subtitle && (
-                  <p className="text-slate-600 text-xs truncate">{slot.subtitle}</p>
+                  <p className="break-words text-[9.5px] leading-tight text-slate-600">{slot.subtitle}</p>
                 )}
                 {showDate && (
-                  <p className="text-slate-500 text-xs tabular-nums">
+                  <p className="whitespace-nowrap text-[9.5px] tabular-nums text-slate-500">
                     {slot.dateLabel || 'วันที่'} {dateText}
                   </p>
                 )}
