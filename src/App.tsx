@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { ClipboardList, Database, FileText, FolderKanban, Fuel, Landmark } from 'lucide-react';
+import { ClipboardList, Database, FileText, FolderKanban, Fuel, Landmark, LayoutDashboard } from 'lucide-react';
 import { useActiveUser } from './systems/finance/services/userService';
 import type { User as FuelUser } from './systems/fuel/types';
 import {
@@ -23,6 +23,7 @@ import {
   type CrossSystemNavIntent,
 } from './integrations/crossSystemWorkflow';
 import { DOCUMENT_LABELS } from './documentTerminology';
+import { SystemOverviewDashboard } from './components/SystemOverviewDashboard';
 
 const loadFinanceApp = () => import('./systems/finance/App');
 const loadProcurementApp = () => import('./systems/procurement/App');
@@ -37,7 +38,7 @@ const ProcurementApp = lazy(loadProcurementApp);
 const FuelApp = lazy(loadFuelApp);
 const DocumentTemplatesView = lazy(loadDocumentTemplatesView);
 
-type Workspace = 'project' | 'procurement' | 'finance' | 'fuel' | 'master_data' | 'document_templates';
+type Workspace = 'overview' | 'project' | 'procurement' | 'finance' | 'fuel' | 'master_data' | 'document_templates';
 
 const WORKSPACE_LOADING_FALLBACK = (
   <div className="p-6 text-sm text-slate-600" role="status">
@@ -46,8 +47,8 @@ const WORKSPACE_LOADING_FALLBACK = (
 );
 
 function App() {
-  const [workspace, setWorkspace] = useState<Workspace>('finance');
-  const [visitedWorkspaces, setVisitedWorkspaces] = useState<Set<Workspace>>(() => new Set(['finance']));
+  const [workspace, setWorkspace] = useState<Workspace>('overview');
+  const [visitedWorkspaces, setVisitedWorkspaces] = useState<Set<Workspace>>(() => new Set(['overview']));
   const [sharedProjectId, setSharedProjectId] = useState<string>('');
   const [pendingFinanceHandoffs, setPendingFinanceHandoffs] = useState(0);
   const [handoffReadError, setHandoffReadError] = useState('');
@@ -169,11 +170,30 @@ function App() {
   return (
     <div className="unified-shell">
       <header className="unified-header">
-        <a className="unified-brand" href="#" aria-label="BTC SwiftFlow หน้าหลัก">
+        <a
+          className="unified-brand"
+          href="#"
+          aria-label="BTC SwiftFlow หน้าหลัก"
+          onClick={(e) => {
+            e.preventDefault();
+            setWorkspace('overview');
+          }}
+        >
           <span className="unified-brand-mark">B</span>
           <span>BTC SwiftFlow</span>
         </a>
         <nav className="unified-nav" aria-label="ระบบงาน">
+          <button
+            type="button"
+            aria-current={workspace === 'overview' ? 'page' : undefined}
+            onClick={() => {
+              setWorkspace('overview');
+            }}
+          >
+            <LayoutDashboard className="unified-nav-icon" aria-hidden="true" />
+            <span className="unified-nav-label-desktop">ภาพรวมทั้งระบบ</span>
+            <span className="unified-nav-label-mobile">ภาพรวม</span>
+          </button>
           <button
             type="button"
             aria-current={workspace === 'project' ? 'page' : undefined}
@@ -259,6 +279,27 @@ function App() {
         </nav>
       </header>
       <main className="unified-workspace">
+        {visitedWorkspaces.has('overview') && (
+          <div
+            className={workspace === 'overview' ? 'h-full min-h-0 [&>*]:h-full [&>*]:min-h-0' : 'hidden'}
+            hidden={workspace !== 'overview'}
+            aria-hidden={workspace !== 'overview'}
+          >
+            <SystemOverviewDashboard
+              onOpenProjectWorkspace={(projectId) => {
+                if (projectId) setSharedProjectId(projectId);
+                setWorkspace('project');
+              }}
+              onOpenProcurementWorkspace={(projectId) => {
+                if (projectId) setSharedProjectId(projectId);
+                setWorkspace('procurement');
+              }}
+              onOpenFinanceWorkspace={() => setWorkspace('finance')}
+              onOpenFuelWorkspace={() => setWorkspace('fuel')}
+            />
+          </div>
+        )}
+
         {visitedWorkspaces.has('finance') && (
           <div
             className={workspace === 'finance' ? 'h-full min-h-0 [&>*]:h-full [&>*]:min-h-0' : 'hidden'}
