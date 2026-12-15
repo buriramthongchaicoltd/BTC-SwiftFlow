@@ -64,8 +64,10 @@ import {
   PaymentVoucherTemplate,
   SupplierBillingSlipTemplate,
   WithholdingTax50TwiTemplate,
+  DBMPrintModeSelector,
   DBMTemplate,
 } from './documents/AdditionalDocumentForms';
+import type { DBMPrintMode } from './documents/AdditionalDocumentForms';
 import {
   ReceiptVoucherTemplate,
   IndividualCashReceiptTemplate,
@@ -394,6 +396,7 @@ export function DocumentTemplatesView({
 
   // Selected document IDs (default to blank form)
   const [selectedDisbursementId, setSelectedDisbursementId] = useState<string>('blank');
+  const [dbmPrintMode, setDbmPrintMode] = useState<DBMPrintMode>('both');
   const [selectedIncomeTxId, setSelectedIncomeTxId] = useState<string>('blank');
   const [selectedPrId, setSelectedPrId] = useState<string>('blank');
   const [selectedPoId, setSelectedPoId] = useState<string>('blank');
@@ -1239,6 +1242,13 @@ export function DocumentTemplatesView({
 
           {/* Document Sheet Display (Simulated A4 Paper) */}
           <div className="form-preview-stage p-2 sm:p-5 rounded-xl border overflow-x-auto print:p-0 print:border-none print:shadow-none">
+            {activeDocId === 'disbursement_voucher' && (
+              <div className="print:hidden mb-3 flex justify-center">
+                <div className="max-w-full rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-xs">
+                  <DBMPrintModeSelector mode={dbmPrintMode} onChange={setDbmPrintMode} />
+                </div>
+              </div>
+            )}
             <div
               className={`doc-print-sheet form-paper-frame${
                 hasOwnA4Page ? ' form-paper-frame--own-page' : ''
@@ -1250,6 +1260,9 @@ export function DocumentTemplatesView({
                   company={currentCompany}
                   disbursement={selectedDbm || undefined}
                   embedded
+                  printMode={dbmPrintMode}
+                  onPrintModeChange={setDbmPrintMode}
+                  showControlBar={false}
                   showPrintButton={false}
                 />
               )}

@@ -9,13 +9,14 @@ import {
   Eye
 } from 'lucide-react';
 import { thaiBahtText, fmtNum, formatDocDate, CompanyInfo, DEFAULT_COMPANY_INFO } from './types';
-import { DBMTemplate } from './DBMTemplate';
+import { DBMPrintModeSelector, DBMTemplate } from './DBMTemplate';
 import { UnifiedDocumentHeader, UnifiedSignatureGrid } from './DocumentSharedLayout';
 import { formatSignerDisplay } from '../../utils/paymentUtils';
 import { normalizeGoogleDriveImageUrl } from '../../utils/imageUtils';
 import { formatThaiDateDisplay } from '../../services/btcFlowWorkspaceService';
 
-export { DBMTemplate };
+export { DBMPrintModeSelector, DBMTemplate };
+export type { DBMPrintMode } from './DBMTemplate';
 
 // -------------------------------------------------------------------------
 // 10. ใบสำคัญจ่าย (PV - Payment Voucher)

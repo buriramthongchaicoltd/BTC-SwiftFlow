@@ -38,6 +38,69 @@ export interface DBMItem {
 
 export type DBMPrintMode = 'both' | 'phase1' | 'phase2';
 
+interface DBMPrintModeSelectorProps {
+  mode: DBMPrintMode;
+  onChange: (mode: DBMPrintMode) => void;
+}
+
+export function DBMPrintModeSelector({ mode, onChange }: DBMPrintModeSelectorProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 whitespace-nowrap">
+        <Printer className="w-3.5 h-3.5 text-[#005aa9]" />
+        โหมดพิมพ์:
+      </span>
+
+      <div className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 text-[11px]">
+        <button
+          type="button"
+          aria-pressed={mode === 'phase1'}
+          onClick={() => onChange('phase1')}
+          className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            mode === 'phase1'
+              ? 'bg-white text-[#005aa9] shadow-2xs font-semibold'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+          title="พิมพ์เฉพาะใบตั้งเบิกเงิน (ครึ่งบน A4) แล้วเว้นครึ่งล่างว่างไว้ สำหรับนำกลับมาพิมพ์รอบ 2"
+        >
+          <FileText className="w-3 h-3 shrink-0" />
+          <span>รอบ 1: ใบตั้งเบิก (ครึ่งบน)</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={mode === 'phase2'}
+          onClick={() => onChange('phase2')}
+          className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            mode === 'phase2'
+              ? 'bg-white text-amber-700 shadow-2xs font-semibold'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+          title="ใส่กระดาษแผ่นเดิมจากรอบที่ 1 แล้วพิมพ์เฉพาะใบบันทึกจ่ายต่อลงครึ่งล่าง"
+        >
+          <Wallet className="w-3 h-3 shrink-0" />
+          <span>รอบ 2: ใบบันทึกจ่าย (ครึ่งล่าง)</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={mode === 'both'}
+          onClick={() => onChange('both')}
+          className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            mode === 'both'
+              ? 'bg-white text-[#009540] shadow-2xs font-semibold'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+          title="พิมพ์ทั้งใบตั้งเบิกเงินและใบบันทึกจ่ายพร้อมกันใน 1 หน้า A4"
+        >
+          <CheckCircle2 className="w-3 h-3 shrink-0" />
+          <span>ครบทั้งชุด (1 หน้า A4)</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export interface DBMTemplateProps {
   disbursement?: Disbursement;
   company?: CompanyInfo;
@@ -318,59 +381,7 @@ export function DBMTemplate({
               : 'w-full max-w-[210mm] mb-2.5 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2 print:hidden'
           }
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1 whitespace-nowrap">
-              <Printer className="w-3.5 h-3.5 text-[#005aa9]" />
-              โหมดพิมพ์:
-            </span>
-
-            <div className="inline-flex flex-wrap items-center gap-0.5 p-0.5 bg-slate-100 rounded-lg border border-slate-200/80 text-[11px]">
-              {/* Mode 1: Requisition Only */}
-              <button
-                type="button"
-                onClick={() => handleSelectMode('phase1')}
-                className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeMode === 'phase1'
-                    ? 'bg-white text-[#005aa9] shadow-2xs font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-                title="พิมพ์เฉพาะใบตั้งเบิกเงิน (ครึ่งบน A4) แล้วเว้นครึ่งล่างว่างไว้ สำหรับนำกลับมาพิมพ์รอบ 2"
-              >
-                <FileText className="w-3 h-3 shrink-0" />
-                <span>รอบ 1: ใบตั้งเบิก (ครึ่งบน)</span>
-              </button>
-
-              {/* Mode 2: Payment Record Only */}
-              <button
-                type="button"
-                onClick={() => handleSelectMode('phase2')}
-                className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeMode === 'phase2'
-                    ? 'bg-white text-amber-700 shadow-2xs font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-                title="ใส่กระดาษแผ่นเดิมจากรอบที่ 1 แล้วพิมพ์เฉพาะใบบันทึกจ่ายต่อลงครึ่งล่าง"
-              >
-                <Wallet className="w-3 h-3 shrink-0" />
-                <span>รอบ 2: ใบบันทึกจ่าย (ครึ่งล่าง)</span>
-              </button>
-
-              {/* Mode 3: Both */}
-              <button
-                type="button"
-                onClick={() => handleSelectMode('both')}
-                className={`px-2.5 py-1 rounded-md font-medium flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  activeMode === 'both'
-                    ? 'bg-white text-[#009540] shadow-2xs font-semibold'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-                title="พิมพ์ทั้งใบตั้งเบิกเงินและใบบันทึกจ่ายพร้อมกันใน 1 หน้า A4"
-              >
-                <CheckCircle2 className="w-3 h-3 shrink-0" />
-                <span>ครบทั้งชุด (1 หน้า A4)</span>
-              </button>
-            </div>
-          </div>
+          <DBMPrintModeSelector mode={activeMode} onChange={handleSelectMode} />
 
           {/* Direct Print Button (Standalone only) */}
           {showPrintButton && (
