@@ -439,7 +439,7 @@ export function DBMTemplate({
             {/* Header */}
             <div className={`border-t-4 ${companyTheme.borderAccentClass} border-b-2 border-b-black pt-2.5 pb-2.5 flex justify-between items-center gap-4`}>
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                {company.logo ? (
+                {company.logo && (
                   <img
                     src={company.logo}
                     alt={company.name}
@@ -449,18 +449,9 @@ export function DBMTemplate({
                       (e.target as HTMLElement).style.display = 'none';
                     }}
                   />
-                ) : (
-                  <div className={`w-12 h-12 ${companyTheme.topBarBgClass} text-white rounded-lg flex items-center justify-center font-black text-xs shrink-0`}>
-                    {company.logoText || 'CO'}
-                  </div>
                 )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    {company.logoText && (
-                      <span className={`px-1.5 py-0.2 rounded font-mono font-bold text-[10px] ${companyTheme.badgeClass}`}>
-                        {company.logoText}
-                      </span>
-                    )}
                     <div className="text-sm font-bold text-slate-900 leading-tight truncate">
                       {company.name}
                     </div>

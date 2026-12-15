@@ -174,7 +174,7 @@ export function PaymentVoucherTemplate({
         tagText="Official Payment Voucher"
         tagClass="border-emerald-800 bg-emerald-50 text-emerald-950"
         titleTh="ใบสำคัญจ่าย"
-        titleEn={`PAYMENT VOUCHER (${company.logoText || 'CO'})`}
+        titleEn="PAYMENT VOUCHER"
         rightPaddingClass={resolvedPaid ? 'pr-28 sm:pr-32' : ''}
       />
 

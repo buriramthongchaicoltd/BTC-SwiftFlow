@@ -307,11 +307,6 @@ export function SubcontractorContractTemplate({
         )}
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            {company?.logoText && (
-              <span className={`px-1.5 py-0.5 rounded-xs font-mono font-bold text-[9px] leading-none ${companyTheme.badgeClass}`}>
-                {company.logoText}
-              </span>
-            )}
             <span className="text-[12.5px] font-bold text-slate-900 leading-tight">
               {effectiveEmployerName}
             </span>

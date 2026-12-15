@@ -57,7 +57,7 @@ export function UnifiedDocumentHeader({
     >
       {/* Left: Company Identity */}
       <div className="flex items-start gap-3 min-w-0 flex-1">
-        {company.logo ? (
+        {company.logo && (
           <img
             src={company.logo}
             alt={company.name}
@@ -69,25 +69,10 @@ export function UnifiedDocumentHeader({
               (e.target as HTMLElement).style.display = 'none';
             }}
           />
-        ) : (
-          <div
-            className={`${compact ? 'w-12 h-12 text-xs' : 'w-14 h-14 text-sm'} ${
-              companyTheme.topBarBgClass
-            } text-white rounded-md flex items-center justify-center font-black shrink-0`}
-          >
-            {company.logoText || 'CO'}
-          </div>
         )}
 
         <div className="min-w-0 space-y-0.5">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {company.logoText && (
-              <span
-                className={`px-1.5 py-0.5 rounded-xs font-mono font-bold text-[9.5px] leading-none ${companyTheme.badgeClass}`}
-              >
-                {company.logoText}
-              </span>
-            )}
             <h1 className="text-sm font-extrabold text-slate-950 leading-tight">
               {company.name}
             </h1>

@@ -348,11 +348,6 @@ export function DigitalCertificateTemplate({
           )}
           <div>
             <div className="flex items-center gap-1.5 flex-wrap mb-1">
-              {company.logoText && (
-                <span className={`px-1.5 py-0.5 rounded-xs font-mono font-bold text-[9px] leading-none ${companyTheme.badgeClass}`}>
-                  {company.logoText}
-                </span>
-              )}
               <span className="inline-block px-2 py-0.5 bg-blue-100 text-blue-900 font-black text-[9px] rounded-xs uppercase tracking-wider">
                 E-SIGNATURE AUDIT TRAIL CERTIFICATE
               </span>
