@@ -1980,25 +1980,25 @@ export const SystemOverviewDashboard: React.FC<SystemOverviewDashboardProps> = (
           </div>
         </section>
 
-        {/* ZONE 3: COMMAND CENTER — ACTION QUEUE & RISK RADAR (Stretched Equal Height) */}
+        {/* ZONE 3: COMMAND CENTER — 3 EQUAL-HEIGHT COLUMNS */}
         <section className="space-y-2">
           <ZoneHeader
             zoneNumber="โซน 3"
             title="ศูนย์สั่งการ: คิวงานค้าง · ไฟเตือนความเสี่ยง &amp; แผนการเงิน"
-            subtitle="งานที่ต้องรีบอนุมัติหรือตรวจแก้ในวันนี้"
+            subtitle="3 เสาหลักที่ต้องติดตาม อนุมัติ และเฝ้าระวังในวันนี้"
             badgeCls="bg-orange-50 text-orange-800 border-orange-200"
           />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
-            {/* Action Queue */}
-            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-full">
+            {/* Column 1 (4 cols): Cross-System Action Queue */}
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-full">
               <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-orange-600" />
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    คิวงานรอดำเนินการข้ามทุกระบบ ({actionRows.length} กลุ่มงาน)
+                <div className="flex items-center gap-2 min-w-0">
+                  <Clock className="w-4 h-4 text-orange-600 shrink-0" />
+                  <h3 className="text-xs font-bold text-slate-900 truncate">
+                    คิวงานรอดำเนินการ ({actionRows.length} กลุ่ม)
                   </h3>
                 </div>
-                <span className="text-[11px] text-slate-500">คลิกเพื่อเข้าจัดการทันที</span>
+                <span className="text-[11px] text-slate-500 shrink-0">คลิกเพื่อจัดการ</span>
               </div>
 
               {actionRows.length === 0 ? (
@@ -2012,150 +2012,206 @@ export const SystemOverviewDashboard: React.FC<SystemOverviewDashboardProps> = (
                       key={row.id}
                       type="button"
                       onClick={row.onClick}
-                      className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex flex-wrap items-center justify-between gap-3"
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition-colors flex flex-col gap-1"
                     >
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`inline-flex px-2 py-0.5 rounded border text-[10px] font-semibold ${row.systemCls}`}
-                          >
-                            {row.systemLabel}
-                          </span>
-                          <span className="text-xs font-semibold text-slate-900">{row.title}</span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 truncate">{row.subtitle}</p>
-                      </div>
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        {row.amount !== undefined && row.amount > 0 && (
-                          <span className="font-mono text-xs font-semibold text-slate-900 tabular-nums">
-                            {formatCurrency(row.amount, true)}
-                          </span>
-                        )}
-                        <span className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 rounded-md">
-                          <span>เปิดดู</span>
-                          <ArrowRight className="w-3 h-3" />
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex px-2 py-0.5 rounded border text-[10px] font-semibold ${row.systemCls}`}
+                        >
+                          {row.systemLabel}
                         </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {row.amount !== undefined && row.amount > 0 && (
+                            <span className="font-mono text-[11px] font-semibold text-slate-900 tabular-nums">
+                              {formatCurrency(row.amount, true)}
+                            </span>
+                          )}
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                        </div>
                       </div>
+                      <div className="text-xs font-semibold text-slate-900 leading-snug">
+                        {row.title}
+                      </div>
+                      <p className="text-[11px] text-slate-500 truncate">{row.subtitle}</p>
                     </button>
                   ))}
                 </div>
               )}
 
-              <div className="mt-auto px-4 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
-                <span>รวมคิวรอส่งต่อทั้งหมด {actionRows.length} กลุ่มงาน</span>
-                <span className="font-mono text-slate-700">
-                  ภาระรอจ่ายรวม {formatCurrency(totalPendingObligation, true)}
+              <div className="mt-auto px-3.5 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+                <span>รวม {actionRows.length} กลุ่มงาน</span>
+                <span className="font-mono font-semibold text-slate-700">
+                  ยอดรอจ่าย {formatCurrency(totalPendingObligation, true)}
                 </span>
               </div>
             </div>
 
-            {/* Warning Lights + Upcoming Forecast (Equal Column Height) */}
-            <div className="lg:col-span-5 flex flex-col gap-3.5 h-full">
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden flex-1 flex flex-col">
-                <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-                  <div className="flex items-center gap-2">
-                    <ShieldAlert className="w-4 h-4 text-rose-600" />
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                      ไฟเตือนความเสี่ยง &amp; ความสมบูรณ์ข้อมูล ({riskRows.length})
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      requestCrossSystemNavigation({
-                        targetWorkspace: 'master_data',
-                        masterTab: 'partners',
-                      })
-                    }
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 shrink-0"
-                  >
-                    <Database className="w-3 h-3" />
-                    <span>ข้อมูลหลัก</span>
-                  </button>
+            {/* Column 2 (4 cols): Warning Lights & Master Data Completeness */}
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-full">
+              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
+                  <h3 className="text-xs font-bold text-slate-900 truncate">
+                    ไฟเตือนความเสี่ยง &amp; ข้อมูลหลัก ({riskRows.length})
+                  </h3>
                 </div>
-
-                {riskRows.length === 0 ? (
-                  <div className="flex-1 flex items-center justify-center p-6 text-center text-xs text-slate-500">
-                    ยังไม่พบรายการผิดปกติหรือเอกสารเลยกำหนดในขณะนี้
-                  </div>
-                ) : (
-                  <div className="flex-1 divide-y divide-slate-200">
-                    {riskRows.map((risk) => (
-                      <button
-                        key={risk.id}
-                        type="button"
-                        onClick={risk.onClick}
-                        className="w-full text-left px-4 py-2.5 hover:bg-slate-50 transition-colors flex items-start justify-between gap-3"
-                      >
-                        <div className="space-y-0.5 min-w-0">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-semibold ${risk.tagCls}`}
-                          >
-                            <AlertTriangle className="w-2.5 h-2.5" />
-                            {risk.tag}
-                          </span>
-                          <div className="text-xs font-semibold text-slate-900">{risk.title}</div>
-                          <div className="text-[11px] text-slate-500">{risk.detail}</div>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1" />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    requestCrossSystemNavigation({
+                      targetWorkspace: 'master_data',
+                      masterTab: 'partners',
+                    })
+                  }
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 shrink-0"
+                >
+                  <Database className="w-3 h-3" />
+                  <span>ข้อมูลหลัก</span>
+                </button>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-xs shrink-0">
-                <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-indigo-700" />
-                    <h3 className="font-bold text-slate-900">
-                      แผนรับ–จ่ายล่วงหน้า 30 วัน ({todoSummary.upcomingRows.length})
-                    </h3>
+              {riskRows.length === 0 ? (
+                <div className="flex-1 flex items-center justify-center p-6 text-center text-xs text-slate-500">
+                  ยังไม่พบรายการผิดปกติหรือเอกสารเลยกำหนดในขณะนี้
+                </div>
+              ) : (
+                <div className="flex-1 divide-y divide-slate-200">
+                  {riskRows.map((risk) => (
+                    <button
+                      key={risk.id}
+                      type="button"
+                      onClick={risk.onClick}
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition-colors flex items-start justify-between gap-2.5"
+                    >
+                      <div className="space-y-0.5 min-w-0">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-semibold ${risk.tagCls}`}
+                        >
+                          <AlertTriangle className="w-2.5 h-2.5" />
+                          {risk.tag}
+                        </span>
+                        <div className="text-xs font-semibold text-slate-900 leading-snug">
+                          {risk.title}
+                        </div>
+                        <div className="text-[11px] text-slate-500">{risk.detail}</div>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-auto px-3.5 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+                <span>คู่ค้าในระบบ {masterDataIssues.totalActivePartners} ราย</span>
+                <span className="font-mono text-slate-700">
+                  ขาด Tax/บัญชี{' '}
+                  {masterDataIssues.missingTaxIdPartners.length +
+                    masterDataIssues.missingBankPartners.length}{' '}
+                  จุด
+                </span>
+              </div>
+            </div>
+
+            {/* Column 3 (4 cols): Upcoming 30-Day Financial Plan */}
+            <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col h-full">
+              <div className="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Calendar className="w-4 h-4 text-indigo-700 shrink-0" />
+                  <h3 className="text-xs font-bold text-slate-900 truncate">
+                    แผนรับ–จ่ายล่วงหน้า 30 วัน ({todoSummary.upcomingRows.length})
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    requestCrossSystemNavigation({ targetWorkspace: 'finance', tab: 'todoist' });
+                    onOpenFinanceWorkspace();
+                  }}
+                  className="text-[11px] font-semibold text-blue-700 hover:underline shrink-0"
+                >
+                  เปิดแผนรับ–จ่าย →
+                </button>
+              </div>
+
+              {/* Cash Forecast Mini Summary */}
+              <div className="px-3.5 py-2 bg-slate-50/60 border-b border-slate-100 grid grid-cols-3 gap-1.5 text-center text-[10px] shrink-0">
+                <div className="p-1.5 rounded-lg bg-white border border-slate-200">
+                  <div className="text-slate-500">แผนรับค้าง</div>
+                  <div className="font-mono font-bold text-emerald-700 mt-0.5">
+                    +{formatCompactBaht(todoSummary.pendingIncomeAmt)}
                   </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-white border border-slate-200">
+                  <div className="text-slate-500">แผนจ่ายค้าง</div>
+                  <div className="font-mono font-bold text-rose-700 mt-0.5">
+                    -{formatCompactBaht(todoSummary.pendingExpenseAmt)}
+                  </div>
+                </div>
+                <div className="p-1.5 rounded-lg bg-white border border-slate-200">
+                  <div className="text-slate-500">เลยกำหนด</div>
+                  <div
+                    className={`font-mono font-bold mt-0.5 ${
+                      todoSummary.overdueCount > 0 ? 'text-rose-700' : 'text-slate-800'
+                    }`}
+                  >
+                    {todoSummary.overdueCount} รายการ
+                  </div>
+                </div>
+              </div>
+
+              {todoSummary.upcomingRows.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-6 text-center gap-2 text-xs text-slate-500">
+                  <span>ไม่มีรายการแผนรับ–จ่ายที่ถึงกำหนดภายใน 30 วัน</span>
                   <button
                     type="button"
                     onClick={() => {
                       requestCrossSystemNavigation({ targetWorkspace: 'finance', tab: 'todoist' });
                       onOpenFinanceWorkspace();
                     }}
-                    className="text-[11px] font-semibold text-blue-700 hover:underline shrink-0"
+                    className="px-3 py-1 rounded-lg bg-slate-50 border border-slate-300 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
                   >
-                    เปิดแผนรับ–จ่าย →
+                    วางแผนรับ–จ่ายล่วงหน้า
                   </button>
                 </div>
-                {todoSummary.upcomingRows.length === 0 ? (
-                  <div className="px-4 py-3 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                    <span>ไม่มีรายการรับ–จ่ายล่วงหน้าที่ถึงกำหนดในช่วง 30 วัน</span>
-                    <span className="font-mono text-slate-600 shrink-0">
-                      ค้างทั้งหมด {todoSummary.pendingCount} รายการ
-                    </span>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-slate-200">
-                    {todoSummary.upcomingRows.slice(0, 3).map((item) => (
-                      <div
-                        key={item.task.id}
-                        className="px-4 py-2 flex items-center justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-medium text-slate-900 truncate">{item.task.title}</div>
-                          <div className="text-[10px] text-slate-500 font-mono">
-                            {item.isOverdue ? 'เลยกำหนด ' : 'กำหนด '}
-                            {formatThaiDate(item.dueIso)}
-                          </div>
+              ) : (
+                <div className="flex-1 divide-y divide-slate-200">
+                  {todoSummary.upcomingRows.slice(0, 6).map((item) => (
+                    <div
+                      key={item.task.id}
+                      className="px-3.5 py-2.5 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-slate-900 truncate">
+                          {item.task.title}
                         </div>
-                        <span
-                          className={`font-mono font-semibold tabular-nums shrink-0 ${
-                            item.task.type === 'income' ? 'text-emerald-700' : 'text-rose-700'
+                        <div
+                          className={`text-[10px] font-mono ${
+                            item.isOverdue ? 'text-rose-600 font-semibold' : 'text-slate-500'
                           }`}
                         >
-                          {item.task.type === 'income' ? '+' : '-'}
-                          {formatCurrency(item.remainingAmount)}
-                        </span>
+                          {item.isOverdue ? 'เลยกำหนด ' : 'กำหนด '}
+                          {formatThaiDate(item.dueIso)}
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <span
+                        className={`font-mono text-xs font-semibold tabular-nums shrink-0 ${
+                          item.task.type === 'income' ? 'text-emerald-700' : 'text-rose-700'
+                        }`}
+                      >
+                        {item.task.type === 'income' ? '+' : '-'}
+                        {formatCurrency(item.remainingAmount)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-auto px-3.5 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
+                <span>ค้างทั้งหมด {todoSummary.pendingCount} รายการ</span>
+                <span className="font-mono text-slate-700">
+                  สุทธิ {todoSummary.pendingIncomeAmt - todoSummary.pendingExpenseAmt >= 0 ? '+' : ''}
+                  {formatCompactBaht(todoSummary.pendingIncomeAmt - todoSummary.pendingExpenseAmt)}
+                </span>
               </div>
             </div>
           </div>
