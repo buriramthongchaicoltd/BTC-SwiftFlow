@@ -629,9 +629,17 @@ export default function App({
       }
 
       if (data.จำนวนที่จ่าย > baselineStock) {
+        if (data.สถานะ === "อนุมัติแล้ว") {
+          triggerToast(
+            "ไม่อนุญาตให้เบิกน้ำมันเกินคงคลัง",
+            `ถัง ${targetTank["ชื่อคลัง/ถังเก็บ"]} คงเหลือ ${baselineStock} ${targetTank.หน่วยนับ || "ลิตร"} ไม่เพียงพอให้เบิก ${data.จำนวนที่จ่าย} ${targetTank.หน่วยนับ || "ลิตร"}`,
+            "error"
+          );
+          return;
+        }
         triggerToast(
-          "เตือนภัย: ยอดคงคลังติดลบ",
-          `เบิกพัสดุเกินยอดที่มี ยอดคงเหลือคาดการณ์จะติดลบ ${baselineStock - data.จำนวนที่จ่าย} ${targetTank.หน่วยนับ || "ลิตร"}`,
+          "เตือนภัย: ยอดขอเบิกเกินคงคลัง",
+          `คำขอเบิกเกินยอดที่มีอยู่ (${baselineStock} ${targetTank.หน่วยนับ || "ลิตร"}) จะไม่สามารถอนุมัติตัดสต็อกได้จนกว่าจะรับน้ำมันเข้าเพิ่ม`,
           "error"
         );
       }
@@ -1025,33 +1033,63 @@ export default function App({
         : `คำเตือน: หากกดเปลี่ยนสถานะ ยอดพัสดุที่เคยปรับสต๊อกชั่วคราวจะถูกยกเลิกการปรับทันที`,
       isWarning: !isApproved,
       onOk: () => {
-        const updatedDb = { ...db };
+        const latestDb = dbRef.current;
+        let updatedDb: Database = {
+          ...latestDb,
+          tanks: [...latestDb.tanks],
+          receipts: [...latestDb.receipts],
+          disbursements: [...latestDb.disbursements],
+        };
         if (detailType === "receipt") {
           const idx = updatedDb.receipts.findIndex((r) => r.IDรายการ === selectedRecord.IDรายการ);
           if (idx !== -1) {
-            const originalStatus = updatedDb.receipts[idx].สถานะ;
-            updatedDb.receipts[idx].สถานะ = status;
-            if (currentUser?.Name) {
-              updatedDb.receipts[idx].ผู้ตรวจสอบ = currentUser.Name;
+            const currentRec = updatedDb.receipts[idx];
+            const originalStatus = currentRec.สถานะ;
+            if (status !== "อนุมัติแล้ว" && getFuelReceiptBillingMap()[selectedRecord.IDรายการ]?.isLocked) {
+              triggerToast(
+                "ไม่สามารถเปลี่ยนสถานะได้",
+                "รายการนี้ถูกวางบิลและอนุมัติ/จ่ายแล้ว กรุณาแจ้งแก้ไขในระบบจัดซื้อก่อน",
+                "error"
+              );
+              return;
             }
+            updatedDb.receipts[idx] = {
+              ...currentRec,
+              สถานะ: status,
+              ...(currentUser?.Name ? { ผู้ตรวจสอบ: currentUser.Name } : {}),
+            };
             if (originalStatus !== "อนุมัติแล้ว" && status === "อนุมัติแล้ว") {
-              adjustStockForTransaction(updatedDb, "receipt", updatedDb.receipts[idx]["ชื่อสินค้า (คลัง)"], updatedDb.receipts[idx].จำนวนที่ซื้อ, "add");
+              updatedDb = adjustStockForTransaction(updatedDb, "receipt", currentRec["ชื่อสินค้า (คลัง)"], currentRec.จำนวนที่ซื้อ, "add");
             } else if (originalStatus === "อนุมัติแล้ว" && status !== "อนุมัติแล้ว") {
-              adjustStockForTransaction(updatedDb, "receipt", updatedDb.receipts[idx]["ชื่อสินค้า (คลัง)"], updatedDb.receipts[idx].จำนวนที่ซื้อ, "subtract");
+              updatedDb = adjustStockForTransaction(updatedDb, "receipt", currentRec["ชื่อสินค้า (คลัง)"], currentRec.จำนวนที่ซื้อ, "subtract");
             }
           }
         } else {
           const idx = updatedDb.disbursements.findIndex((d) => d.IDรายการ === selectedRecord.IDรายการ);
           if (idx !== -1) {
-            const originalStatus = updatedDb.disbursements[idx].สถานะ;
-            updatedDb.disbursements[idx].สถานะ = status;
-            if (currentUser?.Name) {
-              updatedDb.disbursements[idx].ผู้ตรวจสอบ = currentUser.Name;
-            }
+            const currentDisb = updatedDb.disbursements[idx];
+            const originalStatus = currentDisb.สถานะ;
             if (originalStatus !== "อนุมัติแล้ว" && status === "อนุมัติแล้ว") {
-              adjustStockForTransaction(updatedDb, "disbursement", updatedDb.disbursements[idx]["ชื่อสินค้า (คลัง)"], updatedDb.disbursements[idx].จำนวนที่จ่าย, "subtract");
+              const targetTank = findTank(updatedDb.tanks, currentDisb["ชื่อสินค้า (คลัง)"]);
+              const available = targetTank ? parseNum(targetTank.ปริมาณคงเหลือปัจจุบัน) : Infinity;
+              if (targetTank && parseNum(currentDisb.จำนวนที่จ่าย) > available) {
+                triggerToast(
+                  "ไม่อนุญาตให้อนุมัติเบิกเกินคงคลัง",
+                  `ถัง ${targetTank["ชื่อคลัง/ถังเก็บ"]} เหลือ ${available} ${targetTank.หน่วยนับ || "ลิตร"} ไม่พอสำหรับเบิก ${currentDisb.จำนวนที่จ่าย}`,
+                  "error"
+                );
+                return;
+              }
+            }
+            updatedDb.disbursements[idx] = {
+              ...currentDisb,
+              สถานะ: status,
+              ...(currentUser?.Name ? { ผู้ตรวจสอบ: currentUser.Name } : {}),
+            };
+            if (originalStatus !== "อนุมัติแล้ว" && status === "อนุมัติแล้ว") {
+              updatedDb = adjustStockForTransaction(updatedDb, "disbursement", currentDisb["ชื่อสินค้า (คลัง)"], currentDisb.จำนวนที่จ่าย, "subtract");
             } else if (originalStatus === "อนุมัติแล้ว" && status !== "อนุมัติแล้ว") {
-              adjustStockForTransaction(updatedDb, "disbursement", updatedDb.disbursements[idx]["ชื่อสินค้า (คลัง)"], updatedDb.disbursements[idx].จำนวนที่จ่าย, "add");
+              updatedDb = adjustStockForTransaction(updatedDb, "disbursement", currentDisb["ชื่อสินค้า (คลัง)"], currentDisb.จำนวนที่จ่าย, "add");
             }
           }
         }

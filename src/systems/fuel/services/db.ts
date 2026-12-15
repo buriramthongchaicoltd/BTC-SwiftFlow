@@ -486,10 +486,11 @@ export function adjustStockForTransaction(
       const tank = db.tanks[tankIndex];
       const change = direction === "add" ? parseNum(qty) : -parseNum(qty);
       const currentStock = parseNum(tank.ปริมาณคงเหลือปัจจุบัน);
-      const nextStock = currentStock + change;
-      // Allow negative stock balance if disbursements exceed receipts
-      tank.ปริมาณคงเหลือปัจจุบัน = Math.min(parseNum(tank.ความจุสูงสุด) || 999999, nextStock);
-      db.tanks[tankIndex] = tank;
+      const nextStock = Math.max(0, currentStock + change);
+      db.tanks[tankIndex] = {
+        ...tank,
+        ปริมาณคงเหลือปัจจุบัน: Math.min(parseNum(tank.ความจุสูงสุด) || 999999, nextStock),
+      };
     }
   }
   return db;

@@ -23,6 +23,7 @@ const STORAGE_KEY = 'btc_swiftflow_billing_handoffs_v1';
 const SANDBOX_STORAGE_KEY = 'btc_swiftflow_sandbox_billing_handoffs_v1';
 export const BILLING_HANDOFF_EVENT = 'btc-swiftflow:billing-handoffs-updated';
 export type ProcurementHandoffMode = 'live' | 'sandbox';
+export type HandoffSourceType = 'billing' | 'ipc' | 'fuel_receipt' | 'fuel_disbursement';
 
 function getStorageKey(mode: ProcurementHandoffMode): string {
   return mode === 'sandbox' ? SANDBOX_STORAGE_KEY : STORAGE_KEY;
@@ -177,7 +178,7 @@ export async function syncProcurementMasterDataToFinance(workspace: ProjectWorks
 export interface BillingHandoffSnapshot {
   id: string;
   status: 'pending' | 'linked';
-  sourceType?: 'billing';
+  sourceType?: HandoffSourceType;
   sourceDocumentId: string;
   sourceDocumentNo: string;
   rrNo: string;
@@ -1148,3 +1149,136 @@ export function mergeBillingHandoffMasterData(
     companyCode: company.code
   };
 }
+
+export interface FuelHandoffInput {
+  sourceType: 'fuel_receipt' | 'fuel_disbursement';
+  sourceDocumentId: string;
+  sourceDocumentNo: string;
+  billDate: string;
+  dueDate: string;
+  project: {
+    id: string;
+    code: string;
+    name: string;
+    companyCode: string;
+    companyName: string;
+  };
+  company: {
+    id: string;
+    code: string;
+    name: string;
+    taxId: string;
+    address: string;
+    phone?: string;
+    isActive: boolean;
+  };
+  supplier: {
+    id?: string;
+    name: string;
+    taxId?: string;
+    branch?: string;
+    address?: string;
+    phone?: string;
+    bankName?: string;
+    bankBranch?: string;
+    accountNo?: string;
+    accountName?: string;
+  };
+  totalPreVat: number;
+  vatAmount: number;
+  whtAmount: number;
+  totalNet: number;
+  remarks: string;
+}
+
+export function publishFuelHandoff(
+  input: FuelHandoffInput,
+  mode: ProcurementHandoffMode = 'live'
+): void {
+  const current = readHandoffs(mode);
+  const id = `fuel:${input.sourceType}:${input.sourceDocumentId}`;
+  const existing = current.find((handoff) => handoff.id === id);
+  if (existing?.status === 'linked') return;
+
+  const next: BillingHandoffSnapshot = {
+    ...input,
+    id,
+    status: 'pending',
+    sourceType: input.sourceType,
+    sourceDocumentId: input.sourceDocumentId,
+    sourceDocumentNo: input.sourceDocumentNo,
+    rrNo: input.sourceDocumentNo,
+    verifiedAt: new Date().toISOString(),
+    invoiceNo: input.sourceDocumentNo,
+    billDate: input.billDate,
+    dueDate: input.dueDate,
+    hasVat: input.vatAmount > 0,
+    whtRate: 0,
+    vendorTotal: input.totalNet,
+    totalPreVat: input.totalPreVat,
+    vatAmount: input.vatAmount,
+    whtAmount: input.whtAmount,
+    totalNet: input.totalNet,
+    diffAmount: 0,
+    materialTrack: 'fuel',
+    billingLeg: 'material',
+    paymentMethod: undefined,
+    instrumentNo: undefined,
+    project: {
+      id: input.project.id,
+      code: input.project.code,
+      name: input.project.name,
+      companyId: undefined,
+      budgetTotal: 0,
+      startKm: '',
+      endKm: '',
+      startDate: '',
+      endDate: '',
+      status: 'กำลังดำเนินงาน',
+    },
+    company: {
+      id: input.company.id,
+      code: input.company.code,
+      name: input.company.name,
+      branchCode: undefined,
+      branch: undefined,
+      taxId: input.company.taxId,
+      address: input.company.address,
+      phone: input.company.phone,
+      isActive: input.company.isActive,
+    },
+    supplier: {
+      id: input.supplier.id,
+      name: input.supplier.name,
+      taxId: input.supplier.taxId,
+      branchCode: undefined,
+      branch: input.supplier.branch,
+      address: input.supplier.address,
+      entityType: undefined,
+      bankName: input.supplier.bankName,
+      bankBranch: input.supplier.bankBranch,
+      accountNo: input.supplier.accountNo,
+      accountName: input.supplier.accountName,
+      pndForm: undefined,
+    },
+    remarks: input.remarks,
+    createdAt: new Date().toISOString(),
+  };
+
+  writeHandoffs(
+    existing
+      ? current.map((h) => (h.id === id ? next : h))
+      : [next, ...current],
+    mode
+  );
+}
+
+export function getPendingFuelHandoffsUnified(
+  mode: ProcurementHandoffMode = 'live'
+): BillingHandoffSnapshot[] {
+  return readHandoffs(mode).filter(
+    (h): h is BillingHandoffSnapshot =>
+      h.status === 'pending' && (h.sourceType === 'fuel_receipt' || h.sourceType === 'fuel_disbursement')
+  ) as BillingHandoffSnapshot[];
+}
+

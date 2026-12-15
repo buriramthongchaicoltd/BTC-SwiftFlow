@@ -131,14 +131,21 @@ export function createProcurementPrFromRepairOrParts(
 
   const fuelDb = readFuelWorkspaceRaw();
   const fuelProjects = Array.isArray(fuelDb.projects) ? fuelDb.projects : [];
+  const cleanProjectName = (input.projectName || '').trim();
+  if (!cleanProjectName) {
+    throw new Error('กรุณาระบุโครงการให้ตรงกับระบบจัดซื้อก่อนสร้างใบขอซื้อ (PR)');
+  }
   const projectId = resolveProcurementProjectIdForFuelProject(
-    input.projectName,
+    cleanProjectName,
     ws.projects,
-    fuelProjects
+    fuelProjects,
+    { allowFallbackToFirstActive: false }
   );
-  const targetProject = ws.projects.find((p) => p.id === projectId) || ws.projects[0];
+  const targetProject = projectId ? ws.projects.find((p) => p.id === projectId) : undefined;
   if (!targetProject) {
-    throw new Error('ไม่พบโครงการปลายทางในระบบจัดซื้อ');
+    throw new Error(
+      `ไม่พบโครงการ "${cleanProjectName}" ในระบบจัดซื้อ กรุณาเชื่อมโยงหรือเลือกชื่อโครงการให้ตรงกันก่อนสร้าง PR`
+    );
   }
 
   const existingPrNos = (ws.purchaseRequisitions || [])
@@ -287,7 +294,8 @@ export function loadRepairAndPartsAsDos(
     const targetProjectId = resolveProcurementProjectIdForFuelProject(
       tx.project,
       projectList,
-      fuelProjects
+      fuelProjects,
+      { allowFallbackToFirstActive: false }
     );
     if (targetProjectId !== project.id) return;
 
@@ -357,7 +365,8 @@ export function loadRepairAndPartsAsDos(
     const targetProjectId = resolveProcurementProjectIdForFuelProject(
       t.project,
       projectList,
-      fuelProjects
+      fuelProjects,
+      { allowFallbackToFirstActive: false }
     );
     if (targetProjectId !== project.id) return;
 

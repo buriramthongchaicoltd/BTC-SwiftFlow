@@ -14,6 +14,9 @@ import type {
 import {
   mergeBillingHandoffMasterData,
   type BillingHandoffSnapshot,
+  publishFuelHandoff,
+  type FuelHandoffInput,
+  getPendingFuelHandoffsUnified,
 } from './billingToDisbursement';
 import { getCentralMasterDataStore } from './sharedMasterData';
 
@@ -129,26 +132,148 @@ function purgePendingLegacyFuelHandoffs(): void {
   }
 }
 
-// Fuel Disbursement is strictly internal tank/machinery usage, and Fuel Receipt now enters
-// Procurement Billing (VR) first before Finance DBM. Never queue direct pending DBMs from Fuel.
 export function publishFuelReceiptHandoff(
-  _record: Receipt,
-  _project?: Project,
-  _merchant?: Merchant
+  record: Receipt,
+  project?: Project,
+  merchant?: Merchant
 ): void {
-  purgePendingLegacyFuelHandoffs();
+  if (!project || !merchant) {
+    purgePendingLegacyFuelHandoffs();
+    return;
+  }
+  const projectName = project['ชื่อโครงการ/ไซต์งาน'] || '';
+  const input: FuelHandoffInput = {
+    sourceType: 'fuel_receipt',
+    sourceDocumentId: record.IDรายการ,
+    sourceDocumentNo: record.เลขที่ใบส่งสินค้า || record.IDรายการ,
+    billDate: normalizeDate(record.วันที่รับเข้า),
+    dueDate: normalizeDate(record.วันที่รับเข้า),
+    project: {
+      id: project.sourceId || record.IDรายการ,
+      code: project.รหัสโครงการ || '',
+      name: projectName,
+      companyCode: project.companyCode || '',
+      companyName: project.companyName || '',
+    },
+    company: {
+      id: '',
+      code: project.companyCode || '',
+      name: project.companyName || '',
+      taxId: '',
+      address: '',
+      isActive: true,
+    },
+    supplier: {
+      name: (record.ร้านค้า || '').trim() || 'ผู้จำหน่ายน้ำมัน',
+      taxId: undefined,
+      address: undefined,
+      bankName: undefined,
+      bankBranch: undefined,
+      accountNo: undefined,
+      accountName: undefined,
+    },
+    totalPreVat: round2(Number(record.จำนวนที่ซื้อ || 0) * Number(record.ราคา || 0)),
+    vatAmount: 0,
+    whtAmount: 0,
+    totalNet: Number(record.มูลค่ารวม || 0),
+    remarks: (record.หมายเหตุ || '').trim() || `ส่งต่อจากใบรับน้ำมัน ${record.IDรายการ}`,
+  };
+  publishFuelHandoff(input);
 }
 
 export function publishFuelDisbursementHandoff(
-  _record: FuelDisbursement,
-  _project?: Project
+  record: FuelDisbursement,
+  project?: Project
 ): void {
-  purgePendingLegacyFuelHandoffs();
+  if (!project) {
+    purgePendingLegacyFuelHandoffs();
+    return;
+  }
+  const projectName = project['ชื่อโครงการ/ไซต์งาน'] || '';
+  const input: FuelHandoffInput = {
+    sourceType: 'fuel_disbursement',
+    sourceDocumentId: record.IDรายการ,
+    sourceDocumentNo: record.IDรายการ,
+    billDate: normalizeDate(record.วันที่),
+    dueDate: normalizeDate(record.วันที่),
+    project: {
+      id: project.sourceId || record.IDรายการ,
+      code: project.รหัสโครงการ || '',
+      name: projectName,
+      companyCode: project.companyCode || '',
+      companyName: project.companyName || '',
+    },
+    company: {
+      id: '',
+      code: project.companyCode || '',
+      name: project.companyName || '',
+      taxId: '',
+      address: '',
+      isActive: true,
+    },
+    supplier: {
+      name: (record['ผู้เบิก/คนขับ'] || '').trim() || 'ผู้จำหน่ายน้ำมัน',
+      taxId: undefined,
+      address: undefined,
+      bankName: undefined,
+      bankBranch: undefined,
+      accountNo: undefined,
+      accountName: undefined,
+    },
+    totalPreVat: Number(record.มูลค่ารวม || 0),
+    vatAmount: 0,
+    whtAmount: 0,
+    totalNet: Number(record.มูลค่ารวม || 0),
+    remarks: (record.หมายเหตุ || '').trim() || `ส่งต่อจากใบเบิกน้ำมัน ${record.IDรายการ}`,
+  };
+  publishFuelHandoff(input);
 }
 
 export function getPendingFuelHandoffs(): FuelHandoffSnapshot[] {
-  purgePendingLegacyFuelHandoffs();
-  return [];
+  const unified = getPendingFuelHandoffsUnified('live');
+  return unified.map((h) => ({
+    id: h.id,
+    status: h.status,
+    sourceType: h.sourceType === 'fuel_disbursement' ? 'disbursement' : 'receipt',
+    sourceDocumentId: h.sourceDocumentId,
+    sourceDocumentNo: h.sourceDocumentNo,
+    billDate: h.billDate,
+    dueDate: h.dueDate,
+    project: {
+      id: h.project.id,
+      code: h.project.code,
+      name: h.project.name,
+      companyCode: h.project.companyId || '',
+      companyName: '',
+    },
+    company: {
+      id: h.company.id,
+      code: h.company.code,
+      name: h.company.name,
+      taxId: h.company.taxId,
+      address: h.company.address,
+      phone: h.company.phone,
+      isActive: h.company.isActive,
+    },
+    supplier: {
+      id: h.supplier.id,
+      name: h.supplier.name,
+      taxId: h.supplier.taxId,
+      branch: h.supplier.branch,
+      address: h.supplier.address,
+      bankName: h.supplier.bankName,
+      bankBranch: h.supplier.bankBranch,
+      accountNo: h.supplier.accountNo,
+      accountName: h.supplier.accountName,
+    },
+    totalPreVat: h.totalPreVat,
+    vatAmount: h.vatAmount,
+    whtAmount: h.whtAmount,
+    totalNet: h.totalNet,
+    remarks: h.remarks,
+    createdAt: h.createdAt,
+    linkedDisbursementId: h.linkedDisbursementId,
+  }));
 }
 
 export function getAllFuelHandoffs(): FuelHandoffSnapshot[] {
@@ -212,7 +337,8 @@ function resolveFallbackPrimaryProjectId(allProjects: ProcurementProject[]): str
 export function resolveProcurementProjectIdForFuelProject(
   fuelProjectName: string | undefined,
   allProjects: ProcurementProject[],
-  fuelProjects: Project[] = []
+  fuelProjects: Project[] = [],
+  options: { allowFallbackToFirstActive?: boolean } = {}
 ): string {
   if (allProjects.length === 0) return '';
   const needle = (fuelProjectName || '').trim().toLowerCase();
@@ -240,7 +366,9 @@ export function resolveProcurementProjectIdForFuelProject(
       if (byCode) return byCode.id;
     }
   }
-  return resolveFallbackPrimaryProjectId(allProjects);
+  return options.allowFallbackToFirstActive === false
+    ? ''
+    : resolveFallbackPrimaryProjectId(allProjects);
 }
 
 export function loadApprovedFuelReceiptsAsDos(
@@ -269,7 +397,8 @@ export function loadApprovedFuelReceiptsAsDos(
     const targetProjectId = resolveProcurementProjectIdForFuelProject(
       r.โครงการ,
       projectList,
-      fuelProjects
+      fuelProjects,
+      { allowFallbackToFirstActive: false }
     );
     if (targetProjectId !== project.id) return;
 

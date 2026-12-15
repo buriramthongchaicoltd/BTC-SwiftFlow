@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { DOCUMENT_LABELS } from '../../documentTerminology';
+import { BillingHandoffSnapshot, IpcHandoffSnapshot } from '../../integrations/billingToDisbursement';
 import { Transaction, TodoTask, ViewTab, Disbursement, UserRole } from './types';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
@@ -253,8 +254,8 @@ export default function App({ startInDemoMode = false }: { startInDemoMode?: boo
       setPreselectedPlanTask(null);
       setNewDisbursementInitialData({
         ...(handoff.sourceType === 'ipc'
-          ? getIpcHandoffDbmPrefill(handoff)
-          : getBillingHandoffDbmPrefill(handoff)),
+          ? getIpcHandoffDbmPrefill(handoff as IpcHandoffSnapshot)
+          : getBillingHandoffDbmPrefill(handoff as BillingHandoffSnapshot)),
         company: mergedMasterData.companyCode
       });
       setDbmFormOriginTab(currentTab);

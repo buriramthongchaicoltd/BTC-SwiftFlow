@@ -280,6 +280,9 @@ export default function App({
   const [workspace, setWorkspace] = useState<ProjectWorkspaceData | null>(null);
   const workspaceRef = useRef<ProjectWorkspaceData | null>(null);
   workspaceRef.current = workspace;
+  const procurementInstanceIdRef = useRef<string>(
+    `proc-${workspaceMode}-${Math.random().toString(36).slice(2, 8)}`
+  );
 
   const [activeProjectId, setActiveProjectId] = useState<string>(selectedProjectId || '');
   const [activeSection, setActiveSection] = useState<NavigationSection>(initialSection);
@@ -521,7 +524,16 @@ export default function App({
   }, []);
 
   useEffect(() => {
-    const handleProcurementWorkspaceSync = () => {
+    const handleProcurementWorkspaceSync = (event: Event) => {
+      const detail = (event as CustomEvent<{ originInstanceId?: string }>).detail;
+      if (detail?.originInstanceId === procurementInstanceIdRef.current) return;
+      void procurementRepo.loadWorkspace().then((fresh) => {
+        workspaceRef.current = fresh;
+        setWorkspace(fresh);
+      });
+    };
+    const handleStorageSync = (event: StorageEvent) => {
+      if (event.key !== PROCUREMENT_WORKSPACE_STORAGE_KEY) return;
       void procurementRepo.loadWorkspace().then((fresh) => {
         workspaceRef.current = fresh;
         setWorkspace(fresh);
@@ -531,9 +543,11 @@ export default function App({
       setFuelWorkspaceRevision((n) => n + 1);
     };
     window.addEventListener(PROCUREMENT_WORKSPACE_SYNC_EVENT, handleProcurementWorkspaceSync);
+    window.addEventListener('storage', handleStorageSync);
     window.addEventListener(FUEL_WORKSPACE_SYNC_EVENT, handleFuelWorkspaceSync);
     return () => {
       window.removeEventListener(PROCUREMENT_WORKSPACE_SYNC_EVENT, handleProcurementWorkspaceSync);
+      window.removeEventListener('storage', handleStorageSync);
       window.removeEventListener(FUEL_WORKSPACE_SYNC_EVENT, handleFuelWorkspaceSync);
     };
   }, []);
@@ -722,7 +736,13 @@ export default function App({
           void procurementRepo
             .saveWorkspace(next)
             .then(() => {
+              workspaceRef.current = next;
               syncSharedMasterData(next);
+              window.dispatchEvent(
+                new CustomEvent(PROCUREMENT_WORKSPACE_SYNC_EVENT, {
+                  detail: { originInstanceId: procurementInstanceIdRef.current },
+                })
+              );
               window.dispatchEvent(new Event('btc-swiftflow:billing-status-updated'));
               try {
                 afterPersist?.(next);
@@ -2952,6 +2972,7 @@ export default function App({
     const prNos = matchingPrs.map((pr) => pr.prNo);
     const prNoSet = new Set(prNos.map((n) => n.trim().toLowerCase()));
 
+    const isAdminUser = role === 'admin';
     const createdPo: PurchaseOrder = {
       ...payload,
       id: `po-${Date.now()}`,
@@ -2961,14 +2982,13 @@ export default function App({
       sourceType: 'FROM_PR',
       prIds: selectedPrIds,
       prNos,
-      approvalStatus: 'APPROVED',
+      approvalStatus: isAdminUser ? 'APPROVED' : 'PENDING_APPROVAL',
       createdByRole: role,
       officeReviewedBy:
         role === 'office' ? 'ฝ่ายจัดซื้อ-บัญชี (Office)' : undefined,
       officeReviewedAt: role === 'office' ? nowDay : undefined,
-      approvedBy:
-        role === 'admin' ? 'ผู้บริหาร / Admin' : 'ฝ่ายจัดซื้อ-บัญชี (Office)',
-      approvedAt: nowDay,
+      approvedBy: isAdminUser ? 'ผู้บริหาร / Admin' : undefined,
+      approvedAt: isAdminUser ? nowDay : undefined,
       revisionNote: undefined,
       revisionTargetRole: undefined,
     };
@@ -3070,7 +3090,7 @@ export default function App({
           })),
         }
       : po;
-    const canImmediateApprove = !isSite;
+    const canImmediateApprove = isAdmin;
     const created: PurchaseOrder = {
       ...sanitizedPo,
       id: `po-${Date.now()}`,
@@ -3081,11 +3101,7 @@ export default function App({
       createdByRole: role,
       officeReviewedBy: role === 'office' ? 'ฝ่ายจัดซื้อ-บัญชี (Office)' : undefined,
       officeReviewedAt: role === 'office' ? nowDay : undefined,
-      approvedBy: isAdmin
-        ? 'ผู้บริหาร / Admin'
-        : canImmediateApprove
-        ? 'ฝ่ายจัดซื้อ-บัญชี (Office)'
-        : undefined,
+      approvedBy: canImmediateApprove ? 'ผู้บริหาร / Admin' : undefined,
       approvedAt: canImmediateApprove ? nowDay : undefined,
       revisionNote: undefined,
       revisionTargetRole: undefined,
@@ -3148,12 +3164,12 @@ export default function App({
         isLocked: false,
         createdAt: nowIso,
         sourceType: payload.sourceType || 'DIRECT_PO',
-        approvalStatus: 'APPROVED',
+        approvalStatus: isAdmin ? 'APPROVED' : 'PENDING_APPROVAL',
         createdByRole: role,
         officeReviewedBy: role === 'office' ? 'ฝ่ายจัดซื้อ-บัญชี (Office)' : undefined,
         officeReviewedAt: role === 'office' ? nowDay : undefined,
-        approvedBy: isAdmin ? 'ผู้บริหาร / Admin' : 'ฝ่ายจัดซื้อ-บัญชี (Office)',
-        approvedAt: nowDay,
+        approvedBy: isAdmin ? 'ผู้บริหาร / Admin' : undefined,
+        approvedAt: isAdmin ? nowDay : undefined,
         revisionNote: undefined,
         revisionTargetRole: undefined,
       }));
@@ -3247,13 +3263,9 @@ export default function App({
             ? 'ฝ่ายจัดซื้อ-บัญชี (Office)'
             : p.officeReviewedBy,
           officeReviewedAt: isSite ? undefined : isOffice ? nowDay : p.officeReviewedAt,
-          approvalStatus: !isSite ? ('APPROVED' as const) : ('PENDING_APPROVAL' as const),
-          approvedBy: isAdmin
-            ? 'ผู้บริหาร / Admin'
-            : !isSite
-            ? 'ฝ่ายจัดซื้อ-บัญชี (Office)'
-            : undefined,
-          approvedAt: !isSite ? nowDay : undefined,
+          approvalStatus: isAdmin ? ('APPROVED' as const) : ('PENDING_APPROVAL' as const),
+          approvedBy: isAdmin ? 'ผู้บริหาร / Admin' : undefined,
+          approvedAt: isAdmin ? nowDay : undefined,
           revisionNote: undefined,
           revisionTargetRole: undefined,
         };
