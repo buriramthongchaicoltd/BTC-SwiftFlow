@@ -28,7 +28,7 @@ export function RFQFormTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        tagText="เอกสารส่งภายนอก / Official RFQ"
+        tagText="เอกสารส่งภายนอก"
         tagClass="border-slate-900 bg-slate-100 text-slate-900"
         titleTh="ใบขอสอบราคา"
         titleEn="(REQUEST FOR QUOTATION : RFQ)"
@@ -353,8 +353,6 @@ export function PAApprovalTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        tagText="ใบขออนุมัติสั่งซื้อ / PA Note"
-        tagClass="border-emerald-900 bg-emerald-100 text-emerald-950"
         titleTh="ใบอนุมัติสั่งซื้อวัสดุ"
         titleEn="(PROCUREMENT APPROVAL : PA)"
         subDepartment="ฝ่ายบริหารงานจัดซื้อและพัสดุโครงการ"

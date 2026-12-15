@@ -35,8 +35,6 @@ export function SAApprovalTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        tagText="ใบขออนุมัติสั่งจ้าง / SA Note"
-        tagClass="border-amber-900 bg-amber-100 text-amber-950"
         titleTh="ใบอนุมัติสั่งจ้างเหมา"
         titleEn="(SUBCONTRACT APPROVAL : SA)"
         subDepartment="ฝ่ายบริหารสัญญาและจ้างเหมาช่วงงานก่อสร้าง"
@@ -907,8 +905,6 @@ export function DeliveryNoteTemplate({
     <div className="space-y-4 text-slate-900 text-xs leading-relaxed bg-white p-6 border border-slate-300 print:border-none print:p-0">
       <UnifiedDocumentHeader
         company={company}
-        tagText="ใบตรวจรับพัสดุ / GRN"
-        tagClass="border-sky-900 bg-sky-100 text-sky-950"
         titleTh="ใบส่งของ / ตรวจรับพัสดุ"
         titleEn="(GOODS RECEIVING NOTE : GRN)"
         subDepartment="ฝ่ายคลังพัสดุและตรวจสอบคุณภาพหน้างาน (QC / Site Receiving)"

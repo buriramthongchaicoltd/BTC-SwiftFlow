@@ -171,8 +171,6 @@ export function PaymentVoucherTemplate({
 
       <UnifiedDocumentHeader
         company={company}
-        tagText="Official Payment Voucher"
-        tagClass="border-emerald-800 bg-emerald-50 text-emerald-950"
         titleTh="ใบสำคัญจ่าย"
         titleEn="PAYMENT VOUCHER"
         rightPaddingClass={resolvedPaid ? 'pr-28 sm:pr-32' : ''}
@@ -701,8 +699,6 @@ export function MaterialBackchargeTemplate({
       <div className="space-y-4">
         <UnifiedDocumentHeader
           company={company}
-          tagText="ใบหักผู้รับเหมา / Backcharge"
-          tagClass="border-rose-800 bg-rose-50 text-rose-950"
           titleTh="ใบสำคัญตัดหักค่าวัสดุผู้รับเหมา"
           titleEn="MATERIAL BACKCHARGE VOUCHER (DED)"
           projectLine={projectName ? `โครงการ: ${projectName}` : undefined}
@@ -949,8 +945,6 @@ export function SupplierBillingSlipTemplate({
       <div className="space-y-4">
         <UnifiedDocumentHeader
           company={company}
-          tagText={isFreight ? 'Freight Billing Summary' : 'Supplier Billing Summary'}
-          tagClass="border-blue-800 bg-blue-50 text-blue-950"
           titleTh={effectiveTitle}
           titleEn={isFreight ? 'FREIGHT BILLING RECEIPT (FRT)' : 'SUPPLIER BILLING RECEIPT (VR)'}
           projectLine={projectName ? `โครงการ: ${projectName}` : undefined}

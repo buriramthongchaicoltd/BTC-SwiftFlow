@@ -95,8 +95,6 @@ export function ReceiptVoucherTemplate({
 
       <UnifiedDocumentHeader
         company={company}
-        tagText="Official Receipt Voucher"
-        tagClass="border-blue-800 bg-blue-50 text-blue-950"
         titleTh="ใบสำคัญรับ (RV)"
         titleEn="RECEIPT VOUCHER"
         docNoLabel="เลขที่ RV"
