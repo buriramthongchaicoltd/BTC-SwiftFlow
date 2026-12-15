@@ -101,13 +101,20 @@ const DEFAULT_DEMO_USER: User = {
   Role: "ผู้ดูแลระบบสูงสุด",
 };
 
-function mergeSharedMasterData(database: Database, central: CentralMasterDataStore): Database {
+function mergeSharedMasterData(
+  database: Database,
+  central: CentralMasterDataStore,
+  options: { syncOperationalMaster?: boolean } = {}
+): Database {
   const primaryCompany =
     central.companies.find((company) => company.isPrimary && company.isActive !== false) ||
     central.companies.find((company) => company.isActive !== false) ||
     central.companies[0];
 
   const existingSettings = database.systemSettings || DEFAULT_SYSTEM_SETTINGS;
+  // Only update operational fleet/tank/inventory master tables when explicitly edited in Central Master Data
+  // or when local database has none yet; never let Finance/Procurement events overwrite live tank stocks or vehicle statuses.
+  const syncOperational = options.syncOperationalMaster === true;
 
   return {
     ...database,
@@ -128,12 +135,18 @@ function mergeSharedMasterData(database: Database, central: CentralMasterDataSto
         เลขบัญชี: merchant.bankAccount,
         ข้อมูลติดต่อ: merchant.phone,
       })),
-    tanks: central.tanks,
-    vehicles: central.vehicles,
-    drivers: central.drivers,
-    mechanics: central.mechanics || database.mechanics || [],
-    spareParts: central.spareParts || database.spareParts || [],
-    users: central.users,
+    tanks: syncOperational || database.tanks.length === 0 ? central.tanks : database.tanks,
+    vehicles: syncOperational || database.vehicles.length === 0 ? central.vehicles : database.vehicles,
+    drivers: syncOperational || (database.drivers || []).length === 0 ? central.drivers : database.drivers,
+    mechanics:
+      syncOperational || (database.mechanics || []).length === 0
+        ? central.mechanics || database.mechanics || []
+        : database.mechanics || [],
+    spareParts:
+      syncOperational || (database.spareParts || []).length === 0
+        ? central.spareParts || database.spareParts || []
+        : database.spareParts || [],
+    users: syncOperational || database.users.length === 0 ? central.users : database.users,
     systemSettings: {
       ...existingSettings,
       company: {
@@ -249,7 +262,9 @@ export default function App({
       const detail = (event as CustomEvent<{ source?: string; store?: CentralMasterDataStore }>).detail;
       if (!detail?.store || detail.source === 'fuel') return;
       setDb((prev) => {
-        const merged = mergeSharedMasterData(prev, detail.store!);
+        const merged = mergeSharedMasterData(prev, detail.store!, {
+          syncOperationalMaster: detail.source === 'central',
+        });
         persistFuelWorkspaceToLocal(merged);
         return merged;
       });
@@ -257,7 +272,8 @@ export default function App({
     const handleFuelWorkspaceSync = () => {
       const reloaded = mergeSharedMasterData(
         loadPersistedFuelDatabase(),
-        getCentralMasterDataStore()
+        getCentralMasterDataStore(),
+        { syncOperationalMaster: false }
       );
       setDb(reloaded);
     };
@@ -1452,15 +1468,6 @@ export default function App({
       "บันทึกการตั้งค่าลงในเบราว์เซอร์เรียบร้อยแล้ว"
     );
   };
-
-  useEffect(() => {
-    setDb((current) =>
-      mergeSharedMasterData(
-        current,
-        centralMasterData || getCentralMasterDataStore()
-      )
-    );
-  }, [centralMasterData]);
 
   const pendingRelocationsCount = (db.relocationRequests || []).filter(
     (r) => r.status === "รอส่งมอบ" || r.status === "อยู่ระหว่างเคลื่อนย้าย"

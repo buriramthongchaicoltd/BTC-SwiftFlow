@@ -246,10 +246,14 @@ export interface IpcHandoffSnapshot {
   sourceType: 'ipc';
   sourceDocumentId: string;
   sourceDocumentNo: string;
+  contractNo?: string;
   verifiedAt: string;
   ipcPeriod: string;
   billDate: string;
   dueDate: string;
+  workExclVat?: number;
+  workVat?: number;
+  whtRate?: 1 | 3;
   totalNet: number;
   whtAmount: number;
   retentionWithheld: number;
@@ -292,6 +296,14 @@ function isOptionalString(value: unknown): boolean {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isOptionalFiniteNumber(value: unknown): boolean {
+  return value === undefined || isFiniteNumber(value);
+}
+
+function round2Handoff(n: number): number {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
 function isBillingHandoffSnapshot(value: unknown): value is BillingHandoffSnapshot {
@@ -378,10 +390,14 @@ function isIpcHandoffSnapshot(value: unknown): value is IpcHandoffSnapshot {
     value.sourceType === 'ipc' &&
     isString(value.sourceDocumentId) &&
     isString(value.sourceDocumentNo) &&
+    isOptionalString(value.contractNo) &&
     isString(value.verifiedAt) &&
     isString(value.ipcPeriod) &&
     isString(value.billDate) &&
     isString(value.dueDate) &&
+    isOptionalFiniteNumber(value.workExclVat) &&
+    isOptionalFiniteNumber(value.workVat) &&
+    (value.whtRate === undefined || value.whtRate === 1 || value.whtRate === 3) &&
     isFiniteNumber(value.totalNet) &&
     isFiniteNumber(value.whtAmount) &&
     isFiniteNumber(value.retentionWithheld) &&
@@ -682,10 +698,14 @@ export function createIpcHandoffSnapshot(
     sourceType: 'ipc',
     sourceDocumentId: doc.id,
     sourceDocumentNo: doc.docNo,
+    contractNo: doc.contractNo,
     verifiedAt: doc.verifiedPrintAt || new Date().toISOString(),
     ipcPeriod: doc.ipcPeriod,
     billDate: doc.ipcDate,
     dueDate: doc.scheduledPayDate || doc.dueDate,
+    workExclVat: doc.workExclVat,
+    workVat: doc.workVat,
+    whtRate: doc.whtRate,
     totalNet: doc.netPayable,
     whtAmount: doc.whtAmount,
     retentionWithheld: doc.retentionWithheld,
@@ -838,12 +858,143 @@ export function getBillingHandoffDbmPrefill(handoff: BillingHandoffSnapshot): Pa
 }
 
 export function getIpcHandoffDbmPrefill(handoff: IpcHandoffSnapshot): Partial<Disbursement> {
+  const entityType =
+    handoff.supplier.entityType === 'JURISTIC'
+      ? 'juristic'
+      : handoff.supplier.entityType === 'INDIVIDUAL' ||
+          handoff.supplier.entityType === 'ORDINARY_PARTNERSHIP'
+        ? 'individual'
+        : handoff.supplier.pndForm === 'ภ.ง.ด.3'
+          ? 'individual'
+          : undefined;
+
+  const contractDeductTotal = round2Handoff(
+    (handoff.deductContractReserve || 0) +
+      (handoff.deductAdvance || 0) +
+      (handoff.deductOther || 0)
+  );
+  const materialDeductTotal = round2Handoff(handoff.deductMaterialTotal || 0);
+  const retentionWithheld = round2Handoff(handoff.retentionWithheld || 0);
+  const retentionClaim = round2Handoff(handoff.retentionClaimAmount || 0);
+  const whtAmount = round2Handoff(handoff.whtAmount || 0);
+  const netTotal = round2Handoff(handoff.totalNet || 0);
+
+  const hasExactWorkSplit =
+    typeof handoff.workExclVat === 'number' && typeof handoff.workVat === 'number';
+  const workExclVat = hasExactWorkSplit
+    ? round2Handoff(handoff.workExclVat || 0)
+    : Math.max(
+        0,
+        round2Handoff(
+          netTotal +
+            whtAmount +
+            retentionWithheld +
+            contractDeductTotal +
+            materialDeductTotal -
+            retentionClaim
+        )
+      );
+  const workVat = hasExactWorkSplit ? round2Handoff(handoff.workVat || 0) : 0;
+
+  const whtPct = handoff.whtRate ?? (whtAmount > 0 ? 3 : 0);
+  const items: Disbursement['items'] = [];
+
+  if (workExclVat > 0) {
+    items.push({
+      description: `ค่างานผู้รับเหมา (${handoff.contractNo ? `${handoff.contractNo} · ` : ''}${handoff.ipcPeriod})`,
+      quantity: 1,
+      unitPrice: workExclVat,
+      amount: workExclVat,
+      vatRate: 0,
+      withholdingTaxRate: 0,
+    });
+  }
+  if (workVat > 0) {
+    items.push({
+      description: 'ภาษีมูลค่าเพิ่ม VAT 7%',
+      quantity: 1,
+      unitPrice: workVat,
+      amount: workVat,
+    });
+  }
+  if (retentionClaim > 0) {
+    // Use wording that does not match NewDisbursementModal's negative retention regex
+    items.push({
+      description: 'เบิกคืนเงินประกันสะสมงวดก่อน',
+      quantity: 1,
+      unitPrice: retentionClaim,
+      amount: retentionClaim,
+    });
+  }
+  if (retentionWithheld > 0) {
+    items.push({
+      description: 'หัก เงินประกันผลงาน',
+      quantity: 1,
+      unitPrice: -retentionWithheld,
+      amount: -retentionWithheld,
+    });
+  }
+  if (contractDeductTotal > 0) {
+    items.push({
+      description: 'หัก รายการตามสัญญาและเบิกล่วงหน้า',
+      quantity: 1,
+      unitPrice: -contractDeductTotal,
+      amount: -contractDeductTotal,
+    });
+  }
+  if (materialDeductTotal > 0) {
+    items.push({
+      description: 'หัก ค่าวัสดุและค่าใช้จ่ายหน้างาน (DED)',
+      quantity: 1,
+      unitPrice: -materialDeductTotal,
+      amount: -materialDeductTotal,
+    });
+  }
+  if (whtAmount > 0) {
+    items.push({
+      description: `หัก ภาษีหัก ณ ที่จ่าย (${whtPct}%)`,
+      quantity: 1,
+      unitPrice: -whtAmount,
+      amount: -whtAmount,
+    });
+  }
+
+  // Guard against excessDeduction clamping (rawBalance < 0 => netPayable = 0)
+  const itemSum = round2Handoff(items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0));
+  const finalItems: Disbursement['items'] =
+    items.length === 0 || Math.abs(itemSum - netTotal) > 0.05
+      ? [
+          {
+            description: `ค่างานผู้รับเหมาสุทธิ (${handoff.contractNo ? `${handoff.contractNo} · ` : ''}${handoff.ipcPeriod})`,
+            quantity: 1,
+            unitPrice: netTotal,
+            amount: netTotal,
+            vatRate: 0,
+            withholdingTaxRate: 0,
+          },
+        ]
+      : items;
+
+  const isExactBreakdownUsed = finalItems === items;
+  const subTotalAmount = isExactBreakdownUsed
+    ? round2Handoff(workExclVat + retentionClaim - contractDeductTotal - materialDeductTotal)
+    : netTotal;
+  const vatTotalAmount = isExactBreakdownUsed ? workVat : 0;
+  const taxDeductionTotalAmount = isExactBreakdownUsed ? whtAmount : 0;
+  const retentionTotalAmount = isExactBreakdownUsed ? retentionWithheld : 0;
+  const effectiveWhtForm: Disbursement['whtFormType'] =
+    taxDeductionTotalAmount > 0
+      ? handoff.supplier.pndForm === 'ภ.ง.ด.3' || entityType === 'individual'
+        ? 'pnd3'
+        : 'pnd53'
+      : 'none';
+
   return {
     company: handoff.company.code,
     project: handoff.project.name,
     entryDate: handoff.billDate,
     dueDate: handoff.dueDate,
-    expenseType: 'ใบเบิกงวดผู้รับเหมาช่วง (IPC)',
+    expenseType: 'ค่าผลงานผู้รับเหมา',
     boqType: 'งานผู้รับเหมาช่วง',
     payeeName: handoff.supplier.name,
     payeeBankAccount: handoff.supplier.accountNo || '',
@@ -852,19 +1003,21 @@ export function getIpcHandoffDbmPrefill(handoff: IpcHandoffSnapshot): Partial<Di
     payeeTaxId: handoff.supplier.taxId,
     payeeAddress: handoff.supplier.address,
     payeeBranch: handoff.supplier.branch || handoff.supplier.branchCode,
-    payeeEntityType: handoff.supplier.entityType === 'JURISTIC'
-      ? 'juristic'
-      : handoff.supplier.entityType === 'INDIVIDUAL' ||
-          handoff.supplier.entityType === 'ORDINARY_PARTNERSHIP'
-        ? 'individual'
-        : undefined,
+    payeeEntityType: entityType,
     paymentMethod: '',
     remarks: handoff.remarks,
-    items: [],
-    totalAmount: 0,
-    transferAmount: 0,
+    items: finalItems,
+    subTotalAmount,
+    vatTotalAmount,
+    taxDeductionTotalAmount,
+    retentionTotalAmount,
+    totalAmount: netTotal,
+    transferAmount: netTotal,
+    taxInvoiceType: vatTotalAmount > 0 ? 'full_tax_invoice' : 'none',
+    whtFormType: effectiveWhtForm,
+    whtRate: taxDeductionTotalAmount > 0 ? whtPct / 100 : 0,
     refDocNo: handoff.sourceDocumentNo,
-    procurementIpcSourceId: handoff.sourceDocumentId
+    procurementIpcSourceId: handoff.sourceDocumentId,
   };
 }
 

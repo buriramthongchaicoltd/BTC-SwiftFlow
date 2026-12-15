@@ -78,6 +78,7 @@ import {
   consumeCrossSystemNavigation,
   CROSS_SYSTEM_NAVIGATE_EVENT,
   FUEL_WORKSPACE_SYNC_EVENT,
+  getCrossSystemLinkByHandoffId,
   getCrossSystemLinkMap,
   peekCrossSystemNavigation,
   PROCUREMENT_WORKSPACE_SYNC_EVENT,
@@ -502,12 +503,15 @@ export default function App({
       }>).detail;
       if (!detail?.store || detail.source === 'procurement') return;
 
-      const next = syncCentralMasterDataToProcurementWorkspace(detail.store);
-      if (!next) return;
       setCentralMasterData(detail.store);
-      workspaceRef.current = next;
-      setWorkspace(next);
-      void procurementRepo.saveWorkspace(next);
+      // saveCentralMasterDataStore already synced and wrote Procurement workspace for fuel/finance updates;
+      // just reload the persisted snapshot instead of overwriting/saving a second time.
+      if (detail.source === 'fuel' || detail.source === 'finance') {
+        void procurementRepo.loadWorkspace().then((fresh) => {
+          workspaceRef.current = fresh;
+          setWorkspace(fresh);
+        });
+      }
     };
 
     window.addEventListener(UNIFIED_MASTER_DATA_EVENT, handleCentralMasterDataUpdate);
@@ -4243,6 +4247,17 @@ export default function App({
     }));
   };
 
+  const blockIfLinkedToActiveDbm = (handoffId: string, docLabel: string): boolean => {
+    const linkedDbm = getCrossSystemLinkByHandoffId(handoffId);
+    if (linkedDbm && linkedDbm.dbmStatus !== 'cancelled') {
+      setGuardNotice(
+        `${docLabel} ถูกสร้างใบสำคัญจ่ายในระบบการเงิน (${linkedDbm.dbmNo}) แล้ว ไม่สามารถแก้ไข แจ้งแก้ไข หรือลบได้ กรุณายกเลิก (Void) เอกสารในระบบการเงินก่อน`
+      );
+      return true;
+    }
+    return false;
+  };
+
   const handleSaveBillingDoc = (
     docPayload: Omit<BillingAuditDoc, 'id' | 'createdAt' | 'version'> & { id?: string },
     actionMode: BillingSaveActionMode
@@ -4256,6 +4271,15 @@ export default function App({
     }
     const docId = docPayload.id || `bill-${Date.now()}`;
     const existingSnapshot = (workspace?.billingDocs || []).find((b) => b.id === docId);
+    if (
+      existingSnapshot &&
+      blockIfLinkedToActiveDbm(
+        `billing:${docId}`,
+        `ชุดวางบิล ${existingSnapshot.docNo}`
+      )
+    ) {
+      return;
+    }
     const selectedSet = new Set(docPayload.deliveryOrderIds);
     persist((prev) => {
       const existing = prev.billingDocs.find((b) => b.id === docId);
@@ -4433,6 +4457,9 @@ export default function App({
       (b) => b.id === billingDocId && b.projectId === activeProject.id
     );
     if (!targetDoc) return;
+    if (blockIfLinkedToActiveDbm(`billing:${billingDocId}`, `ชุดวางบิล ${targetDoc.docNo}`)) {
+      return;
+    }
     const nowDay = getTodayIso();
     handleSaveBillingDoc(
       {
@@ -4458,6 +4485,12 @@ export default function App({
   ) => {
     if (!ensureProjectWritable('บันทึกเลขที่รับวางบิลระบบบัญชี (RR)')) return;
     const targetSnap = workspace?.billingDocs.find((b) => b.id === billingDocId);
+    if (
+      targetSnap &&
+      blockIfLinkedToActiveDbm(`billing:${billingDocId}`, `ชุดวางบิล ${targetSnap.docNo}`)
+    ) {
+      return;
+    }
     persist((prev) => {
       const targetDoc = prev.billingDocs.find((b) => b.id === billingDocId);
       const hasExistingRr = Boolean(targetDoc?.rrNo && targetDoc.rrNo.trim());
@@ -6861,6 +6894,12 @@ export default function App({
     const oldIpc = (workspace.ipcDocs || []).find(
       (ipc) => ipc.id === id && ipc.projectId === activeProject.id
     );
+    if (
+      oldIpc &&
+      blockIfLinkedToActiveDbm(`ipc:${id}`, `ใบเบิกงวด ${oldIpc.docNo}`)
+    ) {
+      return;
+    }
     const nowIso = new Date().toISOString();
     persist((prev) => ({
       ...prev,
@@ -6916,6 +6955,15 @@ export default function App({
     const cleanReason = reason.trim();
     if (!cleanReason) {
       setGuardNotice('กรุณาระบุจุดที่ต้องแก้ไขก่อนกดแจ้งแก้ไขใบเบิกงวด');
+      return;
+    }
+    const targetIpc = (workspace.ipcDocs || []).find(
+      (ipc) => ipc.id === ipcId && ipc.projectId === activeProject.id
+    );
+    if (
+      targetIpc &&
+      blockIfLinkedToActiveDbm(`ipc:${ipcId}`, `ใบเบิกงวด ${targetIpc.docNo}`)
+    ) {
       return;
     }
     const nowIso = new Date().toISOString();
@@ -7157,6 +7205,9 @@ export default function App({
     if (!currentIpc) return;
     if (currentIpc.status === 'PAID') {
       setGuardNotice('ไม่สามารถลบใบเบิกงวดที่บันทึกจ่ายเงินแล้วได้');
+      return;
+    }
+    if (blockIfLinkedToActiveDbm(`ipc:${ipcId}`, `ใบเบิกงวด ${currentIpc.docNo}`)) {
       return;
     }
     const hasDependentRelease = (workspace.retentionEntries || []).some(

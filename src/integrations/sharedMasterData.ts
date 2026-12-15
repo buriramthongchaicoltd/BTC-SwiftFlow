@@ -512,6 +512,69 @@ export function syncFinanceMasterDataToCentral(
   return saveCentralMasterDataStore(next, source);
 }
 
+function normalizeBankAccountDigits(value?: string): string {
+  return (value || '').replace(/[\s-]/g, '').trim();
+}
+
+function mergePartnerBankAccounts(
+  existingAccounts: PartnerMasterEntry['bankAccounts'],
+  merchant: UnifiedMerchantMaster
+): PartnerMasterEntry['bankAccounts'] {
+  const incomingNo = normalizeBankAccountDigits(merchant.bankAccount);
+  const existingList = Array.isArray(existingAccounts) ? existingAccounts : [];
+
+  if (!incomingNo) {
+    return existingList.length > 0 ? existingList : undefined;
+  }
+
+  if (existingList.length === 0) {
+    return [
+      {
+        id: `${merchant.id}-bank`,
+        bankName: merchant.bankName || '',
+        bankBranch: merchant.bankBranch,
+        accountNo: merchant.bankAccount!,
+        accountName: merchant.accountName || merchant.name,
+        isPrimary: true,
+        matchesLegalName: true,
+        isActive: true,
+      },
+    ];
+  }
+
+  const matchedIndex = existingList.findIndex(
+    (acc) => normalizeBankAccountDigits(acc.accountNo) === incomingNo
+  );
+
+  if (matchedIndex >= 0) {
+    return existingList.map((acc, idx) =>
+      idx === matchedIndex
+        ? {
+            ...acc,
+            bankName: merchant.bankName || acc.bankName,
+            bankBranch: merchant.bankBranch ?? acc.bankBranch,
+            accountName: merchant.accountName || acc.accountName,
+            isActive: true,
+          }
+        : acc
+    );
+  }
+
+  return [
+    {
+      id: `${merchant.id}-bank-${Date.now()}`,
+      bankName: merchant.bankName || '',
+      bankBranch: merchant.bankBranch,
+      accountNo: merchant.bankAccount!,
+      accountName: merchant.accountName || merchant.name,
+      isPrimary: true,
+      matchesLegalName: true,
+      isActive: true,
+    },
+    ...existingList.map((acc) => ({ ...acc, isPrimary: false })),
+  ];
+}
+
 export function syncCentralMasterDataToProcurementWorkspace(
   central: CentralMasterDataStore = getCentralMasterDataStore()
 ): ProjectWorkspaceData | null {
@@ -522,6 +585,7 @@ export function syncCentralMasterDataToProcurementWorkspace(
 
   try {
     const workspace = JSON.parse(raw) as ProjectWorkspaceData;
+    const nowIso = new Date().toISOString();
     const companies = central.companies.map((company) => {
       const sourceId = company.sharedSourceId
         || company.id.replace(/^procurement-company-/, '');
@@ -543,8 +607,8 @@ export function syncCentralMasterDataToProcurementWorkspace(
         logoDataUrl: company.logoUrl,
         isDefault: company.isPrimary,
         isActive: company.isActive,
-        createdAt: existing?.createdAt || company.createdAt || new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: existing?.createdAt || company.createdAt || nowIso,
+        updatedAt: existing?.updatedAt || nowIso,
       } as CompanyProfile;
     });
 
@@ -576,53 +640,60 @@ export function syncCentralMasterDataToProcurementWorkspace(
         status: project.status,
         isArchived: existing?.isArchived,
         archivedAt: existing?.archivedAt,
-        createdAt: existing?.createdAt || new Date().toISOString(),
+        createdAt: existing?.createdAt || nowIso,
       } as Project;
     });
 
     const siteQuickPartners = (workspace.partners || []).filter(
       (partner) => partner.source === 'SITE_QUICK'
     );
+    const activeMerchantIds = new Set(central.merchants.map((m) => m.id));
+    // Preserve inactive global partners deactivated in Procurement (they are excluded from central.merchants)
+    const inactiveGlobalPartners = (workspace.partners || []).filter(
+      (partner) =>
+        partner.source !== 'SITE_QUICK' &&
+        !partner.isActive &&
+        !activeMerchantIds.has(partner.id)
+    );
+
     const merchants = central.merchants.map((merchant) => {
       const existing = (workspace.partners || []).find(
         (partner) => partner.id === merchant.id
       );
-      const bankAccounts = merchant.bankAccount
-        ? [{
-            id: `${merchant.id}-bank`,
-            bankName: merchant.bankName || '',
-            bankBranch: merchant.bankBranch,
-            accountNo: merchant.bankAccount,
-            accountName: merchant.accountName || merchant.name,
-            isPrimary: true,
-            matchesLegalName: true,
-            isActive: true,
-          }]
-        : existing?.bankAccounts;
+      const bankAccounts = mergePartnerBankAccounts(existing?.bankAccounts, merchant);
 
       return {
         ...existing,
         id: merchant.id,
-        scope: 'GLOBAL',
+        scope: existing?.scope || 'GLOBAL',
         name: merchant.name,
-        roles: existing?.roles || ['SUPPLIER'],
-        taxId: merchant.taxId,
-        branchName: merchant.branch,
-        address: merchant.address,
-        phone: merchant.phone,
+        roles: existing?.roles && existing.roles.length > 0 ? existing.roles : ['SUPPLIER'],
+        taxId: merchant.taxId ?? existing?.taxId,
+        branchName: merchant.branch ?? existing?.branchName,
+        address: merchant.address ?? existing?.address,
+        phone: merchant.phone ?? existing?.phone,
         bankAccounts,
         isActive: true,
-        source: 'MASTER',
-        createdAt: existing?.createdAt || new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        source: existing?.source || 'MASTER',
+        createdAt: existing?.createdAt || nowIso,
+        updatedAt: existing?.updatedAt || nowIso,
       } as PartnerMasterEntry;
     });
+
+    const nextPartners = [...merchants, ...inactiveGlobalPartners, ...siteQuickPartners];
+    if (
+      JSON.stringify(workspace.companies || []) === JSON.stringify(companies) &&
+      JSON.stringify(workspace.projects || []) === JSON.stringify(projects) &&
+      JSON.stringify(workspace.partners || []) === JSON.stringify(nextPartners)
+    ) {
+      return workspace;
+    }
 
     const next: ProjectWorkspaceData = {
       ...workspace,
       companies,
       projects,
-      partners: [...merchants, ...siteQuickPartners],
+      partners: nextPartners,
     };
     window.localStorage.setItem(PROCUREMENT_WORKSPACE_STORAGE_KEY, JSON.stringify(next));
     window.dispatchEvent(new Event('btc-swiftflow:procurement-workspace-updated'));
